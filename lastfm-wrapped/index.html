@@ -718,6 +718,40 @@ const srcOf = (img, name, big, find) => img ? `src="${esc(big ? bigCover(img) : 
   : `src="${esc(tile(name))}"${find ? ` data-find="${esc(find.join('\u0001'))}" data-name="${esc(name)}"${big ? ' data-big="1"' : ''}` : ''}`;
 // A release without art: ask MusicBrainz for its release group (the album across all its editions)
 // and use that cover. MusicBrainz allows one request a second, so lookups queue up.
+// MusicBrainz answers 503 when busy or rate-limited: wait and try again instead of giving up.
+async function mbJson(url){
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.json();
+      if (r.status !== 503 && r.status !== 429) return null;     // a real "no" (e.g. 404)
+    } catch {}
+    await sleep(1500 * 2 ** i);
+  }
+  throw new Error('musicbrainz busy');
+}
+// covers found by lookup, kept for 30 days so repeat visits skip MusicBrainz
+const COVER_KEY = 'lw-covers';
+const savedCovers = (() => { try { const c = JSON.parse(localStorage.getItem(COVER_KEY) || '{}'); return c && typeof c === 'object' ? c : {}; } catch { return {}; } })();
+function saveCover(key, url){
+  savedCovers[key] = [url, Date.now()];
+  for (const [k, [, t]] of Object.entries(savedCovers)) if (Date.now() - t > 30 * 864e5) delete savedCovers[k];
+  try { localStorage.setItem(COVER_KEY, JSON.stringify(savedCovers)); } catch {}
+}
+// run lookups one at a time, a second apart; a lookup that fails is forgotten so it can be tried again
+function mbLookup(cache, key, work){
+  const hit = savedCovers[key];
+  if (hit && Date.now() - hit[1] < 30 * 864e5) return Promise.resolve(hit[0]);
+  if (!cache.has(key)) {
+    const p = mbQueue = mbQueue.then(async () => {
+      try { const u = await work(); saveCover(key, u); return u; }
+      catch { cache.delete(key); return ''; }
+      finally { await sleep(1100); }
+    });
+    cache.set(key, p);
+  }
+  return cache.get(key);
+}
 const rgCache = new Map();
 let mbQueue = Promise.resolve();
 const norm = t => t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -726,22 +760,16 @@ const EDITION = /deluxe|edition|remaster|expanded|version|anniversary|bonus|spec
 const plainTitle = t => t.replace(/\s*[([][^)\]]*[)\]]/g, m => EDITION.test(m) ? '' : m).replace(/\s+[-–—:]\s+[^-–—:]*$/, m => EDITION.test(m) ? '' : m).trim();
 const findCache = new Map();
 function findCover(artist, album){
-  const key = artist + '\u0001' + album;
-  if (!findCache.has(key)) findCache.set(key, mbQueue = mbQueue.then(async () => {
-    try {
-      const title = plainTitle(album);
-      const q = `releasegroup:"${title.replace(/["\\]/g, '')}" AND artist:"${artist.replace(/["\\]/g, '')}"`;
-      const r = await fetch(`https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=10&query=${encodeURIComponent(q)}`);
-      if (!r.ok) return '';
-      const rank = { Album: 0, EP: 1 };
-      const hit = ((await r.json())['release-groups'] || [])
-        .filter(g => norm(g.title) === norm(title) && (g['artist-credit'] || []).some(c => norm(c.name || c.artist?.name || '') === norm(artist)))
-        .sort((a, b) => (rank[a['primary-type']] ?? 2) - (rank[b['primary-type']] ?? 2) || b.score - a.score)[0];
-      return hit ? `https://coverartarchive.org/release-group/${hit.id}/front-250` : '';
-    } catch { return ''; }
-    finally { await sleep(1100); }
-  }));
-  return findCache.get(key);
+  return mbLookup(findCache, 'find:' + artist + '\u0001' + album, async () => {
+    const title = plainTitle(album);
+    const q = `releasegroup:"${title.replace(/["\\]/g, '')}" AND artist:"${artist.replace(/["\\]/g, '')}"`;
+    const j = await mbJson(`https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=10&query=${encodeURIComponent(q)}`);
+    const rank = { Album: 0, EP: 1 };
+    const hit = (j?.['release-groups'] || [])
+      .filter(g => norm(g.title) === norm(title) && (g['artist-credit'] || []).some(c => norm(c.name || c.artist?.name || '') === norm(artist)))
+      .sort((a, b) => (rank[a['primary-type']] ?? 2) - (rank[b['primary-type']] ?? 2) || b.score - a.score)[0];
+    return hit ? `https://coverartarchive.org/release-group/${hit.id}/front-250` : '';
+  });
 }
 // after the story is built: look up covers by name, in the order the cards come
 function resolveFinds(root){
@@ -753,15 +781,11 @@ function resolveFinds(root){
 function rgCover(url){
   const m = (url.match(/release\/([0-9a-f-]{36})\//i) || [])[1];
   if (!m) return Promise.resolve('');
-  if (!rgCache.has(m)) rgCache.set(m, mbQueue = mbQueue.then(async () => {
-    try {
-      const r = await fetch(`https://musicbrainz.org/ws/2/release/${m}?inc=release-groups&fmt=json`);
-      const rg = r.ok ? (await r.json())['release-group']?.id : null;
-      return rg ? `https://coverartarchive.org/release-group/${rg}/front-250` : '';
-    } catch { return ''; }
-    finally { await sleep(1100); }
-  }));
-  return rgCache.get(m);
+  return mbLookup(rgCache, 'rg:' + m, async () => {
+    const j = await mbJson(`https://musicbrainz.org/ws/2/release/${m}?inc=release-groups&fmt=json`);
+    const rg = j?.['release-group']?.id;
+    return rg ? `https://coverartarchive.org/release-group/${rg}/front-250` : '';
+  });
 }
 document.addEventListener('error', async e => {
   const im = e.target;
