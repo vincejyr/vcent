@@ -422,7 +422,7 @@ async function allTimeArtists(L, W){
 }
 
 async function buildWrap(login, onStep, onProg){
-  const cacheKey = `lw4:${YEAR}:${login.toLowerCase()}`;
+  const cacheKey = `lw5:${YEAR}:${login.toLowerCase()}`;
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (c && Date.now() - c.t < 6 * 3600e3) return c.w;
@@ -488,8 +488,8 @@ async function buildWrap(login, onStep, onProg){
       B.n++; if (!B.img && r.img) B.img = r.img;
     }
     const tk = r.a + '\u0001' + r.t.toLowerCase();
-    let T = tracks.get(tk); if (!T) tracks.set(tk, T = { name: r.t, artist: r.a, n: 0, img: '', days: new Set() });
-    T.n++; T.days.add(di); if (!T.img && r.img) T.img = r.img;
+    let T = tracks.get(tk); if (!T) tracks.set(tk, T = { name: r.t, artist: r.a, al: '', n: 0, img: '', days: new Set() });
+    T.n++; T.days.add(di); if (!T.img && r.img) T.img = r.img; if (!T.al && r.al) T.al = r.al;
     const ak = r.al ? r.a + '\u0001' + r.al : '';
     if (ak !== prevAlbum) { flushRun(); prevAlbum = ak; }
     if (ak) run.push(r.t.toLowerCase());
@@ -506,7 +506,15 @@ async function buildWrap(login, onStep, onProg){
   const albList = [...albums.values()].sort(byN);
   const trkList = [...tracks.values()].sort(byN);
   // an artist's picture: Last.fm no longer serves artist photos, so use their most-played cover
-  const artImg = name => (albList.find(b => b.artist === name && b.img) || trkList.find(t => t.artist === name && t.img) || {}).img || '';
+  // An artist's picture is one of their covers (Last.fm has no usable artist photos): the most-played album
+  // with a known cover, else their most-played album, to be looked up by name later.
+  const art = name => {
+    const withImg = albList.find(b => b.artist === name && b.img) || trkList.find(t => t.artist === name && t.img);
+    if (withImg) return { img: withImg.img };
+    const top = albList.find(b => b.artist === name);
+    return { img: '', find: top ? [name, top.name] : null };
+  };
+  const findFor = (artist, album, img) => img || !album ? null : [artist, album];
 
   // the biggest day, and who filled it
   const busiest = calDays.reduce((a, d) => d.count > a.count ? d : a, { date: null, count: 0 });
@@ -522,10 +530,10 @@ async function buildWrap(login, onStep, onProg){
   W.busiest = { ...busiest, artist: busiestArtist };
   W.hours = hours; W.dows = dows;
   W.uniq = { artists: artists.size, albums: albums.size, tracks: tracks.size };
-  W.artists = artList.slice(0, 10).map(a => ({ name: a.name, n: a.n, first: a.first, img: artImg(a.name) }));
-  W.albums = albList.slice(0, 6).map(({ name, artist, n, img }) => ({ name, artist, n, img }));
-  W.tracks = trkList.slice(0, 5).map(t => ({ name: t.name, artist: t.artist, n: t.n, img: t.img || artImg(t.artist), days: t.days.size }));
-  W.months = monthArt.map(mp => { const top = [...mp.entries()].sort((a, b) => b[1] - a[1])[0]; return top ? { name: top[0], n: top[1], img: artImg(top[0]) } : null; });
+  W.artists = artList.slice(0, 10).map(a => ({ name: a.name, n: a.n, first: a.first, ...art(a.name) }));
+  W.albums = albList.slice(0, 6).map(({ name, artist, n, img }) => ({ name, artist, n, img, find: findFor(artist, name, img) }));
+  W.tracks = trkList.slice(0, 5).map(t => ({ name: t.name, artist: t.artist, n: t.n, img: t.img, find: findFor(t.artist, t.al, t.img), days: t.days.size }));
+  W.months = monthArt.map(mp => { const top = [...mp.entries()].sort((a, b) => b[1] - a[1])[0]; return top ? { name: top[0], n: top[1], ...art(top[0]) } : null; });
   W.albumShare = albumRunTracks / rows.length;
   W.top10share = artList.slice(0, 10).reduce((s, a) => s + a.n, 0) / rows.length;
 
@@ -553,7 +561,7 @@ async function buildWrap(login, onStep, onProg){
     const fresh = artList.filter(a => a.n >= MIN && allTime.has(a.name) && allTime.get(a.name) - a.n <= Math.max(1, a.n * 0.02));
     const heard = artList.filter(a => a.n >= MIN && allTime.has(a.name)).length;
     W.discover = { count: fresh.length, of: heard, plays: fresh.reduce((s, a) => s + a.n, 0) / rows.length,
-      top: fresh.slice(0, 3).map(a => ({ name: a.name, n: a.n, first: a.first, img: artImg(a.name) })) };
+      top: fresh.slice(0, 3).map(a => ({ name: a.name, n: a.n, first: a.first, ...art(a.name) })) };
   }
 
   try { localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), w: W })); } catch {}
@@ -688,11 +696,43 @@ function tile(name){
   x.fillText(ini, 28, 140);
   return tileCache[name] = c.toDataURL('image/png');
 }
-const srcOf = (img, name, big) => img ? `src="${esc(big ? bigCover(img) : img)}" data-fb="${esc(name)}"` : `src="${esc(tile(name))}"`;
+// An item's cover: its Cover Art Archive image, or a tile now and a by-name lookup after the story opens.
+const srcOf = (img, name, big, find) => img ? `src="${esc(big ? bigCover(img) : img)}" data-fb="${esc(name)}"`
+  : `src="${esc(tile(name))}"${find ? ` data-find="${esc(find.join('\u0001'))}" data-name="${esc(name)}"${big ? ' data-big="1"' : ''}` : ''}`;
 // A release without art: ask MusicBrainz for its release group (the album across all its editions)
 // and use that cover. MusicBrainz allows one request a second, so lookups queue up.
 const rgCache = new Map();
 let mbQueue = Promise.resolve();
+const norm = t => t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+// "Born to Die - The Paradise Edition", "Ultraviolence (Deluxe)" → the album's plain title
+const EDITION = /deluxe|edition|remaster|expanded|version|anniversary|bonus|special|explicit|reissue/i;
+const plainTitle = t => t.replace(/\s*[([][^)\]]*[)\]]/g, m => EDITION.test(m) ? '' : m).replace(/\s+[-–—:]\s+[^-–—:]*$/, m => EDITION.test(m) ? '' : m).trim();
+const findCache = new Map();
+function findCover(artist, album){
+  const key = artist + '\u0001' + album;
+  if (!findCache.has(key)) findCache.set(key, mbQueue = mbQueue.then(async () => {
+    try {
+      const title = plainTitle(album);
+      const q = `releasegroup:"${title.replace(/["\\]/g, '')}" AND artist:"${artist.replace(/["\\]/g, '')}"`;
+      const r = await fetch(`https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=10&query=${encodeURIComponent(q)}`);
+      if (!r.ok) return '';
+      const rank = { Album: 0, EP: 1 };
+      const hit = ((await r.json())['release-groups'] || [])
+        .filter(g => norm(g.title) === norm(title) && (g['artist-credit'] || []).some(c => norm(c.name || c.artist?.name || '') === norm(artist)))
+        .sort((a, b) => (rank[a['primary-type']] ?? 2) - (rank[b['primary-type']] ?? 2) || b.score - a.score)[0];
+      return hit ? `https://coverartarchive.org/release-group/${hit.id}/front-250` : '';
+    } catch { return ''; }
+    finally { await sleep(1100); }
+  }));
+  return findCache.get(key);
+}
+// after the story is built: look up covers by name, in the order the cards come
+function resolveFinds(root){
+  root.querySelectorAll('img[data-find]').forEach(im => {
+    const [a, al] = im.dataset.find.split('\u0001');
+    findCover(a, al).then(u => { if (u) { im.dataset.fb = im.dataset.name; im.src = im.dataset.big ? bigCover(u) : u; } });
+  });
+}
 function rgCover(url){
   const m = (url.match(/release\/([0-9a-f-]{36})\//i) || [])[1];
   if (!m) return Promise.resolve('');
@@ -809,7 +849,7 @@ function buildCards(W, D){
   const a0 = W.artists[0];
   if (a0) C.push({ t: 'artist', html: `
     <div class="k eb rise">Your number one artist</div>
-    <div class="disc rise" style="--d:.2s" aria-hidden="true"><div class="vinyl"></div><img class="sleeve" ${srcOf(a0.img, a0.name, 1)} alt=""></div>
+    <div class="disc rise" style="--d:.2s" aria-hidden="true"><div class="vinyl"></div><img class="sleeve" ${srcOf(a0.img, a0.name, 1, a0.find)} alt=""></div>
     <div class="grow"></div>
     <div class="h kt" style="--d:.5s;font-size:${nameSize(a0.name, 13, 8.5)}cqw;color:var(--ac)">${L(lfArtist(a0.name), a0.name)}</div>
     <p class="p rise" style="--d:.8s"><b><span class="cu" data-to="${a0.n}">0</span> plays</b>, ${pct(a0.n / W.cal.total)} of your whole year. First play of ${YEAR}: ${fmtDay(iso(new Date(a0.first * 1000)))}.</p>` });
@@ -834,7 +874,7 @@ function buildCards(W, D){
       <div class="k eb rise">Front to back</div>
       <div class="h rise" style="--d:.15s">Your top albums</div>
       <div class="agrid">${al.map((b, i) => `
-        <figure class="rise" style="--d:${.3 + i * .1}s"><img ${srcOf(b.img, b.name, !i)} alt=""><figcaption><b>${L(lfAlbum(b.artist, b.name), b.name)}</b><span>${L(lfArtist(b.artist), b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
+        <figure class="rise" style="--d:${.3 + i * .1}s"><img ${srcOf(b.img, b.name, !i, b.find)} alt=""><figcaption><b>${L(lfAlbum(b.artist, b.name), b.name)}</b><span>${L(lfArtist(b.artist), b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
       <div class="grow"></div>
       ${W.albumShare >= .2 ? `<p class="note rise" style="--d:.9s">${pct(W.albumShare)} of your plays came in album runs of five tracks or more.</p>` : ''}` });
   }
@@ -844,10 +884,10 @@ function buildCards(W, D){
     <div class="k eb rise">On repeat<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="h kt" style="--d:.15s;font-size:${nameSize(t0.name, 11, 7.5)}cqw;color:var(--ac)">${L(lfTrack(t0.artist, t0.name), t0.name)}</div>
     <p class="p rise" style="--d:.4s">by <b>${L(lfArtist(t0.artist), t0.artist)}</b>. <span class="cu" data-to="${t0.n}">0</span> plays across ${plural(t0.days, 'day')}.</p>
-    <img class="tcover rise" style="--d:.3s" ${srcOf(t0.img, t0.artist, 1)} alt="">
+    <img class="tcover rise" style="--d:.3s" ${srcOf(t0.img, t0.artist, 1, t0.find)} alt="">
     <div class="grow"></div>
     <div class="list tight">${W.tracks.slice(1, 5).map((t, i) => `
-      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" ${srcOf(t.img, t.artist)} alt=""><span class="nm">${L(lfTrack(t.artist, t.name), t.name)}<small>${L(lfArtist(t.artist), t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
+      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" ${srcOf(t.img, t.artist, 0, t.find)} alt=""><span class="nm">${L(lfTrack(t.artist, t.name), t.name)}<small>${L(lfArtist(t.artist), t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
 
   if (W.genres.length >= 2) C.push({ t: 'genres', html: `
     <div class="k eb rise">Your sound</div>
@@ -866,7 +906,7 @@ function buildCards(W, D){
     <div class="k eb rise">Artist of the month</div>
     <div class="h rise" style="--d:.15s">Your year, month by month</div>
     <div class="list tight" style="gap:${ms.length > 9 ? .9 : 1.4}cqh;margin-top:3cqh">${ms.map(([m, i], j) => `
-      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" ${srcOf(m.img, m.name)} alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${L(lfArtist(m.name), m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
+      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" ${srcOf(m.img, m.name, 0, m.find)} alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${L(lfArtist(m.name), m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
     <div class="grow"></div>
     <p class="note rise" style="--d:1s">Most-played artist each month${D.topMonth >= 0 ? `; ${MONTHS[D.topMonth]} was your loudest` : ''}.</p>` });
 
@@ -882,7 +922,7 @@ function buildCards(W, D){
     ${dc && dc.count ? `<div class="k rise" style="--d:.6s;color:var(--ac)">New to you in ${YEAR}</div>
     <p class="p rise" style="--d:.7s;margin-top:1cqh"><b>${plural(dc.count, 'artist')}</b> you’d never scrobbled before became regulars (5+ plays).</p>
     <div class="list tight" style="margin-top:2cqh">${dc.top.map((a, i) => `
-      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" ${srcOf(a.img, a.name)} alt=""><span class="nm">${L(lfArtist(a.name), a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
+      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" ${srcOf(a.img, a.name, 0, a.find)} alt=""><span class="nm">${L(lfArtist(a.name), a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
 
   if (D.archetype) {
     const stats = [];
@@ -955,7 +995,7 @@ async function drawCard(W, D){
   x.textBaseline = 'alphabetic';
   const albs = W.albums.slice(0, 5);
   const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(b.img ? bigCover(b.img) : '')
-    .then(im => im || (b.img ? rgCover(b.img).then(u => loadImg(u ? bigCover(u) : '')) : null))
+    .then(im => im || (b.img ? rgCover(b.img) : b.find ? findCover(...b.find) : Promise.resolve('')).then(u => loadImg(u ? bigCover(u) : '')))
     .then(im => im || loadImg(tile(b.name))))]);
 
   const blocks = [];
@@ -1095,6 +1135,7 @@ function openStory(){
   $('cards').innerHTML = C.map(c => `<section class="card ch-${c.ch} t-${c.t}">${c.html}</section>`).join('');
   cards = [...document.querySelectorAll('#cards .card')];
   cards.forEach(c => c.querySelectorAll('.h:not(.slam), .kt').forEach(splitWords));
+  resolveFinds($('cards'));
   $('bars').innerHTML = '<i><b></b></i>'.repeat(cards.length);
   barFills = [...$('bars').querySelectorAll('b')];
   $('tbAv').src = tile(W.user.login);
