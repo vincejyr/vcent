@@ -247,6 +247,9 @@ form.go{display:flex;gap:10px;flex-wrap:wrap}
 .acts button{height:max(44px,5.6cqh);border-radius:12px;border:1px solid rgba(255,255,255,.16);background:none;font-size:max(13px,3.4cqw);font-weight:700;cursor:pointer}
 .txt{align-self:center;min-height:44px;padding:0 12px;background:none;border:0;color:rgba(245,245,247,.72);text-decoration:underline;text-underline-offset:3px;font-size:max(13px,3.4cqw);cursor:pointer;margin-top:.4cqh}
 button:disabled{opacity:.5;cursor:wait}
+a.lf{color:inherit;text-decoration:none}
+a.lf:hover,a.lf:focus-visible{text-decoration:underline;text-underline-offset:.15em}
+.note.credit{text-align:center;max-width:none;margin-top:.4cqh;font-size:max(10px,2.6cqw)}
 .toast{position:absolute;left:50%;bottom:4cqh;transform:translateX(-50%);z-index:6;background:#fff;color:#000;font-size:14px;font-weight:700;padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 
@@ -281,7 +284,7 @@ button:disabled{opacity:.5;cursor:wait}
       <p id="lMsg"></p>
     </div>
     <div class="err" id="err" role="alert"></div>
-    <p class="fine">Uses public Last.fm data only and runs in your browser; nothing is stored on a server. Times use your device’s time zone. Not affiliated with Last.fm. Made by <a href="https://www.vcent.in/">Vince J</a> · <a href="https://github.com/vincejyr/lastfm-wrapped" target="_blank" rel="noopener">Source on GitHub</a> (fork it).</p>
+    <p class="fine">Uses public Last.fm data only and runs in your browser; nothing is stored on a server. Times use your device’s time zone. Data from Last.fm under its <a href="https://www.last.fm/api/tos" target="_blank" rel="noopener">API terms</a>; <a href="https://www.last.fm/" target="_blank" rel="noopener">powered by AudioScrobbler</a>. Not affiliated with or endorsed by Last.fm. Covers are generated, not album art. Made by <a href="https://www.vcent.in/">Vince J</a> · <a href="https://github.com/vincejyr/lastfm-wrapped" target="_blank" rel="noopener">Source on GitHub</a> (fork it).</p>
   </div>
   <figure class="sample">
     <div class="stack"><img id="sampleImg" alt="Sample share card: a listening personality, top albums, a year of scrobbles and top stats"></div>
@@ -297,7 +300,7 @@ button:disabled{opacity:.5;cursor:wait}
     <div class="bars" id="bars"></div>
     <div class="topbar">
       <img id="tbAv" alt="">
-      <div class="who" id="tbWho"></div>
+      <a class="who lf" id="tbWho" target="_blank" rel="noopener"></a>
       <div class="sp"></div>
       <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
       <button class="ib" id="closeBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -329,8 +332,6 @@ const MAX_PAGES = 250;           // 50,000 scrobbles; heavier years are read fro
 const AVG_MIN = 3.6;             // average track length used for the "hours" estimate
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-// Last.fm's grey star, served when there is no real cover
-const PLACEHOLDERS = ['2a96cbd8b46e442fc41c2b86b821562f', '818148bf682d429dc215c1705eb27b98', 'c6f59c1e5e7240a4c0d427abd71f3dbb'];
 
 document.getElementById('eyebrow').textContent = `Last.fm Wrapped · ${YEAR}`;
 if (YEAR !== 2026) document.title = `Last.fm Wrapped ${YEAR}`;
@@ -345,8 +346,13 @@ const fmtDay = isoStr => { const [y,m,d] = isoStr.split('-').map(Number); return
 const dowOf = isoStr => new Date(isoStr + 'T12:00:00Z').getUTCDay();
 const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const realImg = u => u && !PLACEHOLDERS.some(p => u.includes(p)) ? u : '';
-const pickImg = arr => realImg(((arr || []).find(i => i.size === 'extralarge') || (arr || []).slice(-1)[0] || {})['#text']);
+// Last.fm pages to link back to (API ToS 2.7): users, artists, albums, tracks
+const lfEnc = s => encodeURIComponent(s).replace(/%20/g, '+');
+const lfUser = u => `https://www.last.fm/user/${lfEnc(u)}`;
+const lfArtist = a => `https://www.last.fm/music/${lfEnc(a)}`;
+const lfAlbum = (a, b) => `${lfArtist(a)}/${lfEnc(b)}`;
+const lfTrack = (a, t) => `${lfArtist(a)}/_/${lfEnc(t)}`;
+const L = (url, text) => `<a class="lf" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
 // Analytics: no-op unless the host page loads PostHog (vcent.in does; forks don't). Usernames are never sent.
 const evQ = [];
@@ -397,7 +403,7 @@ const tagName = t => t.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAn
 
 // ---------- data ----------
 async function buildWrap(login, onStep, onProg){
-  const cacheKey = `lw1:${YEAR}:${login.toLowerCase()}`;
+  const cacheKey = `lw2:${YEAR}:${login.toLowerCase()}`;
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (c && Date.now() - c.t < 6 * 3600e3) return c.w;
@@ -406,7 +412,7 @@ async function buildWrap(login, onStep, onProg){
   onStep(0);
   const info = (await lfm({ method: 'user.getinfo', user: login })).user;
   const W = { year: YEAR, partial: false, user: {
-    login: info.name, name: info.realname || info.name, avatar: pickImg(info.image),
+    login: info.name, name: info.realname || info.name, avatar: '',
     registered: +(info.registered?.unixtime || info.registered?.['#text'] || 0), allTime: +info.playcount || 0 } };
   const L = W.user.login;
 
@@ -423,7 +429,7 @@ async function buildWrap(login, onStep, onProg){
       if (!t.date || t['@attr']?.nowplaying) continue;
       const ts = +t.date.uts;
       if (ts < FROM_TS || ts > TO_TS) continue;
-      const row = { ts, a: t.artist?.['#text'] || t.artist?.name || '?', al: t.album?.['#text'] || '', t: t.name || '?', img: pickImg(t.image) };
+      const row = { ts, a: t.artist?.['#text'] || t.artist?.name || '?', al: t.album?.['#text'] || '', t: t.name || '?', img: '' };
       rows.push(row);
       const d = iso(new Date(ts * 1000)); dayHits[d] = (dayHits[d] || 0) + 1;
     }
@@ -431,7 +437,7 @@ async function buildWrap(login, onStep, onProg){
   };
   take(first);
   const rest = []; for (let p = 2; p <= pages; p++) rest.push(p);
-  await pool(rest, 6, async p => {
+  await pool(rest, 4, async p => {
     const r = await soft(lfm({ ...base, page: p }), null, W);
     if (r) take(r.recenttracks); else { done++; onProg(done, pages, total, dayHits); }
   });
@@ -505,7 +511,7 @@ async function buildWrap(login, onStep, onProg){
   // genres: the top artists' tags, weighted by how much you played them
   onStep(3, W);
   const tagW = {};
-  await pool(artList.slice(0, 10), 5, async a => {
+  await pool(artList.slice(0, 10), 3, async a => {
     const r = await soft(lfm({ method: 'artist.gettoptags', artist: a.name, autocorrect: 1 }), null, W);
     const tags = [].concat(r?.toptags?.tag || []).filter(t => {
       const n = (t.name || '').toLowerCase().trim();
@@ -734,6 +740,7 @@ function buildCards(W, D){
     <div class="pring rise" style="width:26cqw;height:26cqw">${avatar}</div>
     <div class="k rise" style="--d:.15s;margin-top:4cqh">Last.fm Wrapped ${YEAR}</div>
     <div class="h rise" style="--d:.25s;font-size:11cqw">Hey ${esc(u.name.split(' ')[0])}.<br>Let’s play it back.</div>
+    <p class="note rise" style="--d:.35s">${L(lfUser(u.login), 'last.fm/user/' + u.login)}</p>
     <p class="p rise" style="--d:.4s">${yrs > 0 ? `${yrs} year${yrs === 1 ? '' : 's'} of scrobbling. ` : ''}Here’s your ${YEAR}${IN_PROGRESS ? `, Jan 1 – ${fmtDay(END_ISO)}` : ''}.</p>
     <div class="grow"></div>` });
 
@@ -757,14 +764,14 @@ function buildCards(W, D){
     <div class="grow"></div>
     ${W.busiest.date ? `<div class="k rise" style="--d:.55s">Biggest single day</div>
     <div class="mid rise" style="--d:.65s;margin-top:1.4cqh">${fmtDay(W.busiest.date)}</div>
-    <p class="p rise" style="--d:.75s;margin-top:.6cqh">${plural(W.busiest.count, 'scrobble')}${W.busiest.artist ? `, ${fmt(W.busiest.artist.n)} of them <b>${esc(W.busiest.artist.name)}</b>` : ''}.</p>` : ''}` });
+    <p class="p rise" style="--d:.75s;margin-top:.6cqh">${plural(W.busiest.count, 'scrobble')}${W.busiest.artist ? `, ${fmt(W.busiest.artist.n)} of them <b>${L(lfArtist(W.busiest.artist.name), W.busiest.artist.name)}</b>` : ''}.</p>` : ''}` });
 
   const a0 = W.artists[0];
   if (a0) C.push({ t: 'artist', html: `
     <div class="k eb rise">Your number one artist</div>
     <div class="disc rise" style="--d:.2s" aria-hidden="true"><div class="vinyl"></div><img class="sleeve" src="${cover(a0.img, a0.name)}" alt=""></div>
     <div class="grow"></div>
-    <div class="h kt" style="--d:.5s;font-size:${nameSize(a0.name, 13, 8.5)}cqw;color:var(--ac)">${esc(a0.name)}</div>
+    <div class="h kt" style="--d:.5s;font-size:${nameSize(a0.name, 13, 8.5)}cqw;color:var(--ac)">${L(lfArtist(a0.name), a0.name)}</div>
     <p class="p rise" style="--d:.8s"><b><span class="cu" data-to="${a0.n}">0</span> plays</b>, ${pct(a0.n / W.cal.total)} of your whole year. First play of ${YEAR}: ${fmtDay(iso(new Date(a0.first * 1000)))}.</p>` });
 
   if (W.artists.length >= 3) {
@@ -774,7 +781,7 @@ function buildCards(W, D){
       <div class="h rise" style="--d:.15s">Your top artists</div>
       <div class="list">${five.map((a, i) => `
         <div class="rise" style="--d:${.3 + i * .1}s">
-          <div class="row"><span class="n">${i + 1}</span><span class="nm">${esc(a.name)}</span><span class="v">${fmt(a.n)}</span></div>
+          <div class="row"><span class="n">${i + 1}</span><span class="nm">${L(lfArtist(a.name), a.name)}</span><span class="v">${fmt(a.n)}</span></div>
           <div class="lbar"><b style="width:${a.n / max * 100}%;--d:${.45 + i * .1}s;${i ? 'opacity:.55' : ''}"></b></div>
         </div>`).join('')}</div>
       <div class="grow"></div>
@@ -787,7 +794,7 @@ function buildCards(W, D){
       <div class="k eb rise">Front to back</div>
       <div class="h rise" style="--d:.15s">Your top albums</div>
       <div class="agrid">${al.map((b, i) => `
-        <figure class="rise" style="--d:${.3 + i * .1}s"><img src="${cover(b.img, b.name)}" alt="Cover of ${esc(b.name)}"><figcaption><b>${esc(b.name)}</b><span>${esc(b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
+        <figure class="rise" style="--d:${.3 + i * .1}s"><img src="${cover(b.img, b.name)}" alt=""><figcaption><b>${L(lfAlbum(b.artist, b.name), b.name)}</b><span>${L(lfArtist(b.artist), b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
       <div class="grow"></div>
       ${W.albumShare >= .2 ? `<p class="note rise" style="--d:.9s">${pct(W.albumShare)} of your plays came in album runs of five tracks or more.</p>` : ''}` });
   }
@@ -795,12 +802,12 @@ function buildCards(W, D){
   const t0 = W.tracks[0];
   if (t0) C.push({ t: 'tracks', html: `
     <div class="k eb rise">On repeat<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
-    <div class="h kt" style="--d:.15s;font-size:${nameSize(t0.name, 11, 7.5)}cqw;color:var(--ac)">${esc(t0.name)}</div>
-    <p class="p rise" style="--d:.4s">by <b>${esc(t0.artist)}</b>. <span class="cu" data-to="${t0.n}">0</span> plays across ${plural(t0.days, 'day')}.</p>
+    <div class="h kt" style="--d:.15s;font-size:${nameSize(t0.name, 11, 7.5)}cqw;color:var(--ac)">${L(lfTrack(t0.artist, t0.name), t0.name)}</div>
+    <p class="p rise" style="--d:.4s">by <b>${L(lfArtist(t0.artist), t0.artist)}</b>. <span class="cu" data-to="${t0.n}">0</span> plays across ${plural(t0.days, 'day')}.</p>
     <img class="tcover rise" style="--d:.3s" src="${cover(t0.img, t0.artist)}" alt="">
     <div class="grow"></div>
     <div class="list tight">${W.tracks.slice(1, 5).map((t, i) => `
-      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" src="${cover(t.img, t.artist)}" alt=""><span class="nm">${esc(t.name)}<small>${esc(t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
+      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" src="${cover(t.img, t.artist)}" alt=""><span class="nm">${L(lfTrack(t.artist, t.name), t.name)}<small>${L(lfArtist(t.artist), t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
 
   if (W.genres.length >= 2) C.push({ t: 'genres', html: `
     <div class="k eb rise">Your sound</div>
@@ -808,7 +815,7 @@ function buildCards(W, D){
     <p class="p rise" style="--d:.3s">led the way, with ${W.genres.slice(1, 3).map(g => esc(g.name)).join(' and ')} close behind.</p>
     <div class="list">${W.genres.map((g, i) => `
       <div class="rise" style="--d:${.4 + i * .08}s">
-        <div class="row"><span class="nm">${esc(g.name)}</span><span class="v">${pct(g.pct)}</span></div>
+        <div class="row"><span class="nm">${L(`https://www.last.fm/tag/${lfEnc(g.name.toLowerCase())}`, g.name)}</span><span class="v">${pct(g.pct)}</span></div>
         <div class="lbar"><b style="width:${g.pct * 100}%;--d:${.5 + i * .08}s;${i ? 'opacity:.55' : ''}"></b></div>
       </div>`).join('')}</div>
     <div class="grow"></div>
@@ -819,7 +826,7 @@ function buildCards(W, D){
     <div class="k eb rise">Artist of the month</div>
     <div class="h rise" style="--d:.15s">Your year, month by month</div>
     <div class="list tight" style="gap:${ms.length > 9 ? .9 : 1.4}cqh;margin-top:3cqh">${ms.map(([m, i], j) => `
-      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" src="${cover(m.img, m.name)}" alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${esc(m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
+      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" src="${cover(m.img, m.name)}" alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${L(lfArtist(m.name), m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
     <div class="grow"></div>
     <p class="note rise" style="--d:1s">Most-played artist each month${D.topMonth >= 0 ? `; ${MONTHS[D.topMonth]} was your loudest` : ''}.</p>` });
 
@@ -835,7 +842,7 @@ function buildCards(W, D){
     ${dc && dc.count ? `<div class="k rise" style="--d:.6s;color:var(--ac)">New to you in ${YEAR}</div>
     <p class="p rise" style="--d:.7s;margin-top:1cqh"><b>${plural(dc.count, 'artist')}</b> you’d never scrobbled before became regulars (5+ plays).</p>
     <div class="list tight" style="margin-top:2cqh">${dc.top.map((a, i) => `
-      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" src="${cover(a.img, a.name)}" alt=""><span class="nm">${esc(a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
+      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" src="${cover(a.img, a.name)}" alt=""><span class="nm">${L(lfArtist(a.name), a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
 
   if (D.archetype) {
     const stats = [];
@@ -865,6 +872,7 @@ function buildCards(W, D){
       <button data-act="link">Copy caption</button>
     </div>
     <button class="txt" data-act="again">Wrap someone else</button>
+    <p class="note credit"><a class="lf" href="https://www.last.fm/" target="_blank" rel="noopener">Powered by AudioScrobbler</a> · data from Last.fm under its <a class="lf" href="https://www.last.fm/api/tos" target="_blank" rel="noopener">API terms</a></p>
     ${W.partial ? '<p class="note" style="margin-top:.6cqh">Last.fm turned away a few requests, so some stats may be missing. Try again in a minute for the full story.</p>' : ''}` });
 
   C.forEach(c => c.ch = CHAPTER_OF[c.t] || 'volume');
@@ -906,7 +914,7 @@ async function drawCard(W, D){
   x.fillStyle = glow; x.fillRect(0, 0, w, h);
   x.textBaseline = 'alphabetic';
   const albs = W.albums.slice(0, 5);
-  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(b.img || tile(b.name)))]);
+  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(tile(b.name)))]);
 
   const blocks = [];
   blocks.push({ h: 24, draw(y){
@@ -1029,7 +1037,8 @@ async function drawCard(W, D){
   x.fillText('Get yours →', P, fy);
   x.font = `700 26px ${JB}`; x.fillStyle = FG; x.textAlign = 'right';
   x.fillText(SHARE_URL.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), w - P, fy);
-  x.textAlign = 'left';
+  x.font = `500 20px ${JB}`; x.fillStyle = 'rgba(245,245,247,.5)'; x.textAlign = 'left';
+  x.fillText('Data: Last.fm (last.fm/api/tos) · Powered by AudioScrobbler · Covers generated', P, fy + 48);
   return cv;
 }
 
@@ -1046,8 +1055,8 @@ function openStory(){
   cards.forEach(c => c.querySelectorAll('.h:not(.slam), .kt').forEach(splitWords));
   $('bars').innerHTML = '<i><b></b></i>'.repeat(cards.length);
   barFills = [...$('bars').querySelectorAll('b')];
-  if (W.user.avatar) $('tbAv').src = W.user.avatar; else $('tbAv').removeAttribute('src');
-  $('tbWho').textContent = W.user.login;
+  $('tbAv').src = tile(W.user.login);
+  $('tbWho').textContent = W.user.login; $('tbWho').href = lfUser(W.user.login);
   $('viewer').classList.add('open');
   document.body.style.overflow = 'hidden';
   cardPng = null;
