@@ -1,0 +1,1323 @@
+---
+layout: null
+title: Last.fm Wrapped 2026
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last.fm Wrapped 2026</title>
+<meta name="description" content="Your year in music, wrapped from your Last.fm scrobbles. Type any Last.fm username to get a story-style recap and a card to share.">
+<meta property="og:title" content="Last.fm Wrapped 2026">
+<meta property="og:description" content="Your year in scrobbles, wrapped. Type a Last.fm username, get your story and a card to share.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#07080c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-expo:cubic-bezier(.16,1,.3,1); --ease-back:cubic-bezier(.34,1.56,.64,1); --ease-inout:cubic-bezier(.65,0,.35,1);
+  --bg:#07080c; --fg:#f5f5f7; --muted:rgba(245,245,247,.68); --line:rgba(255,255,255,.14);
+  --red:#ff4d4d;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --sans:'Space Grotesk',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+
+/* ---------- landing ---------- */
+.landing{min-height:100dvh;display:grid;place-items:center;padding:48px 20px}
+.lwrap{width:100%;max-width:1120px;display:flex;flex-wrap:wrap;gap:56px;align-items:center;justify-content:center}
+.hero{flex:1 1 420px;max-width:560px;min-width:0;text-align:left}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.hero h1{font-size:clamp(44px,9vw,80px);line-height:.95;margin:14px 0 18px;letter-spacing:-.035em}
+.hero h1 span{color:var(--red)}
+.sample{flex:0 1 340px;margin:0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.stack{position:relative;width:min(300px,70vw);aspect-ratio:9/16}
+.stack::before{content:"";position:absolute;inset:0;border-radius:14px;background:#170707;border:1px solid var(--line);transform:rotate(-5deg) translate(-18px,8px)}
+.stack img{position:relative;display:block;width:100%;height:100%;border-radius:14px;transform:rotate(2deg);box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.1);background:#0c0d12}
+.sample figcaption{font-family:var(--mono);font-size:12px;color:rgba(245,245,247,.6)}
+.hero p.lede{font-size:18px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:44ch}
+form.go{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 240px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:0 16px;height:56px}
+.field:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,77,77,.22)}
+.field svg{width:18px;height:18px;color:var(--muted);flex:none}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:18px;font-family:var(--mono)}
+.btn{height:56px;padding:0 26px;border-radius:14px;border:0;background:var(--fg);color:#07080c;font-weight:700;font-size:17px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.err{min-height:24px;margin-top:14px;color:#ff8f8f;font-size:15px}
+.fine{margin-top:30px;font-size:13px;line-height:1.6;color:rgba(245,245,247,.5);max-width:52ch}
+.fine a{color:rgba(245,245,247,.75)}
+.loading{display:none;margin-top:28px;padding:20px 18px;border-radius:16px;background:#170707;border:1px solid rgba(255,77,77,.18)}
+.loading.on{display:block}
+.lhead{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,245,247,.62)}
+.lhead span:last-child{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.lgrid{margin-top:14px;display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:2px}
+.lgrid i{aspect-ratio:1;border-radius:1.5px;background:rgba(255,255,255,.06)}
+.lgrid.wait i{animation:pulse 1.6s ease-in-out infinite;animation-delay:calc(var(--c) * 30ms)}
+@keyframes pulse{50%{background:rgba(255,255,255,.14)}}
+.lgrid i.in{animation:cellIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cellIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.lgrid i.f{background:rgba(255,255,255,.03)}
+.lgrid i.x{background:none}
+.lbarp{margin-top:14px;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.lbarp b{display:block;height:100%;width:0;background:var(--red);transition:width .3s var(--ease-out)}
+.loading h3{margin:16px 0 0;font-size:22px;letter-spacing:-.02em}
+.loading p{margin:6px 0 0;font-size:14px;line-height:1.5;color:rgba(245,245,247,.7)}
+
+/* ---------- story viewer ---------- */
+.viewer{position:fixed;inset:0;z-index:10;background:var(--vbg,#000);transition:background-color .45s;display:none;place-items:center;--sh:min(860px,calc(100dvh - 48px));--sw:calc(var(--sh) * 9 / 16)}
+.viewer.open{display:grid}
+.stage{position:relative;width:100vw;height:100dvh;overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.nav{display:none;position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;place-items:center;z-index:11}
+.nav:hover{background:rgba(255,255,255,.14)}
+.nav svg{width:20px;height:20px}
+.nav.prev{left:calc(50% - var(--sw) / 2 - 76px)}
+.nav.next{right:calc(50% - var(--sw) / 2 - 76px)}
+.nav:disabled{opacity:.3;cursor:default}
+@media (min-width:700px){
+  .stage{height:var(--sh);width:var(--sw);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+  .nav{display:grid}
+}
+.bars{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;gap:4px;padding:12px 12px 0}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.topbar{position:absolute;top:18px;left:12px;right:12px;z-index:5;display:flex;align-items:center;gap:10px;font-size:13px}
+.topbar img{width:28px;height:28px;border-radius:50%;background:#222}
+.topbar img:not([src]){visibility:hidden}
+.topbar .who{font-weight:700}
+.topbar .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer}
+.ib svg{width:16px;height:16px}
+
+.card{position:absolute;inset:0;isolation:isolate;overflow:hidden;padding:calc(76px + 3cqh) 7cqw 6cqh;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s, visibility .45s;background:var(--cbg)}
+.card.active{opacity:1;visibility:visible;animation:pushIn .7s var(--ease-out)}
+@keyframes pushIn{from{transform:scale(1.045)}to{transform:none}}
+.card .rise{opacity:0;transform:translateY(18px)}
+.card.active .rise{animation:rise .7s var(--ease-out) forwards;animation-delay:calc(var(--cd,0s) + var(--d,0s))}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* motion layer */
+.wm{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .12em;margin:0 -.04em -.12em}
+.wi{display:inline-block;transform:translateY(108%)}
+.card.active .wi{animation:wordUp .85s var(--ease-expo) forwards;animation-delay:calc(var(--cd,0s) + var(--d,0s) + var(--w) * 70ms)}
+@keyframes wordUp{to{transform:none}}
+.slam{opacity:0;transform:scale(1.7);filter:blur(10px);transform-origin:left center}
+.card.active .slam{animation:slam .75s var(--ease-back) forwards;animation-delay:calc(var(--cd,0s) + var(--d,0s))}
+@keyframes slam{55%{opacity:1;filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+.cu{display:inline-block;transform-origin:left 80%}
+.cu.land{animation:punch .55s var(--ease-back)}
+@keyframes punch{40%{transform:scale(1.09);text-shadow:0 0 .35em var(--ac)}to{transform:none;text-shadow:none}}
+.card::before,.card::after{content:'';position:absolute;z-index:-1;width:110cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 20%,transparent),transparent);pointer-events:none}
+.card::before{top:-45cqw;right:-55cqw}
+.card::after{bottom:-50cqw;left:-60cqw;opacity:.65}
+.card.active::before{animation:drift 15s ease-in-out infinite alternate}
+.card.active::after{animation:drift 19s ease-in-out -7s infinite alternate-reverse}
+@keyframes drift{to{transform:translate(-18cqw,22cqw) scale(1.2)}}
+.paused .card::before,.paused .card::after,.paused .pring::before,.paused .pring::after,.paused .vinyl,.paused .eq i{animation-play-state:paused}
+.wipe{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.wipe i{position:absolute;top:-10%;bottom:-10%;left:-35%;width:170%;transform:translateX(-125%) skewX(-14deg)}
+.wipe i:first-child{background:var(--wc,#ff4d4d)}
+.wipe i:last-child{background:rgba(255,255,255,.9);width:12%;transform:translateX(-320%) skewX(-14deg)}
+.wipe.go i:first-child{animation:sweep .8s var(--ease-inout) forwards}
+.wipe.go i:last-child{animation:sweepThin .8s var(--ease-inout) .07s forwards}
+@keyframes sweep{to{transform:translateX(125%) skewX(-14deg)}}
+@keyframes sweepThin{to{transform:translateX(1300%) skewX(-14deg)}}
+.pring{position:relative;border-radius:50%}
+.pring::before,.pring::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);opacity:0;pointer-events:none}
+.card.active .pring::before{animation:ring 2.6s var(--ease-out) .7s infinite}
+.card.active .pring::after{animation:ring 2.6s var(--ease-out) 2s infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.75}100%{transform:scale(2);opacity:0}}
+.spark{position:absolute;border-radius:2px;pointer-events:none;z-index:3}
+.k{font-family:var(--mono);font-size:max(11px,3.1cqw);letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.h{font-size:8.6cqw;line-height:1.02;font-weight:700;letter-spacing:-.02em;margin:2.2cqh 0 0}
+.big{font-size:23cqw;line-height:.9;font-weight:700;letter-spacing:-.04em;margin:3cqh 0 1cqh;font-variant-numeric:tabular-nums}
+.mid{font-size:13cqw;line-height:.95;font-weight:700;letter-spacing:-.03em}
+.p{font-size:4.5cqw;line-height:1.4;opacity:.88;margin:2cqh 0 0;max-width:34ch}
+.grow{flex:1}
+.note{font-size:max(11px,3cqw);line-height:1.45;color:rgba(245,245,247,.62);margin:2cqh 0 0;max-width:40ch}
+
+/* chapters: one ink ground, one accent each */
+.ch-volume{--ac:#ff4d4d;--cbg:#170707}
+.ch-taste{--ac:#ffb224;--cbg:#141006}
+.ch-discovery{--ac:#22d3ee;--cbg:#041417}
+.ch-rhythm{--ac:#c4b5fd;--cbg:#0d0a1f}
+.ch-share{--ac:#ff4d4d;--cbg:#07080c}
+.k.eb{color:var(--ac);opacity:1}
+
+/* month rows (daily scrobbles, one row per month) */
+.mrows{display:flex;flex-direction:column;gap:.9cqh;margin-top:3cqh}
+.mrow{display:flex;align-items:center;gap:2cqw;font-family:var(--mono);font-size:max(10px,2.6cqw);color:rgba(245,245,247,.62)}
+.mrow b{width:7cqw;font-weight:500}
+.mrow .v{width:10cqw;text-align:right}
+.mrow.top{color:var(--ac)}
+.mrows .mrow{opacity:0;transform:translateX(-5cqw)}
+.card.active .mrows .mrow{animation:rise .55s var(--ease-out) forwards;animation-delay:calc(var(--cd,0s) + .55s + var(--r) * 45ms)}
+.mcells{flex:1;display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:.45cqw}
+.mcells i,.legend i{aspect-ratio:1;border-radius:.35cqw;background:rgba(255,255,255,.08)}
+.mcells i.f{background:rgba(255,255,255,.03)}
+.mcells i.x{background:none}
+.l1{background:#4a1214!important}.l2{background:#83191d!important}.l3{background:#c9262c!important}.l4{background:#ff4d4d!important}
+.legend{display:flex;align-items:center;gap:1cqw;margin-top:2cqh;font-family:var(--mono);font-size:max(10px,2.6cqw);color:rgba(245,245,247,.62)}
+.legend i{width:2.2cqw}
+
+/* streak: one square per day */
+.streak{display:grid;gap:1.1cqw;margin-top:3cqh}
+.streak i{aspect-ratio:1;border-radius:.9cqw;background:#c9262c;transform:scale(0)}
+.card.active .streak i{animation:pop .4s var(--ease-back) forwards;animation-delay:calc(var(--cd,0s) + .45s + var(--i) * 14ms)}
+@keyframes pop{to{transform:none}}
+.streak-more{margin-top:1.2cqh;font-family:var(--mono);font-size:max(10px,2.6cqw);color:rgba(245,245,247,.62)}
+
+/* 24h clock */
+.clock{position:relative;width:60cqw;aspect-ratio:1;margin:3cqh auto 0}
+.clock .hb{position:absolute;left:50%;top:0;width:2.2cqw;margin-left:-1.1cqw;height:50%;transform-origin:50% 100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:9cqw;box-sizing:border-box}
+.clock s{display:block;width:100%;border-radius:99px;background:rgba(255,255,255,.26);text-decoration:none;transform-origin:bottom;transform:scaleY(0)}
+.card.active .clock s{animation:grow .9s var(--ease-back) forwards;animation-delay:calc(var(--cd,0s) + .5s + var(--i) * .03s)}
+.clock s.hot{background:var(--ac)}
+.clock .ring{position:absolute;left:calc(50% - 7cqw);top:calc(50% - 7cqw);width:14cqw;height:14cqw;box-sizing:border-box;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:max(10px,2.4cqw);color:rgba(245,245,247,.6)}
+.clock .lb{position:absolute;font-family:var(--mono);font-size:max(10px,2.4cqw);color:rgba(245,245,247,.6);white-space:nowrap}
+.stat .k{opacity:.62;font-size:max(10px,2.6cqw)}
+.stat .sv{font-size:6cqw;font-weight:700;margin-top:.6cqh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat{border-top:1px solid var(--line);padding-top:1.4cqh;min-width:0}
+@keyframes grow{to{transform:none}}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:2.4cqh;margin-top:4cqh}
+.list.tight{gap:1.6cqh}
+.row{display:flex;align-items:center;gap:3cqw;min-width:0}
+.row .n{font-family:var(--mono);font-size:4cqw;opacity:.6;width:5cqw;flex:none}
+.row .nm{flex:1;min-width:0;font-size:5.2cqw;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{display:block;font-size:3.4cqw;font-weight:500;opacity:.65;overflow:hidden;text-overflow:ellipsis}
+.row .v{font-family:var(--mono);font-size:3.6cqw;opacity:.85;flex:none}
+.row .art{width:13cqw;height:13cqw;flex:none;border-radius:1.4cqw;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.lbar{height:2.4cqh;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:.8cqh}
+.lbar b{display:block;height:100%;border-radius:99px;transform-origin:left;transform:scaleX(0);background:var(--ac)}
+.card.active .lbar b{animation:growx 1.1s var(--ease-expo) forwards;animation-delay:calc(var(--cd,0s) + var(--d,0s))}
+@keyframes growx{to{transform:none}}
+
+/* top artist: the record spins out of its sleeve */
+.disc{position:relative;width:86cqw;height:60cqw;margin:4cqh 0 0}
+.disc .sleeve{position:absolute;left:0;top:0;width:60cqw;height:60cqw;border-radius:1.6cqw;object-fit:cover;z-index:2;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.disc .vinyl{position:absolute;left:4cqw;top:3cqw;width:54cqw;height:54cqw;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c0c 0 .5cqw,#1d1d1d .5cqw .8cqw);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.5)}
+.disc .vinyl::after{content:'';position:absolute;inset:35%;border-radius:50%;background:radial-gradient(circle,#07080c 0 9%,var(--ac) 10%);box-shadow:inset 0 0 0 2.4cqw rgba(0,0,0,.18)}
+.card.active .disc .vinyl{animation:slideOut 1.1s var(--ease-expo) .55s forwards,spin 2.4s linear 1.6s infinite}
+@keyframes slideOut{to{left:30cqw}}
+.tcover{width:44cqw;aspect-ratio:1;object-fit:cover;border-radius:1.6cqw;margin-top:3cqh;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* equaliser bars next to "on repeat" */
+.eq{display:inline-flex;align-items:flex-end;gap:.6cqw;height:4cqw;margin-left:1.5cqw;vertical-align:baseline}
+.eq i{width:.9cqw;background:var(--ac);border-radius:.3cqw;height:30%}
+.card.active .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.6s!important}
+@keyframes eq{to{height:100%}}
+
+/* album grid */
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw;margin-top:3.4cqh}
+.agrid figure{margin:0;min-width:0}
+.agrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:1.4cqw;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.agrid figure:first-child{grid-column:span 2;grid-row:span 2}
+.agrid figcaption{font-size:3cqw;line-height:1.25;margin-top:.8cqh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agrid figcaption b{display:block;overflow:hidden;text-overflow:ellipsis}
+.agrid figcaption span{opacity:.65;font-family:var(--mono);font-size:2.6cqw}
+.agrid figure:first-child figcaption{font-size:4.2cqw}
+
+.trio{display:grid;gap:3.2cqh;margin-top:4cqh}
+.trio .mid{color:#fff}
+.trio .k{color:var(--ac)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4cqh 4cqw;margin-top:4cqh}
+.chips{display:flex;flex-wrap:wrap;gap:1.6cqw;margin-top:2cqh}
+.chips span{font-size:3.6cqw;font-weight:700;padding:1cqw 2.6cqw;border-radius:99px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* summary */
+.sumwrap{perspective:1000px;flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;margin-top:2cqh}
+.card.active .sumimg{animation:drop 1s var(--ease-expo) .25s both}
+@keyframes drop{from{opacity:0;transform:translateY(10%) rotateX(28deg) scale(.9)}}
+.sumimg{transform-origin:50% 100%;display:block;max-width:100%;max-height:100%;border-radius:2cqw;box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)}
+.sumimg:not([src]){width:56%;aspect-ratio:9/16;background:#111}
+.share{display:flex;align-items:center;justify-content:center;gap:8px;height:max(48px,6.4cqh);margin-top:1.4cqh;border:0;border-radius:12px;background:#f5f5f7;color:#07080c;font-weight:700;font-size:max(15px,4cqw);cursor:pointer}
+.share svg{width:18px;height:18px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-top:1.4cqh}
+.acts button{height:max(44px,5.6cqh);border-radius:12px;border:1px solid rgba(255,255,255,.16);background:none;font-size:max(13px,3.4cqw);font-weight:700;cursor:pointer}
+.txt{align-self:center;min-height:44px;padding:0 12px;background:none;border:0;color:rgba(245,245,247,.72);text-decoration:underline;text-underline-offset:3px;font-size:max(13px,3.4cqw);cursor:pointer;margin-top:.4cqh}
+button:disabled{opacity:.5;cursor:wait}
+.toast{position:absolute;left:50%;bottom:4cqh;transform:translateX(-50%);z-index:6;background:#fff;color:#000;font-size:14px;font-weight:700;padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  .card .rise,.card.active .rise{animation:none;opacity:1;transform:none}
+  .lbar b,.clock s,.streak i{animation:none!important;transform:none}
+  .viewer{transition:none}
+  .wi,.slam,.mrows .mrow,.sumimg,.cu.land,.card.active,.disc .vinyl,.eq i{animation:none!important;opacity:1;transform:none;filter:none}
+  .disc .vinyl{left:30cqw}
+  .card::before,.card::after,.pring::before,.pring::after{animation:none!important}
+  .wipe{display:none}
+}
+</style>
+</head>
+<body>
+
+<main class="landing" id="landing">
+ <div class="lwrap">
+  <div class="hero">
+    <div class="eyebrow" id="eyebrow">Last.fm Wrapped · 2026</div>
+    <h1>Your year in music, <span>wrapped.</span></h1>
+    <p class="lede">Night Owl, Superfan or Crate Digger? Your scrobbles know. See the artist you couldn’t stop playing, the song on repeat and the hour you press play, then share it all on one card.</p>
+    <form class="go" id="form" autocomplete="off">
+      <label class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><input id="u" name="u" placeholder="Last.fm username" spellcheck="false" autocapitalize="off" aria-label="Last.fm username" required maxlength="40"></label>
+      <button class="btn" id="goBtn" type="submit">Wrap it</button>
+    </form>
+    <div class="loading" id="loading" role="status" aria-live="polite">
+      <div class="lhead"><span id="lWho"></span><span>Listening…</span></div>
+      <div class="lgrid wait" id="lgrid" aria-hidden="true"></div>
+      <div class="lbarp" aria-hidden="true"><b id="lProg"></b></div>
+      <h3>Playing back your year…</h3>
+      <p id="lMsg"></p>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <p class="fine">Uses public Last.fm data only and runs in your browser; nothing is stored on a server. Times use your device’s time zone. Not affiliated with Last.fm. Made by <a href="https://www.vcent.in/">Vince J</a> · <a href="https://github.com/vincejyr/lastfm-wrapped" target="_blank" rel="noopener">Source on GitHub</a> (fork it).</p>
+  </div>
+  <figure class="sample">
+    <div class="stack"><img id="sampleImg" alt="Sample share card: a listening personality, top albums, a year of scrobbles and top stats"></div>
+    <figcaption>What you get at the end (sample)</figcaption>
+  </figure>
+ </div>
+</main>
+
+<div class="viewer" id="viewer" aria-modal="true" role="dialog" aria-label="Last.fm Wrapped story">
+  <button class="nav prev" id="prevBtn" aria-label="Previous card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nav next" id="nextBtn" aria-label="Next card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="stage" id="stage">
+    <div class="bars" id="bars"></div>
+    <div class="topbar">
+      <img id="tbAv" alt="">
+      <div class="who" id="tbWho"></div>
+      <div class="sp"></div>
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="ib" id="closeBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="cards"></div>
+    <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ---------- config ----------
+// Last.fm answers no request without an app key. It identifies this app, not the visitor, and
+// only reads public data. Get your own (free) at https://www.last.fm/api/account/create
+const API_KEY = '1950135e0dc80f46900242ce92c7493f';
+const qs = new URLSearchParams(location.search);
+const NOW = new Date();
+const YEAR = (() => { const y = parseInt(qs.get('y'), 10); return y >= 2003 && y <= NOW.getFullYear() ? y : 2026; })();
+const IN_PROGRESS = NOW.getFullYear() === YEAR;
+const END_ISO = IN_PROGRESS ? iso(NOW) : `${YEAR}-12-31`;
+const FROM_TS = Math.floor(new Date(YEAR, 0, 1).getTime() / 1000);
+const TO_TS = IN_PROGRESS ? Math.floor(NOW.getTime() / 1000) : Math.floor(new Date(YEAR + 1, 0, 1).getTime() / 1000) - 1;
+const SHARE_URL = location.origin + location.pathname;
+const DUR = 7000;
+const MAX_PAGES = 250;           // 50,000 scrobbles; heavier years are read from the most recent 50k
+const AVG_MIN = 3.6;             // average track length used for the "hours" estimate
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// Last.fm's grey star, served when there is no real cover
+const PLACEHOLDERS = ['2a96cbd8b46e442fc41c2b86b821562f', '818148bf682d429dc215c1705eb27b98', 'c6f59c1e5e7240a4c0d427abd71f3dbb'];
+
+document.getElementById('eyebrow').textContent = `Last.fm Wrapped · ${YEAR}`;
+if (YEAR !== 2026) document.title = `Last.fm Wrapped ${YEAR}`;
+
+// ---------- helpers ----------
+function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => `${Math.round(x*100)}%`;
+const fmtDay = isoStr => { const [y,m,d] = isoStr.split('-').map(Number); return `${MONTHS[m-1].slice(0,3)} ${d}`; };
+const dowOf = isoStr => new Date(isoStr + 'T12:00:00Z').getUTCDay();
+const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const realImg = u => u && !PLACEHOLDERS.some(p => u.includes(p)) ? u : '';
+const pickImg = arr => realImg(((arr || []).find(i => i.size === 'extralarge') || (arr || []).slice(-1)[0] || {})['#text']);
+
+// Analytics: no-op unless the host page loads PostHog (vcent.in does; forks don't). Usernames are never sent.
+const evQ = [];
+let evTimer = 0, evGiveUp = 0;
+function track(name, props = {}){
+  evQ.push(['lastfm_' + name, { year: YEAR, ...props }]);
+  flushEv();
+  if (evQ.length && !evTimer) { evTimer = setInterval(flushEv, 400); evGiveUp = setTimeout(() => { clearInterval(evTimer); evTimer = 0; }, 30000); }
+}
+function flushEv(){
+  const ph = window.posthog;
+  if (!ph || typeof ph.capture !== 'function') return;
+  while (evQ.length) { const [n, p] = evQ.shift(); try { ph.capture(n, p); } catch {} }
+  clearInterval(evTimer); clearTimeout(evGiveUp); evTimer = 0;
+}
+
+class WrapError extends Error { constructor(kind, info){ super(kind); this.kind = kind; this.info = info; } }
+
+async function lfm(params){
+  const url = 'https://ws.audioscrobbler.com/2.0/?' + new URLSearchParams({ ...params, api_key: API_KEY, format: 'json' });
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let r, j = null;
+    try { r = await fetch(url); } catch { if (attempt >= 2) throw new WrapError('network'); await sleep(700 * (attempt + 1)); continue; }
+    try { j = await r.json(); } catch {}
+    if (j && j.error) {
+      if (j.error === 6) throw new WrapError('notfound');
+      if (j.error === 17) throw new WrapError('private');
+      if (j.error === 10 || j.error === 26) throw new WrapError('key');
+      if ([8, 11, 16, 29].includes(j.error)) { await sleep(900 * 2 ** attempt); continue; }
+      throw new WrapError('http', j.error);
+    }
+    if (!r.ok || !j) { if (r.status >= 500 || r.status === 429 || !j) { await sleep(900 * 2 ** attempt); continue; } throw new WrapError('http', r.status); }
+    return j;
+  }
+  throw new WrapError('ratelimit');
+}
+async function soft(p, fallback, W){ try { const v = await p; return v ?? fallback; } catch (e) { if (W) W.partial = true; return fallback; } }
+
+// run fn over items, n at a time
+async function pool(items, n, fn){
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } }));
+}
+
+// tags that describe the listener, not the music
+const JUNK_TAGS = new Set(['seen live','favorites','favourites','favorite','favourite','my favorite','my favourites','love','loved','awesome','beautiful','amazing','albums i own','under 2000 listeners','spotify','check out','all','music','good','cool','best','great','female vocalists','male vocalists','female vocalist','male vocalist','vocal','instrumental','american','british','uk','usa','swedish','finnish','norwegian','german','french','canadian','australian','japanese','polish','english','estonian','icelandic','irish','dutch','italian','spanish','russian']);
+const tagName = t => t.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAnd\b/g, 'and').replace(/\bOf\b/g, 'of');
+
+// ---------- data ----------
+async function buildWrap(login, onStep, onProg){
+  const cacheKey = `lw1:${YEAR}:${login.toLowerCase()}`;
+  try {
+    const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+    if (c && Date.now() - c.t < 6 * 3600e3) return c.w;
+  } catch {}
+
+  onStep(0);
+  const info = (await lfm({ method: 'user.getinfo', user: login })).user;
+  const W = { year: YEAR, partial: false, user: {
+    login: info.name, name: info.realname || info.name, avatar: pickImg(info.image),
+    registered: +(info.registered?.unixtime || info.registered?.['#text'] || 0), allTime: +info.playcount || 0 } };
+  const L = W.user.login;
+
+  // every scrobble of the year, newest first, 200 a page
+  onStep(1, W);
+  const base = { method: 'user.getrecenttracks', user: L, from: FROM_TS, to: TO_TS, limit: 200 };
+  const first = (await lfm({ ...base, page: 1 })).recenttracks;
+  const totalPages = +first['@attr'].totalPages || 0, total = +first['@attr'].total || 0;
+  const pages = Math.min(totalPages, MAX_PAGES);
+  const rows = [], dayHits = {};
+  let done = 0;
+  const take = rt => {
+    for (const t of [].concat(rt.track || [])) {
+      if (!t.date || t['@attr']?.nowplaying) continue;
+      const ts = +t.date.uts;
+      if (ts < FROM_TS || ts > TO_TS) continue;
+      const row = { ts, a: t.artist?.['#text'] || t.artist?.name || '?', al: t.album?.['#text'] || '', t: t.name || '?', img: pickImg(t.image) };
+      rows.push(row);
+      const d = iso(new Date(ts * 1000)); dayHits[d] = (dayHits[d] || 0) + 1;
+    }
+    done++; onProg(done, pages, total, dayHits);
+  };
+  take(first);
+  const rest = []; for (let p = 2; p <= pages; p++) rest.push(p);
+  await pool(rest, 6, async p => {
+    const r = await soft(lfm({ ...base, page: p }), null, W);
+    if (r) take(r.recenttracks); else { done++; onProg(done, pages, total, dayHits); }
+  });
+  W.total = total;
+  W.sampled = totalPages > MAX_PAGES;
+  W.read = rows.length;
+  if (!rows.length) return W;
+  rows.sort((a, b) => a.ts - b.ts);
+
+  // one pass over the year, oldest first
+  onStep(2, W);
+  const days = {}, hours = new Array(24).fill(0), dows = new Array(7).fill(0);
+  const artists = new Map(), albums = new Map(), tracks = new Map();
+  const monthArt = Array.from({ length: 12 }, () => new Map());
+  let albumRunTracks = 0, run = [];
+  const flushRun = () => { if (run.length >= 5 && new Set(run).size >= 4) albumRunTracks += run.length; run = []; };
+  let prevAlbum = '';
+  for (const r of rows) {
+    const d = new Date(r.ts * 1000), di = iso(d), m = d.getMonth();
+    days[di] = (days[di] || 0) + 1; hours[d.getHours()]++; dows[d.getDay()]++;
+    let A = artists.get(r.a); if (!A) artists.set(r.a, A = { name: r.a, n: 0, first: r.ts });
+    A.n++;
+    monthArt[m].set(r.a, (monthArt[m].get(r.a) || 0) + 1);
+    if (r.al) {
+      const k = r.a + '\u0001' + r.al;
+      let B = albums.get(k); if (!B) albums.set(k, B = { name: r.al, artist: r.a, n: 0, img: '' });
+      B.n++; if (!B.img && r.img) B.img = r.img;
+    }
+    const tk = r.a + '\u0001' + r.t.toLowerCase();
+    let T = tracks.get(tk); if (!T) tracks.set(tk, T = { name: r.t, artist: r.a, n: 0, img: '', days: new Set() });
+    T.n++; T.days.add(di); if (!T.img && r.img) T.img = r.img;
+    const ak = r.al ? r.a + '\u0001' + r.al : '';
+    if (ak !== prevAlbum) { flushRun(); prevAlbum = ak; }
+    if (ak) run.push(r.t.toLowerCase());
+  }
+  flushRun();
+
+  const calDays = [];
+  for (let m = 0; m < 12; m++) for (let dd = 1; dd <= daysIn(YEAR, m); dd++) {
+    const di = isoOf(m, dd); if (di > END_ISO) break;
+    calDays.push({ date: di, count: days[di] || 0 });
+  }
+  const byN = (a, b) => b.n - a.n;
+  const artList = [...artists.values()].sort(byN);
+  const albList = [...albums.values()].sort(byN);
+  const trkList = [...tracks.values()].sort(byN);
+  // an artist's picture: Last.fm no longer serves artist photos, so use their most-played cover
+  const artImg = name => (albList.find(b => b.artist === name && b.img) || trkList.find(t => t.artist === name && t.img) || {}).img || '';
+
+  // the biggest day, and who filled it
+  const busiest = calDays.reduce((a, d) => d.count > a.count ? d : a, { date: null, count: 0 });
+  let busiestArtist = null;
+  if (busiest.date) {
+    const c = {};
+    for (const r of rows) if (iso(new Date(r.ts * 1000)) === busiest.date) c[r.a] = (c[r.a] || 0) + 1;
+    const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+    if (top) busiestArtist = { name: top[0], n: top[1] };
+  }
+
+  W.cal = { days: calDays, total: rows.length };
+  W.busiest = { ...busiest, artist: busiestArtist };
+  W.hours = hours; W.dows = dows;
+  W.uniq = { artists: artists.size, albums: albums.size, tracks: tracks.size };
+  W.artists = artList.slice(0, 10).map(a => ({ name: a.name, n: a.n, first: a.first, img: artImg(a.name) }));
+  W.albums = albList.slice(0, 6).map(({ name, artist, n, img }) => ({ name, artist, n, img }));
+  W.tracks = trkList.slice(0, 5).map(t => ({ name: t.name, artist: t.artist, n: t.n, img: t.img || artImg(t.artist), days: t.days.size }));
+  W.months = monthArt.map(mp => { const top = [...mp.entries()].sort((a, b) => b[1] - a[1])[0]; return top ? { name: top[0], n: top[1], img: artImg(top[0]) } : null; });
+  W.albumShare = albumRunTracks / rows.length;
+  W.top10share = artList.slice(0, 10).reduce((s, a) => s + a.n, 0) / rows.length;
+
+  // genres: the top artists' tags, weighted by how much you played them
+  onStep(3, W);
+  const tagW = {};
+  await pool(artList.slice(0, 10), 5, async a => {
+    const r = await soft(lfm({ method: 'artist.gettoptags', artist: a.name, autocorrect: 1 }), null, W);
+    const tags = [].concat(r?.toptags?.tag || []).filter(t => {
+      const n = (t.name || '').toLowerCase().trim();
+      return n && +t.count >= 10 && !JUNK_TAGS.has(n) && !/^\d{4}$/.test(n) && n !== a.name.toLowerCase();
+    }).slice(0, 3);
+    const sum = tags.reduce((s, t) => s + +t.count, 0);
+    for (const t of tags) { const k = t.name.toLowerCase().trim(); tagW[k] = (tagW[k] || 0) + a.n * (+t.count / sum); }
+  });
+  const tagSum = Object.values(tagW).reduce((a, b) => a + b, 0);
+  W.genres = Object.entries(tagW).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => ({ name: tagName(k), pct: v / tagSum }));
+
+  // discoveries: artists whose all-time plays are (almost) all from this year
+  onStep(4, W);
+  W.discover = null;
+  if (W.user.registered && W.user.registered < FROM_TS - 30 * 86400) {
+    const MIN = 5, allTime = new Map();
+    let complete = false;
+    for (let p = 1; p <= 8; p++) {
+      const r = await soft(lfm({ method: 'user.gettopartists', user: L, period: 'overall', limit: 1000, page: p }), null, W);
+      const list = [].concat(r?.topartists?.artist || []);
+      if (!list.length) { complete = !!r; break; }
+      for (const a of list) allTime.set(a.name, +a.playcount);
+      if (+list[list.length - 1].playcount < MIN || p >= +r.topartists['@attr'].totalPages) { complete = true; break; }
+    }
+    if (complete && allTime.size) {
+      const fresh = artList.filter(a => a.n >= MIN && allTime.has(a.name) && allTime.get(a.name) - a.n <= Math.max(1, a.n * 0.02));
+      const heard = artList.filter(a => a.n >= MIN && allTime.has(a.name)).length;
+      W.discover = { count: fresh.length, of: heard, plays: fresh.reduce((s, a) => s + a.n, 0) / rows.length,
+        top: fresh.slice(0, 3).map(a => ({ name: a.name, n: a.n, first: a.first, img: artImg(a.name) })) };
+    }
+  }
+
+  try { localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), w: W })); } catch {}
+  return W;
+}
+
+function derive(W){
+  const D = {};
+  D.months = new Array(12).fill(0);
+  for (const d of W.cal.days) D.months[+d.date.slice(5, 7) - 1] += d.count;
+  const mMax = Math.max(...D.months);
+  D.topMonth = mMax > 0 ? D.months.indexOf(mMax) : -1;
+  let run = 0, best = 0, bestEnd = null, active = 0;
+  for (const d of W.cal.days) {
+    if (d.count > 0) { run++; active++; if (run > best) { best = run; bestEnd = d.date; } } else run = 0;
+  }
+  let bestStart = null;
+  if (bestEnd) { const e = new Date(bestEnd + 'T12:00:00Z'); e.setUTCDate(e.getUTCDate() - best + 1); bestStart = e.toISOString().slice(0, 10); }
+  Object.assign(D, { streak: best, streakStart: bestStart, streakEnd: bestEnd, active, totalDays: W.cal.days.length });
+  D.hoursListened = Math.round(W.cal.total * AVG_MIN / 60);
+  D.peakHour = W.cal.total ? W.hours.indexOf(Math.max(...W.hours)) : -1;
+  D.topDow = W.dows.some(x => x) ? W.dows.indexOf(Math.max(...W.dows)) : -1;
+  D.archetype = archetype(W, D);
+  return D;
+}
+
+// One persona per person. Every candidate has a "notable" level (where it starts to count) and
+// a "strong" level (as extreme as it gets), scored 1 to 3 between them; the highest score wins.
+const scale = (v, at, strong) => 1 + 2 * Math.min(1, Math.max(0, (v - at) / (strong - at)));
+function archetype(W, D){
+  const h = W.hours, dw = W.dows, n = W.cal.total, C = [];
+  const add = (name, v, at, strong, line) => { if (v >= at) C.push({ name, s: scale(v, at, strong), line }); };
+  if (n < 30) return null;
+  const share = hs => hs.reduce((a, x) => a + h[x], 0) / n;
+  const night = share([23, 0, 1, 2, 3, 4]), early = share([5, 6, 7, 8]), commute = share([7, 8, 17, 18]);
+  const office = share([9, 10, 11, 12, 13, 14, 15, 16]), weekend = (dw[0] + dw[6]) / n;
+  add('The Night Owl', night, .25, .5, `${pct(night)} of your scrobbles landed between 11pm and 5am. The best records come out after dark.`);
+  add('The Early Bird', early, .2, .4, `${pct(early)} of your scrobbles landed before 9am. First coffee, first track.`);
+  add('The Commuter', commute, .32, .5, `${pct(commute)} of your scrobbles landed at 7–9am and 5–7pm. Headphones on, world off.`);
+  add('The Desk DJ', office, .62, .85, `${pct(office)} of your scrobbles landed between 9am and 5pm. The soundtrack to getting things done.`);
+  add('The Weekend Warrior', weekend, .38, .6, `${pct(weekend)} of your scrobbles landed on a Saturday or Sunday.`);
+
+  const a0 = W.artists[0], t0 = W.tracks[0];
+  if (a0) add('The Superfan', a0.n / n, .1, .3, `${pct(a0.n / n)} of everything you played was ${a0.name}. That’s devotion.`);
+  if (t0) add('The Repeat Offender', t0.n, 60, 300, `You played “${t0.name}” ${fmt(t0.n)} times. It earned it.`);
+  if (n >= 500) {
+    const per = W.uniq.artists / n;
+    add('The Explorer', per, .12, .35, `${fmt(W.uniq.artists)} different artists, a new name every ${Math.max(1, Math.round(1 / per))} scrobbles.`);
+  }
+  if (W.discover && W.discover.of >= 20) add('The Crate Digger', W.discover.count / W.discover.of, .3, .6, `${fmt(W.discover.count)} of your ${fmt(W.discover.of)} regular artists were new to you this year.`);
+  if (n >= 300) add('The Album Purist', W.albumShare, .45, .8, `${pct(W.albumShare)} of your plays came in full album runs. Front to back, no skipping.`);
+  if (D.totalDays >= 60) {
+    const act = D.active / D.totalDays;
+    if (D.streak >= 60 || act >= .9) C.push({ name: 'The Daily Ritualist', s: Math.max(D.streak >= 60 ? scale(D.streak, 60, 250) : 0, act >= .9 ? scale(act, .9, 1) : 0),
+      line: D.streak >= 60 ? `${fmt(D.streak)} days in a row with music on. Not one silent day.` : `Music on ${pct(act)} of the days this year.` });
+  }
+  if (W.top10share >= .6) add('The Loyalist', W.top10share, .6, .85, `Your top 10 artists made up ${pct(W.top10share)} of the year. You know what you like.`);
+  if (C.length) return C.sort((a, b) => b.s - a.s)[0];
+  return D.active / Math.max(1, D.totalDays) > .5
+    ? { name: 'The Steady Listener', line: `Music on ${pct(D.active / D.totalDays)} of the days this year, no extremes, just good taste.` }
+    : { name: 'The Binge Listener', line: 'Quiet stretches, then whole days of music. All or nothing.' };
+}
+
+// ---------- cards ----------
+function levelFn(days){
+  const nz = days.map(d => d.count).filter(Boolean).sort((a, b) => a - b);
+  const q = p => nz.length ? nz[Math.min(nz.length - 1, Math.floor(p * nz.length))] : 1;
+  const t = [q(.25), q(.5), q(.75)];
+  return c => !c ? 0 : c <= t[0] ? 1 : c <= t[1] ? 2 : c <= t[2] ? 3 : 4;
+}
+function daysIn(y, m){ return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+function isoOf(m, d){ return `${YEAR}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+
+function monthRowsHTML(days, D){
+  const lvl = levelFn(days), byDate = {};
+  for (const d of days) byDate[d.date] = d.count;
+  let rows = '';
+  for (let m = 0; m < 12; m++) {
+    const dim = daysIn(YEAR, m);
+    let cells = '';
+    for (let d = 1; d <= 31; d++) {
+      if (d > dim) { cells += '<i class="x"></i>'; continue; }
+      const di = isoOf(m, d);
+      if (di > END_ISO || !(di in byDate)) { cells += '<i class="f"></i>'; continue; }
+      const c = byDate[di];
+      cells += c ? `<i class="l${lvl(c)}" title="${di}: ${c}"></i>` : '<i></i>';
+    }
+    const future = isoOf(m, 1) > END_ISO;
+    rows += `<div class="mrow${m === D.topMonth ? ' top' : ''}" style="--r:${m}"><b>${MONTHS[m].slice(0, 3)}</b><div class="mcells">${cells}</div><span class="v">${future ? '—' : fmt(D.months[m])}</span></div>`;
+  }
+  return `<div class="mrows rise" style="--d:.5s" role="img" aria-label="Scrobbles by day, one row per month">${rows}</div>
+    <div class="legend rise" style="--d:.6s">Less <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div>`;
+}
+
+function streakHTML(days, D){
+  if (D.streak < 2 || !D.streakStart) return '';
+  const lvl = levelFn(days), run = days.filter(d => d.date >= D.streakStart && d.date <= D.streakEnd);
+  // a week per row while it fits in six rows; longer streaks get wider rows, never more than seven
+  const cols = run.length <= 42 ? 7 : Math.min(32, Math.ceil(run.length / 7)), cap = cols * 7, shown = run.slice(0, cap);
+  const cells = shown.map((d, i) => `<i class="l${Math.max(1, lvl(d.count))}" style="--i:${Math.round(i * 42 / Math.max(42, shown.length))}" title="${d.date}: ${d.count}"></i>`).join('');
+  return `<div class="streak" style="grid-template-columns:repeat(${cols},minmax(0,1fr));width:${cols === 7 ? 62 : 86}cqw;gap:${cols > 14 ? .6 : 1.1}cqw" role="img" aria-label="${D.streak} days in a row, shaded by scrobbles each day">${cells}</div>
+    ${run.length > cap ? `<div class="streak-more rise" style="--d:.6s">+ ${plural(run.length - cap, 'more day')}</div>` : ''}`;
+}
+
+function clockHTML(hours, peak){
+  const max = Math.max(...hours, 1);
+  const bars = hours.map((v, i) => `<div class="hb" style="transform:rotate(${i * 15}deg)"><s class="${i === peak ? 'hot' : ''}" style="height:${Math.max(.8, v / max * 20).toFixed(2)}cqw;--i:${i}"></s></div>`).join('');
+  return `<div class="clock rise" style="--d:.4s" role="img" aria-label="Scrobbles by hour of day; busiest hour ${hourLabel(peak)}">
+    ${bars}<div class="ring">24h</div>
+    <span class="lb" style="top:-4.4cqw;left:0;right:0;text-align:center">midnight</span>
+    <span class="lb" style="bottom:-4.4cqw;left:0;right:0;text-align:center">noon</span>
+    <span class="lb" style="right:-7cqw;top:50%;transform:translateY(-50%)">6am</span>
+    <span class="lb" style="left:-7cqw;top:50%;transform:translateY(-50%)">6pm</span>
+  </div>`;
+}
+const num = (n, cls = 'big') => `<div class="${cls} rise" style="--d:.15s"><span class="cu" data-to="${n}">0</span></div>`;
+const hourLabel = h => h === 0 ? '12am' : h < 12 ? `${h}am` : h === 12 ? '12pm' : `${h - 12}pm`;
+
+// a cover, or a generated tile when Last.fm has none (as a data URL so it also works on the canvas)
+const tileCache = {};
+function tile(name){
+  if (tileCache[name]) return tileCache[name];
+  let hsh = 0; for (const ch of name) hsh = (hsh * 31 + ch.codePointAt(0)) >>> 0;
+  const hue = hsh % 360, c = document.createElement('canvas'); c.width = c.height = 300;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 300, 300);
+  g.addColorStop(0, `hsl(${hue} 55% 32%)`); g.addColorStop(1, `hsl(${(hue + 50) % 360} 60% 14%)`);
+  x.fillStyle = g; x.fillRect(0, 0, 300, 300);
+  x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 2;
+  for (let r = 30; r < 220; r += 22) { x.beginPath(); x.arc(240, 240, r, 0, Math.PI * 2); x.stroke(); }
+  const ini = name.replace(/^the\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w][0]).join('').toUpperCase() || '♪';
+  x.fillStyle = 'rgba(255,255,255,.92)'; x.font = '700 110px Space Grotesk, system-ui, sans-serif'; x.textBaseline = 'alphabetic';
+  x.fillText(ini, 28, 140);
+  return tileCache[name] = c.toDataURL('image/png');
+}
+const cover = (img, name) => esc(img || tile(name));
+const nameSize = (s, big, small) => { const l = [...s].length; return l > 22 ? small : l > 12 ? (big + small) / 2 : big; };
+
+const CHAPTER_OF = { intro: 'volume', scrobbles: 'volume', streak: 'volume', artist: 'taste', artists: 'taste', albums: 'taste', tracks: 'taste', genres: 'taste', months: 'discovery', discover: 'discovery', persona: 'rhythm', sum: 'share' };
+const CHAPTERS = ['volume', 'taste', 'discovery', 'rhythm', 'share'];
+const CHAPTER_AC = { volume: '#ff4d4d', taste: '#ffb224', discovery: '#22d3ee', rhythm: '#c4b5fd', share: '#ff4d4d' };
+const CHAPTER_BG = { volume: '#170707', taste: '#141006', discovery: '#041417', rhythm: '#0d0a1f', share: '#07080c' };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- motion ----------
+function splitWords(el){
+  if (el.dataset.split) return;
+  el.dataset.split = 1;
+  el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+  el.classList.remove('rise');
+  let n = 0;
+  const walk = node => [...node.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(' '); return; }
+        const m = document.createElement('span'); m.className = 'wm'; m.setAttribute('aria-hidden', 'true');
+        const w = document.createElement('span'); w.className = 'wi'; w.style.setProperty('--w', n++); w.textContent = part;
+        m.append(w); frag.append(m);
+      });
+      c.replaceWith(frag);
+    } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+  });
+  walk(el);
+}
+
+function burst(card, x, y, colors, n = 22){
+  if (reduced()) return;
+  const cw = card.clientWidth;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'), a = (i / n) * Math.PI * 2 + Math.random() * .5;
+    const r = cw * (.16 + Math.random() * .22), sz = cw * (.014 + Math.random() * .016);
+    p.className = 'spark';
+    Object.assign(p.style, { left: x + 'px', top: y + 'px', width: sz + 'px', height: sz + 'px', background: colors[i % colors.length], borderRadius: i % 3 ? '2px' : '50%' });
+    card.append(p);
+    const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+    p.animate([
+      { transform: 'translate(-50%,-50%) scale(0)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${(Math.random() * 180) | 0}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy * 1.15 + cw * .08}px)) scale(.5)`, opacity: 0 }
+    ], { duration: 1000 + Math.random() * 400, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => p.remove();
+  }
+}
+const SPARKS = ['#4a1214', '#83191d', '#c9262c', '#ff4d4d'];
+let fxTimer = 0, fresh = true;
+
+function buildCards(W, D){
+  const u = W.user, C = [];
+  const yrs = u.registered ? Math.max(0, YEAR - new Date(u.registered * 1000).getFullYear()) : 0;
+  const avatar = u.avatar
+    ? `<img src="${esc(u.avatar)}" alt="" style="display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.85);object-fit:cover">`
+    : `<div style="width:100%;height:100%;border-radius:50%;border:3px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:11cqw;font-weight:700;background:#2a0d0e">${esc([...u.login][0].toUpperCase())}</div>`;
+
+  C.push({ t: 'intro', html: `
+    <div class="grow"></div>
+    <div class="pring rise" style="width:26cqw;height:26cqw">${avatar}</div>
+    <div class="k rise" style="--d:.15s;margin-top:4cqh">Last.fm Wrapped ${YEAR}</div>
+    <div class="h rise" style="--d:.25s;font-size:11cqw">Hey ${esc(u.name.split(' ')[0])}.<br>Let’s play it back.</div>
+    <p class="p rise" style="--d:.4s">${yrs > 0 ? `${yrs} year${yrs === 1 ? '' : 's'} of scrobbling. ` : ''}Here’s your ${YEAR}${IN_PROGRESS ? `, Jan 1 – ${fmtDay(END_ISO)}` : ''}.</p>
+    <div class="grow"></div>` });
+
+  const perDay = W.cal.total / Math.max(1, D.totalDays);
+  C.push({ t: 'scrobbles', html: `
+    <div class="k eb rise">This year you scrobbled</div>
+    ${num(W.total || W.cal.total)}
+    <div class="h rise" style="--d:.3s">tracks</div>
+    <p class="p rise" style="--d:.4s">About ${plural(D.hoursListened, 'hour')} of music, ${perDay >= 1 ? `${Math.round(perDay)} tracks a day` : `a track every ${Math.round(1 / perDay)} days`}.${D.topMonth >= 0 ? ` <b>${MONTHS[D.topMonth]}</b> was your loudest month.` : ''}</p>
+    <div class="grow"></div>
+    ${monthRowsHTML(W.cal.days, D)}
+    ${W.sampled ? `<p class="note rise" style="--d:.7s">That’s a lot of music. The charts use your most recent ${fmt(W.read)} scrobbles.</p>` : ''}` });
+
+  if (D.streak > 0) C.push({ t: 'streak', html: `
+    <div class="k eb rise">Longest streak</div>
+    ${num(D.streak)}
+    <div class="h rise" style="--d:.3s">day${D.streak === 1 ? '' : 's'} in a row</div>
+    <p class="p rise" style="--d:.4s">${D.streak > 1 ? `${fmtDay(D.streakStart)} to ${fmtDay(D.streakEnd)}, music every single day.` : 'Every day counts.'}</p>
+    <div class="grow"></div>
+    ${streakHTML(W.cal.days, D)}
+    <div class="grow"></div>
+    ${W.busiest.date ? `<div class="k rise" style="--d:.55s">Biggest single day</div>
+    <div class="mid rise" style="--d:.65s;margin-top:1.4cqh">${fmtDay(W.busiest.date)}</div>
+    <p class="p rise" style="--d:.75s;margin-top:.6cqh">${plural(W.busiest.count, 'scrobble')}${W.busiest.artist ? `, ${fmt(W.busiest.artist.n)} of them <b>${esc(W.busiest.artist.name)}</b>` : ''}.</p>` : ''}` });
+
+  const a0 = W.artists[0];
+  if (a0) C.push({ t: 'artist', html: `
+    <div class="k eb rise">Your number one artist</div>
+    <div class="disc rise" style="--d:.2s" aria-hidden="true"><div class="vinyl"></div><img class="sleeve" src="${cover(a0.img, a0.name)}" alt=""></div>
+    <div class="grow"></div>
+    <div class="h kt" style="--d:.5s;font-size:${nameSize(a0.name, 13, 8.5)}cqw;color:var(--ac)">${esc(a0.name)}</div>
+    <p class="p rise" style="--d:.8s"><b><span class="cu" data-to="${a0.n}">0</span> plays</b>, ${pct(a0.n / W.cal.total)} of your whole year. First play of ${YEAR}: ${fmtDay(iso(new Date(a0.first * 1000)))}.</p>` });
+
+  if (W.artists.length >= 3) {
+    const max = W.artists[0].n, five = W.artists.slice(0, 5);
+    C.push({ t: 'artists', html: `
+      <div class="k eb rise">On heavy rotation</div>
+      <div class="h rise" style="--d:.15s">Your top artists</div>
+      <div class="list">${five.map((a, i) => `
+        <div class="rise" style="--d:${.3 + i * .1}s">
+          <div class="row"><span class="n">${i + 1}</span><span class="nm">${esc(a.name)}</span><span class="v">${fmt(a.n)}</span></div>
+          <div class="lbar"><b style="width:${a.n / max * 100}%;--d:${.45 + i * .1}s;${i ? 'opacity:.55' : ''}"></b></div>
+        </div>`).join('')}</div>
+      <div class="grow"></div>
+      <p class="note rise" style="--d:.9s">Plays this year. Your top 10 made up ${pct(W.top10share)} of everything you heard.</p>` });
+  }
+
+  if (W.albums.length >= 3) {
+    const al = W.albums.slice(0, 5);
+    C.push({ t: 'albums', html: `
+      <div class="k eb rise">Front to back</div>
+      <div class="h rise" style="--d:.15s">Your top albums</div>
+      <div class="agrid">${al.map((b, i) => `
+        <figure class="rise" style="--d:${.3 + i * .1}s"><img src="${cover(b.img, b.name)}" alt="Cover of ${esc(b.name)}"><figcaption><b>${esc(b.name)}</b><span>${esc(b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
+      <div class="grow"></div>
+      ${W.albumShare >= .2 ? `<p class="note rise" style="--d:.9s">${pct(W.albumShare)} of your plays came in album runs of five tracks or more.</p>` : ''}` });
+  }
+
+  const t0 = W.tracks[0];
+  if (t0) C.push({ t: 'tracks', html: `
+    <div class="k eb rise">On repeat<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="h kt" style="--d:.15s;font-size:${nameSize(t0.name, 11, 7.5)}cqw;color:var(--ac)">${esc(t0.name)}</div>
+    <p class="p rise" style="--d:.4s">by <b>${esc(t0.artist)}</b>. <span class="cu" data-to="${t0.n}">0</span> plays across ${plural(t0.days, 'day')}.</p>
+    <img class="tcover rise" style="--d:.3s" src="${cover(t0.img, t0.artist)}" alt="">
+    <div class="grow"></div>
+    <div class="list tight">${W.tracks.slice(1, 5).map((t, i) => `
+      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" src="${cover(t.img, t.artist)}" alt=""><span class="nm">${esc(t.name)}<small>${esc(t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
+
+  if (W.genres.length >= 2) C.push({ t: 'genres', html: `
+    <div class="k eb rise">Your sound</div>
+    <div class="mid kt" style="--d:.15s;margin-top:3cqh;font-size:${nameSize(W.genres[0].name, 13, 9)}cqw;color:var(--ac)">${esc(W.genres[0].name)}</div>
+    <p class="p rise" style="--d:.3s">led the way, with ${W.genres.slice(1, 3).map(g => esc(g.name)).join(' and ')} close behind.</p>
+    <div class="list">${W.genres.map((g, i) => `
+      <div class="rise" style="--d:${.4 + i * .08}s">
+        <div class="row"><span class="nm">${esc(g.name)}</span><span class="v">${pct(g.pct)}</span></div>
+        <div class="lbar"><b style="width:${g.pct * 100}%;--d:${.5 + i * .08}s;${i ? 'opacity:.55' : ''}"></b></div>
+      </div>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note rise" style="--d:.9s">From the tags on your top 10 artists, weighted by plays.</p>` });
+
+  const ms = W.months.map((m, i) => [m, i]).filter(([m, i]) => m && isoOf(i, 1) <= END_ISO);
+  if (ms.length >= 3) C.push({ t: 'months', html: `
+    <div class="k eb rise">Artist of the month</div>
+    <div class="h rise" style="--d:.15s">Your year, month by month</div>
+    <div class="list tight" style="gap:${ms.length > 9 ? .9 : 1.4}cqh;margin-top:3cqh">${ms.map(([m, i], j) => `
+      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" src="${cover(m.img, m.name)}" alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${esc(m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note rise" style="--d:1s">Most-played artist each month${D.topMonth >= 0 ? `; ${MONTHS[D.topMonth]} was your loudest` : ''}.</p>` });
+
+  const dc = W.discover;
+  C.push({ t: 'discover', html: `
+    <div class="k eb rise">How wide you went</div>
+    <div class="trio">
+      <div class="rise" style="--d:.15s"><div class="k">Artists</div><div class="mid"><span class="cu" data-to="${W.uniq.artists}">0</span></div></div>
+      <div class="rise" style="--d:.3s"><div class="k">Albums</div><div class="mid"><span class="cu" data-to="${W.uniq.albums}">0</span></div></div>
+      <div class="rise" style="--d:.45s"><div class="k">Tracks</div><div class="mid"><span class="cu" data-to="${W.uniq.tracks}">0</span></div></div>
+    </div>
+    <div class="grow"></div>
+    ${dc && dc.count ? `<div class="k rise" style="--d:.6s;color:var(--ac)">New to you in ${YEAR}</div>
+    <p class="p rise" style="--d:.7s;margin-top:1cqh"><b>${plural(dc.count, 'artist')}</b> you’d never scrobbled before became regulars (5+ plays).</p>
+    <div class="list tight" style="margin-top:2cqh">${dc.top.map((a, i) => `
+      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" src="${cover(a.img, a.name)}" alt=""><span class="nm">${esc(a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
+
+  if (D.archetype) {
+    const stats = [];
+    if (D.peakHour >= 0) stats.push(['Peak hour', hourLabel(D.peakHour)]);
+    if (D.topDow >= 0) stats.push(['Favourite day', DAYS[D.topDow]]);
+    const nm = D.archetype.name, len = nm.replace(/^The /, '').length;
+    const title = nm.startsWith('The ') ? `<span style="color:#fff">The</span> ${esc(nm.slice(4))}` : esc(nm);
+    C.push({ t: 'persona', html: `
+      <div class="k eb rise">Your listening personality</div>
+      <p class="p rise" style="--d:.1s;margin-top:2.6cqh">This year you were</p>
+      <div class="h slam" style="--d:.8s;font-size:${len > 16 ? 9.5 : len > 11 ? 11 : 14}cqw;margin-top:.4cqh;color:var(--ac)">${title}</div>
+      <p class="p rise" style="--d:1.3s">${esc(D.archetype.line)}</p>
+      <div class="grow"></div>
+      ${clockHTML(W.hours, D.peakHour)}
+      <div class="grow"></div>
+      ${stats.length ? `<div class="duo rise" style="--d:.6s;margin-top:2cqh">${stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="sv">${v}</div></div>`).join('')}</div>` : ''}` });
+  }
+
+  C.push({ t: 'sum', html: `
+    <div class="k eb">That’s a wrap</div>
+    <div class="h" style="font-size:7cqw;margin-top:1cqh">Your ${YEAR}, on one card</div>
+    <div class="sumwrap"><img class="sumimg" id="sumImg" alt="Summary card for ${esc(u.login)}"></div>
+    <button class="share" data-act="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button>
+    <p class="note" style="margin-top:1cqh;text-align:center;max-width:none">The caption is copied too, so paste it if the app leaves it out.</p>
+    <div class="acts">
+      <button data-act="save">Save image</button>
+      <button data-act="link">Copy caption</button>
+    </div>
+    <button class="txt" data-act="again">Wrap someone else</button>
+    ${W.partial ? '<p class="note" style="margin-top:.6cqh">Last.fm turned away a few requests, so some stats may be missing. Try again in a minute for the full story.</p>' : ''}` });
+
+  C.forEach(c => c.ch = CHAPTER_OF[c.t] || 'volume');
+  return C.map((c, i) => [c, i]).sort((a, b) => CHAPTERS.indexOf(a[0].ch) - CHAPTERS.indexOf(b[0].ch) || a[1] - b[1]).map(x => x[0]);
+}
+
+// ---------- share card (canvas) ----------
+function loadImg(src){
+  return new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    const t = setTimeout(() => res(null), 6000);
+    im.onload = () => { clearTimeout(t); res(im); };
+    im.onerror = () => { clearTimeout(t); res(null); };
+    im.src = src;
+  });
+}
+
+async function drawCard(W, D){
+  const w = 1080, h = 1920;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch {}
+  const SG = 'Space Grotesk, system-ui, sans-serif', JB = 'JetBrains Mono, Menlo, monospace';
+  const FG = '#f5f5f7', MU = 'rgba(245,245,247,.62)', AC = '#ff4d4d', P = 72;
+  const spaced = s => s.split('').join(String.fromCharCode(8202));
+  const fit = (text, weight, size, min, maxW, fam = SG) => {
+    x.font = `${weight} ${size}px ${fam}`;
+    while (x.measureText(text).width > maxW && size > min) { size -= 2; x.font = `${weight} ${size}px ${fam}`; }
+    return size;
+  };
+  // fit, then cut with an ellipsis if it still doesn't fit at the smallest size
+  const clip = (text, maxW) => { if (x.measureText(text).width <= maxW) return text; let t = [...text]; while (t.length > 1 && x.measureText(t.join('') + '…').width > maxW) t.pop(); return t.join('').trimEnd() + '…'; };
+  const rr = (X, Y, ww, hh, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, ww, hh, r); else x.rect(X, Y, ww, hh); };
+
+  x.fillStyle = '#07080c'; x.fillRect(0, 0, w, h);
+  const glow = x.createRadialGradient(w * .9, h * .08, 0, w * .9, h * .08, w * .9);
+  glow.addColorStop(0, 'rgba(255,77,77,.16)'); glow.addColorStop(1, 'rgba(255,77,77,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, w, h);
+  x.textBaseline = 'alphabetic';
+  const albs = W.albums.slice(0, 5);
+  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(b.img || tile(b.name)))]);
+
+  const blocks = [];
+  blocks.push({ h: 24, draw(y){
+    x.font = `700 22px ${JB}`; x.fillStyle = AC; x.textAlign = 'left';
+    x.fillText(spaced(`LAST.FM WRAPPED ${YEAR}`), P, y + 22);
+    if (IN_PROGRESS) { x.font = `500 22px ${JB}`; x.fillStyle = MU; x.textAlign = 'right'; x.fillText(`JAN 1 – ${fmtDay(END_ISO).toUpperCase()}`, w - P, y + 22); x.textAlign = 'left'; }
+  } });
+
+  const A = 96;
+  blocks.push({ h: A, draw(y){
+    x.save(); x.beginPath(); x.arc(P + A / 2, y + A / 2, A / 2, 0, Math.PI * 2);
+    if (av) { x.clip(); x.drawImage(av, P, y, A, A); x.restore(); }
+    else { x.fillStyle = '#2a0d0e'; x.fill(); x.restore(); x.font = `700 40px ${SG}`; x.fillStyle = FG; x.textAlign = 'center'; x.fillText([...W.user.login][0].toUpperCase(), P + A / 2, y + A / 2 + 14); x.textAlign = 'left'; }
+    x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(P + A / 2, y + A / 2, A / 2, 0, Math.PI * 2); x.stroke();
+    const tx = P + A + 28, mw = w - tx - P;
+    fit(W.user.login, 700, 46, 28, mw); x.fillStyle = FG; x.fillText(W.user.login, tx, y + 46);
+    if (W.user.name && W.user.name !== W.user.login) { fit(W.user.name, 500, 28, 20, mw); x.fillStyle = MU; x.fillText(W.user.name, tx, y + 84); }
+  } });
+
+  const A_ = D.archetype, why = [];
+  if (A_ && A_.line) {
+    x.font = `500 32px ${SG}`;
+    let cur = '';
+    for (const word of A_.line.split(' ')) {
+      const t = cur ? cur + ' ' + word : word;
+      if (x.measureText(t).width > w - 2 * P && cur) { why.push(cur); cur = word; } else cur = t;
+    }
+    if (cur) why.push(cur);
+    if (why.length > 2) { why.length = 2; why[1] = why[1].replace(/\s*\S*$/, '') + '…'; }
+  }
+  const headline = A_ ? A_.name : `${YEAR} in music`;
+  const ns = fit(headline, 700, 120, 56, w - 2 * P);
+  blocks.push({ h: 22 + 22 + ns * 0.76 + why.length * 44 + 16, draw(y){
+    x.font = `500 22px ${JB}`; x.fillStyle = MU; x.fillText(spaced(A_ ? 'THIS YEAR YOU WERE' : 'YOUR YEAR'), P, y + 20);
+    const by = y + 44 + ns * 0.76;
+    x.font = `700 ${ns}px ${SG}`;
+    if (A_ && headline.startsWith('The ')) {
+      x.fillStyle = FG; x.fillText('The ', P, by);
+      const off = x.measureText('The ').width; x.fillStyle = AC; x.fillText(headline.slice(4), P + off, by);
+    } else { x.fillStyle = A_ ? AC : FG; x.fillText(headline, P, by); }
+    x.font = `500 32px ${SG}`; x.fillStyle = 'rgba(245,245,247,.78)';
+    why.forEach((ln, i) => x.fillText(ln, P, by + 58 + i * 44));
+  } });
+
+  // top albums as a row of covers, the first one bigger
+  if (covers.length >= 3) {
+    const gap = 18, n = covers.length, big = (w - 2 * P - gap * (n - 1)) / (n + 1) * 2, small = (w - 2 * P - big - gap * (n - 1)) / (n - 1);
+    blocks.push({ h: 32 + big, draw(y){
+      x.font = `500 22px ${JB}`; x.fillStyle = MU; x.fillText(spaced('TOP ALBUMS'), P, y + 20);
+      let cx = P;
+      covers.forEach((im, i) => {
+        const s = i ? small : big, cy = y + 32 + (big - s);
+        x.save(); rr(cx, cy, s, s, 12); x.clip();
+        if (im) x.drawImage(im, cx, cy, s, s); else { x.fillStyle = '#222'; x.fillRect(cx, cy, s, s); }
+        x.restore();
+        x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2; rr(cx, cy, s, s, 12); x.stroke();
+        cx += s + gap;
+      });
+    } });
+  }
+
+  // the whole year as a calendar, days still to come drawn faint
+  if (W.cal.days.length) {
+    const gap = 4, cell = (w - 2 * P - gap * 52) / 53;
+    blocks.push({ h: 7 * cell + 6 * gap + 40, draw(y){
+      const lvl = levelFn(W.cal.days), byDate = {};
+      for (const d of W.cal.days) byDate[d.date] = d.count;
+      const pad = dowOf(`${YEAR}-01-01`), colr = ['rgba(255,255,255,.08)', '#4a1214', '#83191d', '#c9262c', '#ff4d4d'];
+      let k = pad;
+      x.font = `500 18px ${JB}`;
+      for (let m = 0; m < 12; m++) {
+        const col0 = Math.floor(k / 7);
+        if (m % 3 === 0) { x.fillStyle = MU; x.fillText(MONTHS[m].slice(0, 3).toUpperCase(), P + col0 * (cell + gap), y + 7 * cell + 6 * gap + 32); }
+        for (let d = 1; d <= daysIn(YEAR, m); d++, k++) {
+          const di = isoOf(m, d), c = Math.floor(k / 7), r = k % 7;
+          x.fillStyle = (di > END_ISO || !(di in byDate)) ? 'rgba(255,255,255,.035)' : colr[lvl(byDate[di])];
+          rr(P + c * (cell + gap), y + r * (cell + gap), cell, cell, 3); x.fill();
+        }
+      }
+    } });
+  }
+
+  const heroN = W.total || W.cal.total, heroL = 'scrobbles';
+  x.font = `500 34px ${SG}`; const lw = x.measureText(heroL).width;
+  const hs = fit(fmt(heroN), 700, 200, 90, w - 2 * P - lw - 28);
+  blocks.push({ h: hs * 0.74, draw(y){
+    x.font = `700 ${hs}px ${SG}`; x.fillStyle = '#ffffff';
+    const by = y + hs * 0.74; x.fillText(fmt(heroN), P - 4, by);
+    const nw = x.measureText(fmt(heroN)).width;
+    x.font = `500 34px ${SG}`; x.fillStyle = 'rgba(245,245,247,.8)'; x.fillText(heroL, P + nw + 24, by);
+  } });
+
+  const stats = [];
+  if (W.artists[0]) stats.push(['TOP ARTIST', W.artists[0].name]);
+  if (W.tracks[0]) stats.push(['ON REPEAT', W.tracks[0].name]);
+  if (W.genres[0]) stats.push(['TOP GENRE', W.genres[0].name]);
+  if (D.streak) stats.push(['LONGEST STREAK', `${D.streak} day${D.streak === 1 ? '' : 's'}`]);
+  if (D.peakHour >= 0) stats.push(['PEAK HOUR', hourLabel(D.peakHour)]);
+  if (W.discover && W.discover.count) stats.push(['NEW ARTISTS', fmt(W.discover.count)]);
+  else stats.push(['ARTISTS', fmt(W.uniq.artists)]);
+  const shown = stats.slice(0, 6), rows = Math.ceil(shown.length / 3), rowGap = 44;
+  if (shown.length) blocks.push({ h: rows * 100 + (rows - 1) * rowGap, draw(y){
+    const cg = 32, colW = (w - 2 * P - cg * 2) / 3;
+    shown.forEach(([k, v], i) => {
+      const cx = P + (i % 3) * (colW + cg), cy = y + Math.floor(i / 3) * (100 + rowGap);
+      x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(cx, cy, colW, 2);
+      x.font = `500 19px ${JB}`; x.fillStyle = MU; x.fillText(k, cx, cy + 40);
+      fit(v, 700, 40, 26, colW); x.fillStyle = FG; x.fillText(clip(v, colW), cx, cy + 92);
+    });
+  } });
+
+  const top = 160, bottom = h - 190;
+  const used = blocks.reduce((a, b) => a + b.h, 0);
+  const gapY = Math.max(28, Math.min(170, (bottom - top - used) / Math.max(1, blocks.length - 1)));
+  let y = top;
+  for (const b of blocks) { b.draw(y); y += b.h + gapY; }
+
+  const fy = h - 110;
+  x.font = `500 26px ${JB}`; x.fillStyle = 'rgba(245,245,247,.7)'; x.textAlign = 'left';
+  x.fillText('Get yours →', P, fy);
+  x.font = `700 26px ${JB}`; x.fillStyle = FG; x.textAlign = 'right';
+  x.fillText(SHARE_URL.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), w - P, fy);
+  x.textAlign = 'left';
+  return cv;
+}
+
+// ---------- story viewer ----------
+let viewed = new Set();
+let W = null, D = null, cards = [], chs = [], barFills = [], idx = 0, elapsed = 0, paused = false, last = 0, raf = 0;
+let cardPng = null;
+
+function openStory(){
+  const C = buildCards(W, D);
+  chs = C.map(c => c.ch);
+  $('cards').innerHTML = C.map(c => `<section class="card ch-${c.ch} t-${c.t}">${c.html}</section>`).join('');
+  cards = [...document.querySelectorAll('#cards .card')];
+  cards.forEach(c => c.querySelectorAll('.h:not(.slam), .kt').forEach(splitWords));
+  $('bars').innerHTML = '<i><b></b></i>'.repeat(cards.length);
+  barFills = [...$('bars').querySelectorAll('b')];
+  if (W.user.avatar) $('tbAv').src = W.user.avatar; else $('tbAv').removeAttribute('src');
+  $('tbWho').textContent = W.user.login;
+  $('viewer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  cardPng = null;
+  viewed = new Set();
+  fresh = true;
+  show(0);
+  last = performance.now();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  cardBlob().then(b => { const img = $('sumImg'); if (img && b) img.src = URL.createObjectURL(b); });
+}
+
+function cardBlob(){
+  if (!cardPng) cardPng = drawCard(W, D).then(cv => new Promise(r => cv.toBlob(r, 'image/png')));
+  return cardPng;
+}
+
+function closeStory(){
+  $('viewer').classList.remove('open');
+  document.body.style.overflow = '';
+  cancelAnimationFrame(raf);
+  $('u').focus();
+}
+
+function show(i){
+  const old = idx;
+  idx = Math.max(0, Math.min(cards.length - 1, i));
+  elapsed = 0;
+  const wipe = $('wipe'), sweep = !fresh && idx > old && chs[idx] !== chs[old] && !reduced();
+  fresh = false;
+  $('cards').style.setProperty('--cd', sweep ? '.3s' : '0s');
+  if (sweep) { wipe.style.setProperty('--wc', CHAPTER_AC[chs[idx]]); wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go'); }
+  clearTimeout(fxTimer);
+  const card = cards[idx], cd = sweep ? 300 : 0;
+  const fire = (sel, delay, at) => { fxTimer = setTimeout(() => {
+    const el = card.querySelector(sel);
+    if (!el || !card.classList.contains('active')) return;
+    const cr = card.getBoundingClientRect(), r = el.getBoundingClientRect();
+    burst(card, r.left - cr.left + r.width * at[0], r.top - cr.top + r.height * at[1], SPARKS.concat(getComputedStyle(card).getPropertyValue('--ac').trim() || '#fff'));
+  }, cd + delay); };
+  if (card.querySelector('.slam')) fire('.slam', 1150, [.35, .5]);
+  else if (card.querySelector('.sumimg')) fire('.sumimg', 900, [.5, .25]);
+  else if (card.querySelector('.disc')) fire('.disc', 1200, [.5, .5]);
+  cards.forEach((c, j) => c.classList.toggle('active', j === idx));
+  barFills.forEach((b, j) => b.style.width = j < idx ? '100%' : '0%');
+  if (idx === cards.length - 1) barFills[idx].style.width = '100%';
+  $('viewer').style.setProperty('--vbg', CHAPTER_BG[chs[idx]] || '#000');
+  $('prevBtn').disabled = idx === 0;
+  $('nextBtn').disabled = idx === cards.length - 1;
+  countUp(cards[idx], cd);
+  if (!viewed.has(idx)) {
+    viewed.add(idx);
+    track('story_card_viewed', { card: (cards[idx].className.match(/\bt-(\w+)/) || [])[1], chapter: chs[idx], position: idx + 1, total: cards.length });
+  }
+}
+
+function countUp(card, cd = 0){
+  card.querySelectorAll('.cu').forEach(el => {
+    const to = +el.dataset.to || 0, t0 = performance.now(), dur = 1300;
+    el.classList.remove('land');
+    if (reduced()) { el.textContent = fmt(to); return; }
+    const step = now => {
+      const p = Math.min(1, (now - t0 - 150 - cd) / dur);
+      el.textContent = fmt(Math.round(to * (p <= 0 ? 0 : 1 - Math.pow(1 - p, 3))));
+      if (p < 1 && card.classList.contains('active')) requestAnimationFrame(step);
+      else { el.textContent = fmt(to); if (p >= 1 && to) el.classList.add('land'); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function tick(now){
+  const dt = now - last; last = now;
+  if (!paused && idx < cards.length - 1 && !document.hidden) {
+    elapsed += dt;
+    const b = barFills[idx];
+    if (b) b.style.width = Math.min(100, elapsed / DUR * 100) + '%';
+    if (elapsed >= DUR) show(idx + 1);
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+function setPaused(p){
+  paused = p;
+  $('stage').classList.toggle('paused', p);
+  $('pauseBtn').setAttribute('aria-label', p ? 'Play' : 'Pause');
+  $('pauseBtn').innerHTML = p
+    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+}
+
+let holdT = 0, held = false, downX = 0;
+$('stage').addEventListener('pointerdown', e => {
+  if (e.target.closest('button, a, input')) return;
+  downX = e.clientX; held = false;
+  holdT = setTimeout(() => { held = true; paused = true; }, 220);
+});
+$('stage').addEventListener('pointerup', e => {
+  if (e.target.closest('button, a, input')) return;
+  clearTimeout(holdT);
+  if (held) { held = false; paused = $('pauseBtn').getAttribute('aria-label') === 'Play'; return; }
+  const r = $('stage').getBoundingClientRect();
+  if (downX - r.left < r.width * 0.3) show(idx - 1); else show(idx + 1);
+});
+$('stage').addEventListener('pointercancel', () => { clearTimeout(holdT); if (held) { held = false; paused = false; } });
+$('stage').addEventListener('contextmenu', e => { if (!e.target.closest('img.sumimg')) e.preventDefault(); });
+$('pauseBtn').addEventListener('click', () => setPaused(!paused));
+$('closeBtn').addEventListener('click', closeStory);
+$('prevBtn').addEventListener('click', () => show(idx - 1));
+$('nextBtn').addEventListener('click', () => show(idx + 1));
+document.addEventListener('keydown', e => {
+  if (!$('viewer').classList.contains('open')) return;
+  if (e.key === 'ArrowRight') show(idx + 1);
+  else if (e.key === 'ArrowLeft') show(idx - 1);
+  else if (e.key === 'Escape') closeStory();
+  else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); setPaused(!paused); }
+});
+
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); }
+
+function download(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function caption(){
+  const bits = [plural(W.total || W.cal.total, 'scrobble')];
+  if (W.artists[0]) bits.push(`mostly ${W.artists[0].name}`);
+  const who = D.archetype ? `apparently I'm ${D.archetype.name.replace(/^The /, 'the ')}` : '';
+  let s = `My ${YEAR} in music: ${bits.join(', ')}`;
+  s += who ? `, and ${who}.` : '.';
+  return `${s}\nGet your Last.fm Wrapped at ${SHARE_URL.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}`;
+}
+
+async function shareCard(mode){
+  const blob = await cardBlob();
+  const name = `lastfm-wrapped-${YEAR}-${W.user.login}.png`;
+  const file = new File([blob], name, { type: 'image/png' });
+  if (mode === 'share' && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { navigator.clipboard.writeText(caption()).catch(() => {}); } catch {}
+    try { await navigator.share({ files: [file], title: `My Last.fm Wrapped ${YEAR}`, text: caption() }); track('share_card_saved', { button: mode, method: 'share_sheet' }); return; }
+    catch (e) { if (e.name === 'AbortError') { track('share_sheet_cancelled'); return; } }
+  }
+  download(blob, name);
+  track('share_card_saved', { button: mode, method: 'download' });
+  if (mode === 'share') {
+    let copied = false; try { await navigator.clipboard.writeText(caption()); copied = true; } catch {}
+    toast(copied ? 'Image saved, caption copied' : 'Image saved. Post it anywhere');
+  } else toast('Saved');
+}
+
+$('cards').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'share' || act === 'save') { b.disabled = true; try { await shareCard(act); } finally { b.disabled = false; } }
+  else if (act === 'link') {
+    const text = caption();
+    try { await navigator.clipboard.writeText(text); toast('Caption copied'); } catch { prompt('Copy this caption', text); }
+    track('link_copied', { with_caption: true });
+  }
+  else if (act === 'again') { track('wrap_again_clicked'); closeStory(); $('u').value = ''; $('u').focus(); }
+});
+
+// ---------- landing ----------
+// Loading: an empty year that lights up day by day as the scrobble pages come in.
+const STEP_MSG = [u => `Finding ${u}…`, () => `Reading your ${YEAR} scrobbles…`, () => 'Counting artists, albums and tracks…', () => 'Working out your sound…', () => 'Looking for new discoveries…'];
+let loadingFor = '', loadStep = 0;
+function emptyGrid(){
+  const pad = dowOf(`${YEAR}-01-01`);
+  let out = '';
+  for (let i = 0; i < pad; i++) out += '<i class="x"></i>';
+  for (let m = 0, k = pad; m < 12; m++) for (let d = 1; d <= daysIn(YEAR, m); d++, k++) { const di = isoOf(m, d); out += `<i data-d="${di}" style="--c:${Math.floor(k / 7)}"${di > END_ISO ? ' class="f"' : ''}></i>`; }
+  $('lgrid').innerHTML = out; $('lgrid').classList.add('wait'); $('lProg').style.width = '0%';
+}
+let gridCells = null;
+function progress(doneP, pages, total, dayHits){
+  if (!gridCells) gridCells = {}, $('lgrid').querySelectorAll('i[data-d]').forEach(el => gridCells[el.dataset.d] = el);
+  $('lgrid').classList.remove('wait');
+  const vals = Object.values(dayHits).sort((a, b) => a - b), q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
+  const t = [q(.25), q(.5), q(.75)];
+  for (const [d, c] of Object.entries(dayHits)) {
+    const el = gridCells[d]; if (!el) continue;
+    const cls = `in l${c <= t[0] ? 1 : c <= t[1] ? 2 : c <= t[2] ? 3 : 4}`;
+    if (el.className !== cls) el.className = cls;
+  }
+  $('lProg').style.width = `${Math.round(doneP / Math.max(1, pages) * 85)}%`;
+  if (loadStep === 1) $('lMsg').textContent = `Reading your ${YEAR} scrobbles… ${fmt(Math.min(total, doneP * 200))} of ${fmt(total)}`;
+}
+function renderStep(i, Wp){
+  loadStep = i;
+  $('lMsg').textContent = STEP_MSG[i](loadingFor);
+  if (Wp) $('lWho').textContent = `${Wp.user.login} · ${YEAR}`;
+  if (i >= 2) $('lProg').style.width = `${85 + (i - 1) * 4}%`;
+}
+
+async function run(login, source = 'form'){
+  login = login.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?last\.fm\/(\w+\/)?user\//i, '').split(/[/?#]/)[0];
+  try { login = decodeURIComponent(login); } catch {}
+  $('err').textContent = '';
+  if (!/^[a-z][\w-]{1,39}$/i.test(login)) { $('err').textContent = 'That doesn’t look like a Last.fm username.'; return; }
+  $('goBtn').disabled = true; $('loading').classList.add('on');
+  loadingFor = login; gridCells = null; $('lWho').textContent = `${login} · ${YEAR}`; emptyGrid(); renderStep(0);
+  const t0 = performance.now();
+  track('wrap_started', { source });
+  try {
+    W = await buildWrap(login, renderStep, progress);
+    if (!W.cal || !W.cal.total) {
+      $('err').textContent = `${W.user.login} hasn’t scrobbled anything in ${YEAR} yet. Nothing to wrap.`;
+      track('wrap_failed', { source, reason: 'no_activity' });
+      return;
+    }
+    D = derive(W);
+    setPaused(false);
+    openStory();
+    track('wrap_completed', {
+      source, cards: cards.length, partial: !!W.partial, sampled: !!W.sampled,
+      scrobbles_bucket: W.total < 1000 ? '<1k' : W.total < 5000 ? '1-5k' : W.total < 15000 ? '5-15k' : W.total < 50000 ? '15-50k' : '50k+',
+      personality: D.archetype ? D.archetype.name : null, top_genre: W.genres[0] ? W.genres[0].name : null,
+      load_ms: Math.round(performance.now() - t0),
+    });
+  } catch (e) {
+    const k = e.kind;
+    if (!k) console.error(e);
+    track('wrap_failed', { source, reason: k || 'error' });
+    $('err').textContent =
+      k === 'notfound' ? `No Last.fm user called ${login}.` :
+      k === 'private' ? `${login} keeps their listening history private, so there’s nothing to read.` :
+      k === 'ratelimit' ? 'Last.fm is busy right now. Try again in a minute.' :
+      k === 'key' ? 'This copy of Last.fm Wrapped has no working Last.fm API key.' :
+      k === 'network' ? 'Couldn’t reach Last.fm. Check your connection.' :
+      'Something went wrong talking to Last.fm. Try again.';
+  } finally {
+    $('goBtn').disabled = false; $('loading').classList.remove('on');
+  }
+}
+
+// A made-up year for the landing preview (invented artists), so people see the card before they type.
+function sampleWrap(){
+  let s = 20261128; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const days = [];
+  for (let m = 0, n = 0; m < 12; m++) for (let d = 1; d <= daysIn(YEAR, m); d++, n++) {
+    const di = isoOf(m, d); if (di > END_ISO) continue;
+    const dow = dowOf(di);
+    let p = (dow === 0 || dow === 6) ? 0.75 : 0.92;
+    if (n >= 200 && n < 215) p = 0.2;
+    days.push({ date: di, count: r() < p ? Math.round(8 + r() * r() * 90) : 0 });
+  }
+  const total = days.reduce((a, d) => a + d.count, 0);
+  const names = [['Glass Harbor', 'Tidewater'], ['Mara Vey', 'Saltlight'], ['Low Tide Choir', 'Hymns for Ferries'], ['Ferro', 'Iron Hours'], ['Nightcrawl', 'Neon Psalms']];
+  const SW = { year: YEAR, partial: false, total, user: { login: 'username', name: 'Your Name', avatar: '' },
+    cal: { days, total }, hours: new Array(24).fill(1), dows: new Array(7).fill(1), uniq: { artists: 812, albums: 1430, tracks: 4210 },
+    artists: names.map(([a], i) => ({ name: a, n: 600 - i * 90 })), albums: names.map(([a, b], i) => ({ name: b, artist: a, n: 300 - i * 40, img: '' })),
+    tracks: [{ name: 'Lanterns', artist: 'Glass Harbor', n: 142 }], genres: [{ name: 'Dream Pop', pct: .3 }], months: [], discover: { count: 64 }, albumShare: .5, top10share: .4 };
+  const SD = derive(SW);
+  Object.assign(SD, { archetype: { name: 'The Night Owl', line: '38% of your scrobbles landed between 11pm and 5am. The best records come out after dark.' }, peakHour: 23 });
+  return [SW, SD];
+}
+drawCard(...sampleWrap()).then(cv => cv.toBlob(b => { if (b) $('sampleImg').src = URL.createObjectURL(b); }, 'image/png')).catch(e => console.warn('sample card', e));
+
+if (qs.has('debug')) window.__lw = { drawCard: () => drawCard(W, D), get W(){ return W; }, get D(){ return D; } };
+$('form').addEventListener('submit', e => { e.preventDefault(); run($('u').value); });
+const preset = qs.get('u');
+// Take the username out of the address bar before analytics loads, so it never lands in recorded page URLs.
+if (preset) {
+  qs.delete('u');
+  history.replaceState(null, '', location.pathname + (qs.toString() ? `?${qs}` : '') + location.hash);
+  $('u').value = preset; run(preset, 'link');
+} else $('u').focus();
+})();
+</script>
+{% include analytics.html %}
+</body>
+</html>
