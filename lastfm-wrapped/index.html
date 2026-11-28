@@ -1380,8 +1380,8 @@ async function run(login, source = 'form'){
   }
 }
 
-// A made-up year for the landing preview (invented artists), so people see the card before they type.
-function sampleWrap(){
+// A made-up year for the landing preview (a made-up listener, real albums), so people see the card before they type.
+function sampleWrap(withCovers){
   let s = 20261128; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const days = [];
   for (let m = 0, n = 0; m < 12; m++) for (let d = 1; d <= daysIn(YEAR, m); d++, n++) {
@@ -1392,16 +1392,22 @@ function sampleWrap(){
     days.push({ date: di, count: r() < p ? Math.round(8 + r() * r() * 90) : 0 });
   }
   const total = days.reduce((a, d) => a + d.count, 0);
-  const names = [['Glass Harbor', 'Tidewater'], ['Mara Vey', 'Saltlight'], ['Low Tide Choir', 'Hymns for Ferries'], ['Ferro', 'Iron Hours'], ['Nightcrawl', 'Neon Psalms']];
+  // artist, album, Cover Art Archive release group
+  const names = [['Beach House', 'Bloom', 'f1390eec-a192-4d96-9943-bbc42a819588'], ['Radiohead', 'In Rainbows', '6e335887-60ba-38f0-95af-fae7774336bf'],
+    ['The Cure', 'Disintegration', '494bf606-d2f7-36d0-8340-eadad8601d2b'], ['Fleetwood Mac', 'Rumours', '416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6'],
+    ['Daft Punk', 'Random Access Memories', 'aa997ea0-2936-40bd-884d-3af8a0e064dc']];
+  const rgImg = id => withCovers ? `https://coverartarchive.org/release-group/${id}/front-250` : '';
   const SW = { year: YEAR, partial: false, total, user: { login: 'username', name: 'Your Name', avatar: '' },
     cal: { days, total }, hours: new Array(24).fill(1), dows: new Array(7).fill(1), uniq: { artists: 812, albums: 1430, tracks: 4210 },
-    artists: names.map(([a], i) => ({ name: a, n: 600 - i * 90 })), albums: names.map(([a, b], i) => ({ name: b, artist: a, n: 300 - i * 40, img: '' })),
-    tracks: [{ name: 'Lanterns', artist: 'Glass Harbor', n: 142 }], genres: [{ name: 'Dream Pop', pct: .3 }], months: [], discover: { count: 64 }, albumShare: .5, top10share: .4 };
+    artists: names.map(([a], i) => ({ name: a, n: 600 - i * 90 })), albums: names.map(([a, b, id], i) => ({ name: b, artist: a, n: 300 - i * 40, img: rgImg(id) })),
+    tracks: [{ name: 'Myth', artist: 'Beach House', n: 142 }], genres: [{ name: 'Dream Pop', pct: .3 }], months: [], discover: { count: 64 }, albumShare: .5, top10share: .4 };
   const SD = derive(SW);
   Object.assign(SD, { archetype: { name: 'The Night Owl', line: '38% of your scrobbles landed between 11pm and 5am. The best records come out after dark.' }, peakHour: 23 });
   return [SW, SD];
 }
-drawCard(...sampleWrap()).then(cv => cv.toBlob(b => { if (b) $('sampleImg').src = URL.createObjectURL(b); }, 'image/png')).catch(e => console.warn('sample card', e));
+// draw it at once with tiles, then again with the real covers when they arrive
+const showSample = cv => cv.toBlob(b => { if (b) $('sampleImg').src = URL.createObjectURL(b); }, 'image/png');
+drawCard(...sampleWrap(false)).then(showSample).then(() => drawCard(...sampleWrap(true))).then(showSample).catch(e => console.warn('sample card', e));
 
 if (qs.has('debug')) window.__lw = { drawCard: () => drawCard(W, D), get W(){ return W; }, get D(){ return D; } };
 $('form').addEventListener('submit', e => { e.preventDefault(); run($('u').value); });
