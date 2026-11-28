@@ -232,6 +232,8 @@ form.go{display:flex;gap:10px;flex-wrap:wrap}
 .trio .mid{color:#fff}
 .trio .k{color:var(--ac)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:4cqh 4cqw;margin-top:4cqh}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.3cqh 2.4cqw;line-height:1.05;font-weight:700;letter-spacing:-.02em;text-align:center;margin-top:2cqh}
+.cloud span{display:inline-block;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:1.6cqw;margin-top:2cqh}
 .chips span{font-size:3.6cqw;font-weight:700;padding:1cqw 2.6cqw;border-radius:99px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -404,6 +406,27 @@ async function pool(items, n, fn){
 
 // tags that describe the listener, not the music
 const JUNK_TAGS = new Set(['seen live','favorites','favourites','favorite','favourite','my favorite','my favourites','love','loved','awesome','beautiful','amazing','albums i own','under 2000 listeners','spotify','check out','all','music','good','cool','best','great','female vocalists','male vocalists','female vocalist','male vocalist','vocal','instrumental','american','british','uk','usa','swedish','finnish','norwegian','german','french','canadian','australian','japanese','polish','english','estonian','icelandic','irish','dutch','italian','spanish','russian']);
+// an artist's genre tags (cached), without the ones that describe the listener
+const tagCache = new Map();
+function artistTags(name, W){
+  if (!tagCache.has(name)) tagCache.set(name, soft(lfm({ method: 'artist.gettoptags', artist: name, autocorrect: 1 }), null, W).then(r =>
+    [].concat(r?.toptags?.tag || []).filter(t => {
+      const n = (t.name || '').toLowerCase().trim();
+      return n && +t.count >= 10 && !JUNK_TAGS.has(n) && !/^\d{4}$/.test(n) && n !== name.toLowerCase();
+    }).map(t => ({ k: t.name.toLowerCase().trim(), c: +t.count }))));
+  return tagCache.get(name);
+}
+// spread each artist's plays over their top tags, in proportion to the tag counts
+async function genreWeights(artists, perArtist, W, conc){
+  const tagW = {};
+  await pool(artists, conc, async a => {
+    const tags = (await artistTags(a.name, W)).slice(0, perArtist), sum = tags.reduce((s, t) => s + t.c, 0);
+    for (const t of tags) tagW[t.k] = (tagW[t.k] || 0) + a.n * (t.c / sum);
+  });
+  const tot = Object.values(tagW).reduce((a, b) => a + b, 0);
+  return Object.entries(tagW).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ name: tagName(k), pct: v / tot }));
+}
+const CLOUD_ARTISTS = 100, CLOUD_WORDS = 25;
 const tagName = t => t.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAnd\b/g, 'and').replace(/\bOf\b/g, 'of');
 
 // ---------- data ----------
@@ -422,7 +445,7 @@ async function allTimeArtists(L, W){
 }
 
 async function buildWrap(login, onStep, onProg){
-  const cacheKey = `lw5:${YEAR}:${login.toLowerCase()}`;
+  const cacheKey = `lw6:${YEAR}:${login.toLowerCase()}`;
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (c && Date.now() - c.t < 6 * 3600e3) return c.w;
@@ -539,18 +562,11 @@ async function buildWrap(login, onStep, onProg){
 
   // genres: the top artists' tags, weighted by how much you played them
   onStep(3, W);
-  const tagW = {};
-  await pool(artList.slice(0, 10), 3, async a => {
-    const r = await soft(lfm({ method: 'artist.gettoptags', artist: a.name, autocorrect: 1 }), null, W);
-    const tags = [].concat(r?.toptags?.tag || []).filter(t => {
-      const n = (t.name || '').toLowerCase().trim();
-      return n && +t.count >= 10 && !JUNK_TAGS.has(n) && !/^\d{4}$/.test(n) && n !== a.name.toLowerCase();
-    }).slice(0, 3);
-    const sum = tags.reduce((s, t) => s + +t.count, 0);
-    for (const t of tags) { const k = t.name.toLowerCase().trim(); tagW[k] = (tagW[k] || 0) + a.n * (+t.count / sum); }
-  });
-  const tagSum = Object.values(tagW).reduce((a, b) => a + b, 0);
-  W.genres = Object.entries(tagW).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => ({ name: tagName(k), pct: v / tagSum }));
+  W.genres = (await genreWeights(artList.slice(0, 10), 3, W, 3)).slice(0, 5);
+  // the word cloud uses the top 100 artists; their tags load in the background once the story is open
+  W.cloudArtists = artList.slice(0, CLOUD_ARTISTS).map(a => ({ name: a.name, n: a.n }));
+  W.cloudShare = W.cloudArtists.reduce((t, a) => t + a.n, 0) / rows.length;
+  W.cloud = null;
 
   // discoveries: artists whose all-time plays are (almost) all from this year
   onStep(4, W);
@@ -564,6 +580,7 @@ async function buildWrap(login, onStep, onProg){
       top: fresh.slice(0, 3).map(a => ({ name: a.name, n: a.n, first: a.first, ...art(a.name) })) };
   }
 
+  W.cacheKey = cacheKey;
   try { localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), w: W })); } catch {}
   return W;
 }
@@ -808,6 +825,46 @@ function burst(card, x, y, colors, n = 22){
 const SPARKS = ['#4a1214', '#83191d', '#c9262c', '#ff4d4d'];
 let fxTimer = 0, fresh = true;
 
+// "Your sound": a word cloud of genres from the top 100 artists, or the top-10 list until it has loaded
+const tagLink = name => L(`https://www.last.fm/tag/${lfEnc(name.toLowerCase())}`, name);
+function genresHTML(W){
+  const G = W.cloud || W.genres, g0 = G[0];
+  const head = `<div class="k eb rise">Your sound</div>
+    <div class="mid kt" style="--d:.15s;margin-top:3cqh;font-size:${nameSize(g0.name, 13, 9)}cqw;color:var(--ac)">${esc(g0.name)}</div>
+    <p class="p rise" style="--d:.3s">led the way, with ${G.slice(1, 3).map(g => esc(g.name)).join(' and ')} close behind.</p>`;
+  if (!W.cloud) return head + `
+    <div class="list">${G.map((g, i) => `
+      <div class="rise" style="--d:${.4 + i * .08}s">
+        <div class="row"><span class="nm">${tagLink(g.name)}</span><span class="v">${pct(g.pct)}</span></div>
+        <div class="lbar"><b style="width:${g.pct * 100}%;--d:${.5 + i * .08}s;${i ? 'opacity:.55' : ''}"></b></div>
+      </div>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note rise" style="--d:.9s">From the tags on your top 10 artists, weighted by plays.</p>`;
+  // size by share (square root, so the long tail stays readable); big and small words interleaved
+  const max = G[0].pct, words = G.map((g, i) => ({ ...g, i, fs: 3.2 + 7.4 * Math.sqrt(g.pct / max) }));
+  const mixed = []; words.forEach((w, j) => j % 2 ? mixed.push(w) : mixed.unshift(w));
+  return head + `
+    <div class="grow"></div>
+    <div class="cloud" role="list" aria-label="Your top genres, biggest first">${mixed.map(w => `
+      <span role="listitem" class="rise" style="--d:${.35 + w.i * .035}s;font-size:${w.fs.toFixed(2)}cqw;${w.i === 0 ? 'color:var(--ac)' : w.i < 5 ? 'color:#fff' : `opacity:${Math.max(.45, 1 - w.i * .025).toFixed(2)}`}" title="${pct(w.pct)}">${tagLink(w.name)}</span>`).join('')}</div>
+    <div class="grow"></div>
+    <p class="note rise" style="--d:1.2s">From the tags on your top ${fmt(W.cloudArtists.length)} artists (${pct(W.cloudShare)} of your plays), weighted by plays.</p>`;
+}
+// load the cloud's tags in the background, then swap the card in place
+async function loadCloud(Wc){
+  if (Wc.cloud || !Wc.cloudArtists || Wc.cloudArtists.length <= 10) return;
+  const G = (await genreWeights(Wc.cloudArtists, 5, Wc, 5)).slice(0, CLOUD_WORDS);
+  if (G.length < 5 || Wc !== W) return;
+  Wc.cloud = G;
+  Wc.genres = G.slice(0, 5);
+  try { localStorage.setItem(Wc.cacheKey, JSON.stringify({ t: Date.now(), w: Wc })); } catch {}
+  const card = document.querySelector('#cards .t-genres');
+  if (card) { card.innerHTML = genresHTML(Wc); card.querySelectorAll('.h:not(.slam), .kt').forEach(splitWords); }
+  // the share card names the top genre: redraw it with the cloud's
+  cardPng = null;
+  cardBlob().then(b => { const img = $('sumImg'); if (img && b) img.src = URL.createObjectURL(b); });
+}
+
 function buildCards(W, D){
   const u = W.user, C = [];
   const yrs = u.registered ? Math.max(0, YEAR - new Date(u.registered * 1000).getFullYear()) : 0;
@@ -889,17 +946,7 @@ function buildCards(W, D){
     <div class="list tight">${W.tracks.slice(1, 5).map((t, i) => `
       <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" ${srcOf(t.img, t.artist, 0, t.find)} alt=""><span class="nm">${L(lfTrack(t.artist, t.name), t.name)}<small>${L(lfArtist(t.artist), t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
 
-  if (W.genres.length >= 2) C.push({ t: 'genres', html: `
-    <div class="k eb rise">Your sound</div>
-    <div class="mid kt" style="--d:.15s;margin-top:3cqh;font-size:${nameSize(W.genres[0].name, 13, 9)}cqw;color:var(--ac)">${esc(W.genres[0].name)}</div>
-    <p class="p rise" style="--d:.3s">led the way, with ${W.genres.slice(1, 3).map(g => esc(g.name)).join(' and ')} close behind.</p>
-    <div class="list">${W.genres.map((g, i) => `
-      <div class="rise" style="--d:${.4 + i * .08}s">
-        <div class="row"><span class="nm">${L(`https://www.last.fm/tag/${lfEnc(g.name.toLowerCase())}`, g.name)}</span><span class="v">${pct(g.pct)}</span></div>
-        <div class="lbar"><b style="width:${g.pct * 100}%;--d:${.5 + i * .08}s;${i ? 'opacity:.55' : ''}"></b></div>
-      </div>`).join('')}</div>
-    <div class="grow"></div>
-    <p class="note rise" style="--d:.9s">From the tags on your top 10 artists, weighted by plays.</p>` });
+  if (W.genres.length >= 2) C.push({ t: 'genres', html: genresHTML(W) });
 
   const ms = W.months.map((m, i) => [m, i]).filter(([m, i]) => m && isoOf(i, 1) <= END_ISO);
   if (ms.length >= 3) C.push({ t: 'months', html: `
@@ -1149,6 +1196,7 @@ function openStory(){
   last = performance.now();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
   cardBlob().then(b => { const img = $('sumImg'); if (img && b) img.src = URL.createObjectURL(b); });
+  loadCloud(W).catch(e => console.warn('genre cloud', e));
 }
 
 function cardBlob(){
