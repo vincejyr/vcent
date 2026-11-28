@@ -328,7 +328,8 @@ const FROM_TS = Math.floor(new Date(YEAR, 0, 1).getTime() / 1000);
 const TO_TS = IN_PROGRESS ? Math.floor(NOW.getTime() / 1000) : Math.floor(new Date(YEAR + 1, 0, 1).getTime() / 1000) - 1;
 const SHARE_URL = location.origin + location.pathname;
 const DUR = 7000;
-const MAX_PAGES = 250;           // 50,000 scrobbles; heavier years are read from the most recent 50k
+const PER_PAGE = 1000;           // Last.fm serves up to 1,000 scrobbles a page: 5x fewer requests than the default 200
+const MAX_PAGES = 50;            // 50,000 scrobbles; heavier years are read from the most recent 50k
 const AVG_MIN = 3.6;             // average track length used for the "hours" estimate
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -406,26 +407,43 @@ const JUNK_TAGS = new Set(['seen live','favorites','favourites','favorite','favo
 const tagName = t => t.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAnd\b/g, 'and').replace(/\bOf\b/g, 'of');
 
 // ---------- data ----------
+// All-time play counts down to 5 plays (enough to tell which of this year's artists are new).
+// Returns null if the list couldn't be read to the end.
+async function allTimeArtists(L, W){
+  const MIN = 5, allTime = new Map();
+  for (let p = 1; p <= 8; p++) {
+    const r = await soft(lfm({ method: 'user.gettopartists', user: L, period: 'overall', limit: 1000, page: p }), null, W);
+    if (!r) return null;
+    const list = [].concat(r.topartists?.artist || []);
+    for (const a of list) allTime.set(a.name, +a.playcount);
+    if (!list.length || +list[list.length - 1].playcount < MIN || p >= +r.topartists['@attr'].totalPages) return allTime.size ? allTime : null;
+  }
+  return null;
+}
+
 async function buildWrap(login, onStep, onProg){
-  const cacheKey = `lw3:${YEAR}:${login.toLowerCase()}`;
+  const cacheKey = `lw4:${YEAR}:${login.toLowerCase()}`;
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (c && Date.now() - c.t < 6 * 3600e3) return c.w;
   } catch {}
 
   onStep(0);
-  const info = (await lfm({ method: 'user.getinfo', user: login })).user;
+  // profile and a one-scrobble probe (for the total) at the same time
+  const base = { method: 'user.getrecenttracks', user: login, from: FROM_TS, to: TO_TS, limit: PER_PAGE };
+  const [infoR, probeR] = await Promise.all([lfm({ method: 'user.getinfo', user: login }), lfm({ ...base, limit: 1, page: 1 })]);
+  const info = infoR.user;
   const W = { year: YEAR, partial: false, user: {
     login: info.name, name: info.realname || info.name, avatar: '',
     registered: +(info.registered?.unixtime || info.registered?.['#text'] || 0), allTime: +info.playcount || 0 } };
   const L = W.user.login;
+  // all-time artist counts (for discoveries) load in the background while the year is read
+  const allTimeP = W.user.registered && W.user.registered < FROM_TS - 30 * 86400 ? allTimeArtists(L, W) : Promise.resolve(null);
 
-  // every scrobble of the year, newest first, 200 a page
+  // every scrobble of the year. Oldest pages first, so the calendar fills in from January.
   onStep(1, W);
-  const base = { method: 'user.getrecenttracks', user: L, from: FROM_TS, to: TO_TS, limit: 200 };
-  const first = (await lfm({ ...base, page: 1 })).recenttracks;
-  const totalPages = +first['@attr'].totalPages || 0, total = +first['@attr'].total || 0;
-  const pages = Math.min(totalPages, MAX_PAGES);
+  const total = +probeR.recenttracks['@attr'].total || 0;
+  const totalPages = Math.ceil(total / PER_PAGE), pages = Math.min(totalPages, MAX_PAGES);
   const rows = [], dayHits = {};
   let done = 0;
   const take = rt => {
@@ -437,13 +455,12 @@ async function buildWrap(login, onStep, onProg){
       rows.push(row);
       const d = iso(new Date(ts * 1000)); dayHits[d] = (dayHits[d] || 0) + 1;
     }
-    done++; onProg(done, pages, total, dayHits);
   };
-  take(first);
-  const rest = []; for (let p = 2; p <= pages; p++) rest.push(p);
-  await pool(rest, 4, async p => {
-    const r = await soft(lfm({ ...base, page: p }), null, W);
-    if (r) take(r.recenttracks); else { done++; onProg(done, pages, total, dayHits); }
+  const order = []; for (let p = pages; p >= 1; p--) order.push(p);
+  await pool(order, 5, async p => {
+    const r = await soft(lfm({ ...base, user: L, page: p }), null, W);
+    if (r) take(r.recenttracks);
+    done++; onProg(done, pages, total, dayHits, rows.length);
   });
   W.total = total;
   W.sampled = totalPages > MAX_PAGES;
@@ -530,22 +547,13 @@ async function buildWrap(login, onStep, onProg){
   // discoveries: artists whose all-time plays are (almost) all from this year
   onStep(4, W);
   W.discover = null;
-  if (W.user.registered && W.user.registered < FROM_TS - 30 * 86400) {
-    const MIN = 5, allTime = new Map();
-    let complete = false;
-    for (let p = 1; p <= 8; p++) {
-      const r = await soft(lfm({ method: 'user.gettopartists', user: L, period: 'overall', limit: 1000, page: p }), null, W);
-      const list = [].concat(r?.topartists?.artist || []);
-      if (!list.length) { complete = !!r; break; }
-      for (const a of list) allTime.set(a.name, +a.playcount);
-      if (+list[list.length - 1].playcount < MIN || p >= +r.topartists['@attr'].totalPages) { complete = true; break; }
-    }
-    if (complete && allTime.size) {
-      const fresh = artList.filter(a => a.n >= MIN && allTime.has(a.name) && allTime.get(a.name) - a.n <= Math.max(1, a.n * 0.02));
-      const heard = artList.filter(a => a.n >= MIN && allTime.has(a.name)).length;
-      W.discover = { count: fresh.length, of: heard, plays: fresh.reduce((s, a) => s + a.n, 0) / rows.length,
-        top: fresh.slice(0, 3).map(a => ({ name: a.name, n: a.n, first: a.first, img: artImg(a.name) })) };
-    }
+  const allTime = await allTimeP;
+  if (allTime) {
+    const MIN = 5;
+    const fresh = artList.filter(a => a.n >= MIN && allTime.has(a.name) && allTime.get(a.name) - a.n <= Math.max(1, a.n * 0.02));
+    const heard = artList.filter(a => a.n >= MIN && allTime.has(a.name)).length;
+    W.discover = { count: fresh.length, of: heard, plays: fresh.reduce((s, a) => s + a.n, 0) / rows.length,
+      top: fresh.slice(0, 3).map(a => ({ name: a.name, n: a.n, first: a.first, img: artImg(a.name) })) };
   }
 
   try { localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), w: W })); } catch {}
@@ -681,7 +689,34 @@ function tile(name){
   return tileCache[name] = c.toDataURL('image/png');
 }
 const srcOf = (img, name, big) => img ? `src="${esc(big ? bigCover(img) : img)}" data-fb="${esc(name)}"` : `src="${esc(tile(name))}"`;
-document.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.dataset.fb) { im.src = tile(im.dataset.fb); delete im.dataset.fb; } }, true);
+// A release without art: ask MusicBrainz for its release group (the album across all its editions)
+// and use that cover. MusicBrainz allows one request a second, so lookups queue up.
+const rgCache = new Map();
+let mbQueue = Promise.resolve();
+function rgCover(url){
+  const m = (url.match(/release\/([0-9a-f-]{36})\//i) || [])[1];
+  if (!m) return Promise.resolve('');
+  if (!rgCache.has(m)) rgCache.set(m, mbQueue = mbQueue.then(async () => {
+    try {
+      const r = await fetch(`https://musicbrainz.org/ws/2/release/${m}?inc=release-groups&fmt=json`);
+      const rg = r.ok ? (await r.json())['release-group']?.id : null;
+      return rg ? `https://coverartarchive.org/release-group/${rg}/front-250` : '';
+    } catch { return ''; }
+    finally { await sleep(1100); }
+  }));
+  return rgCache.get(m);
+}
+document.addEventListener('error', async e => {
+  const im = e.target;
+  if (im.tagName !== 'IMG' || !im.dataset.fb) return;
+  const src = im.getAttribute('src') || '', name = im.dataset.fb;
+  if (/coverartarchive\.org\/release\//.test(src) && !im.dataset.rg) {
+    im.dataset.rg = 1;
+    const alt = await rgCover(src);
+    if (alt) { im.src = /front-500$/.test(src) ? bigCover(alt) : alt; return; }
+  }
+  delete im.dataset.fb; im.src = tile(name);
+}, true);
 const nameSize = (s, big, small) => { const l = [...s].length; return l > 22 ? small : l > 12 ? (big + small) / 2 : big; };
 
 const CHAPTER_OF = { intro: 'volume', scrobbles: 'volume', streak: 'volume', artist: 'taste', artists: 'taste', albums: 'taste', tracks: 'taste', genres: 'taste', months: 'discovery', discover: 'discovery', persona: 'rhythm', sum: 'share' };
@@ -919,7 +954,9 @@ async function drawCard(W, D){
   x.fillStyle = glow; x.fillRect(0, 0, w, h);
   x.textBaseline = 'alphabetic';
   const albs = W.albums.slice(0, 5);
-  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(b.img ? bigCover(b.img) : '').then(im => im || loadImg(tile(b.name))))]);
+  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(b.img ? bigCover(b.img) : '')
+    .then(im => im || (b.img ? rgCover(b.img).then(u => loadImg(u ? bigCover(u) : '')) : null))
+    .then(im => im || loadImg(tile(b.name))))]);
 
   const blocks = [];
   blocks.push({ h: 24, draw(y){
@@ -1237,18 +1274,22 @@ function emptyGrid(){
   $('lgrid').innerHTML = out; $('lgrid').classList.add('wait'); $('lProg').style.width = '0%';
 }
 let gridCells = null;
-function progress(doneP, pages, total, dayHits){
-  if (!gridCells) gridCells = {}, $('lgrid').querySelectorAll('i[data-d]').forEach(el => gridCells[el.dataset.d] = el);
+function progress(doneP, pages, total, dayHits, read){
+  if (!gridCells) { gridCells = {}; $('lgrid').querySelectorAll('i[data-d]').forEach(el => gridCells[el.dataset.d] = el); }
   $('lgrid').classList.remove('wait');
   const vals = Object.values(dayHits).sort((a, b) => a - b), q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
   const t = [q(.25), q(.5), q(.75)];
-  for (const [d, c] of Object.entries(dayHits)) {
+  let k = 0;
+  for (const d of Object.keys(dayHits).sort()) {
     const el = gridCells[d]; if (!el) continue;
-    const cls = `in l${c <= t[0] ? 1 : c <= t[1] ? 2 : c <= t[2] ? 3 : 4}`;
-    if (el.className !== cls) el.className = cls;
+    const c = dayHits[d], cls = `in l${c <= t[0] ? 1 : c <= t[1] ? 2 : c <= t[2] ? 3 : 4}`;
+    if (el.className === cls) continue;
+    // days that just arrived sweep in left to right
+    if (!el.className.startsWith('in')) el.style.animationDelay = `${(k++) * 3}ms`;
+    el.className = cls;
   }
   $('lProg').style.width = `${Math.round(doneP / Math.max(1, pages) * 85)}%`;
-  if (loadStep === 1) $('lMsg').textContent = `Reading your ${YEAR} scrobbles… ${fmt(Math.min(total, doneP * 200))} of ${fmt(total)}`;
+  if (loadStep === 1) $('lMsg').textContent = `Reading your ${YEAR} scrobbles… ${fmt(read)} of ${fmt(total)}`;
 }
 function renderStep(i, Wp){
   loadStep = i;
