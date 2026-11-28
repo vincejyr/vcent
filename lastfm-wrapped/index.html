@@ -284,7 +284,7 @@ a.lf:hover,a.lf:focus-visible{text-decoration:underline;text-underline-offset:.1
       <p id="lMsg"></p>
     </div>
     <div class="err" id="err" role="alert"></div>
-    <p class="fine">Uses public Last.fm data only and runs in your browser; nothing is stored on a server. Times use your device’s time zone. Data from Last.fm under its <a href="https://www.last.fm/api/tos" target="_blank" rel="noopener">API terms</a>; <a href="https://www.last.fm/" target="_blank" rel="noopener">powered by AudioScrobbler</a>. Not affiliated with or endorsed by Last.fm. Covers are generated, not album art. Made by <a href="https://www.vcent.in/">Vince J</a> · <a href="https://github.com/vincejyr/lastfm-wrapped" target="_blank" rel="noopener">Source on GitHub</a> (fork it).</p>
+    <p class="fine">Uses public Last.fm data only and runs in your browser; nothing is stored on a server. Times use your device’s time zone. Data from Last.fm under its <a href="https://www.last.fm/api/tos" target="_blank" rel="noopener">API terms</a>; <a href="https://www.last.fm/" target="_blank" rel="noopener">powered by AudioScrobbler</a>. Not affiliated with or endorsed by Last.fm. Album covers from the <a href="https://coverartarchive.org/" target="_blank" rel="noopener">Cover Art Archive</a>; Last.fm images aren’t used. Made by <a href="https://www.vcent.in/">Vince J</a> · <a href="https://github.com/vincejyr/lastfm-wrapped" target="_blank" rel="noopener">Source on GitHub</a> (fork it).</p>
   </div>
   <figure class="sample">
     <div class="stack"><img id="sampleImg" alt="Sample share card: a listening personality, top albums, a year of scrobbles and top stats"></div>
@@ -352,6 +352,10 @@ const lfUser = u => `https://www.last.fm/user/${lfEnc(u)}`;
 const lfArtist = a => `https://www.last.fm/music/${lfEnc(a)}`;
 const lfAlbum = (a, b) => `${lfArtist(a)}/${lfEnc(b)}`;
 const lfTrack = (a, t) => `${lfArtist(a)}/_/${lfEnc(t)}`;
+// Album covers: the Cover Art Archive (MusicBrainz), looked up by release id. Last.fm's own images are
+// excluded by its API terms (5.1.8), so none are used. Albums without a cover get a generated tile.
+const caa = (mbid, size = 250) => /^[0-9a-f-]{36}$/i.test(mbid || '') ? `https://coverartarchive.org/release/${mbid}/front-${size}` : '';
+const bigCover = u => u.replace(/front-250$/, 'front-500');
 const L = (url, text) => `<a class="lf" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
 // Analytics: no-op unless the host page loads PostHog (vcent.in does; forks don't). Usernames are never sent.
@@ -403,7 +407,7 @@ const tagName = t => t.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAn
 
 // ---------- data ----------
 async function buildWrap(login, onStep, onProg){
-  const cacheKey = `lw2:${YEAR}:${login.toLowerCase()}`;
+  const cacheKey = `lw3:${YEAR}:${login.toLowerCase()}`;
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (c && Date.now() - c.t < 6 * 3600e3) return c.w;
@@ -429,7 +433,7 @@ async function buildWrap(login, onStep, onProg){
       if (!t.date || t['@attr']?.nowplaying) continue;
       const ts = +t.date.uts;
       if (ts < FROM_TS || ts > TO_TS) continue;
-      const row = { ts, a: t.artist?.['#text'] || t.artist?.name || '?', al: t.album?.['#text'] || '', t: t.name || '?', img: '' };
+      const row = { ts, a: t.artist?.['#text'] || t.artist?.name || '?', al: t.album?.['#text'] || '', t: t.name || '?', img: caa(t.album?.mbid) };
       rows.push(row);
       const d = iso(new Date(ts * 1000)); dayHits[d] = (dayHits[d] || 0) + 1;
     }
@@ -676,7 +680,8 @@ function tile(name){
   x.fillText(ini, 28, 140);
   return tileCache[name] = c.toDataURL('image/png');
 }
-const cover = (img, name) => esc(img || tile(name));
+const srcOf = (img, name, big) => img ? `src="${esc(big ? bigCover(img) : img)}" data-fb="${esc(name)}"` : `src="${esc(tile(name))}"`;
+document.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.dataset.fb) { im.src = tile(im.dataset.fb); delete im.dataset.fb; } }, true);
 const nameSize = (s, big, small) => { const l = [...s].length; return l > 22 ? small : l > 12 ? (big + small) / 2 : big; };
 
 const CHAPTER_OF = { intro: 'volume', scrobbles: 'volume', streak: 'volume', artist: 'taste', artists: 'taste', albums: 'taste', tracks: 'taste', genres: 'taste', months: 'discovery', discover: 'discovery', persona: 'rhythm', sum: 'share' };
@@ -769,7 +774,7 @@ function buildCards(W, D){
   const a0 = W.artists[0];
   if (a0) C.push({ t: 'artist', html: `
     <div class="k eb rise">Your number one artist</div>
-    <div class="disc rise" style="--d:.2s" aria-hidden="true"><div class="vinyl"></div><img class="sleeve" src="${cover(a0.img, a0.name)}" alt=""></div>
+    <div class="disc rise" style="--d:.2s" aria-hidden="true"><div class="vinyl"></div><img class="sleeve" ${srcOf(a0.img, a0.name, 1)} alt=""></div>
     <div class="grow"></div>
     <div class="h kt" style="--d:.5s;font-size:${nameSize(a0.name, 13, 8.5)}cqw;color:var(--ac)">${L(lfArtist(a0.name), a0.name)}</div>
     <p class="p rise" style="--d:.8s"><b><span class="cu" data-to="${a0.n}">0</span> plays</b>, ${pct(a0.n / W.cal.total)} of your whole year. First play of ${YEAR}: ${fmtDay(iso(new Date(a0.first * 1000)))}.</p>` });
@@ -794,7 +799,7 @@ function buildCards(W, D){
       <div class="k eb rise">Front to back</div>
       <div class="h rise" style="--d:.15s">Your top albums</div>
       <div class="agrid">${al.map((b, i) => `
-        <figure class="rise" style="--d:${.3 + i * .1}s"><img src="${cover(b.img, b.name)}" alt=""><figcaption><b>${L(lfAlbum(b.artist, b.name), b.name)}</b><span>${L(lfArtist(b.artist), b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
+        <figure class="rise" style="--d:${.3 + i * .1}s"><img ${srcOf(b.img, b.name, !i)} alt=""><figcaption><b>${L(lfAlbum(b.artist, b.name), b.name)}</b><span>${L(lfArtist(b.artist), b.artist)} · ${fmt(b.n)}</span></figcaption></figure>`).join('')}</div>
       <div class="grow"></div>
       ${W.albumShare >= .2 ? `<p class="note rise" style="--d:.9s">${pct(W.albumShare)} of your plays came in album runs of five tracks or more.</p>` : ''}` });
   }
@@ -804,10 +809,10 @@ function buildCards(W, D){
     <div class="k eb rise">On repeat<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="h kt" style="--d:.15s;font-size:${nameSize(t0.name, 11, 7.5)}cqw;color:var(--ac)">${L(lfTrack(t0.artist, t0.name), t0.name)}</div>
     <p class="p rise" style="--d:.4s">by <b>${L(lfArtist(t0.artist), t0.artist)}</b>. <span class="cu" data-to="${t0.n}">0</span> plays across ${plural(t0.days, 'day')}.</p>
-    <img class="tcover rise" style="--d:.3s" src="${cover(t0.img, t0.artist)}" alt="">
+    <img class="tcover rise" style="--d:.3s" ${srcOf(t0.img, t0.artist, 1)} alt="">
     <div class="grow"></div>
     <div class="list tight">${W.tracks.slice(1, 5).map((t, i) => `
-      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" src="${cover(t.img, t.artist)}" alt=""><span class="nm">${L(lfTrack(t.artist, t.name), t.name)}<small>${L(lfArtist(t.artist), t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
+      <div class="row rise" style="--d:${.55 + i * .1}s"><span class="n">${i + 2}</span><img class="art" ${srcOf(t.img, t.artist)} alt=""><span class="nm">${L(lfTrack(t.artist, t.name), t.name)}<small>${L(lfArtist(t.artist), t.artist)}</small></span><span class="v">${fmt(t.n)}</span></div>`).join('')}</div>` });
 
   if (W.genres.length >= 2) C.push({ t: 'genres', html: `
     <div class="k eb rise">Your sound</div>
@@ -826,7 +831,7 @@ function buildCards(W, D){
     <div class="k eb rise">Artist of the month</div>
     <div class="h rise" style="--d:.15s">Your year, month by month</div>
     <div class="list tight" style="gap:${ms.length > 9 ? .9 : 1.4}cqh;margin-top:3cqh">${ms.map(([m, i], j) => `
-      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" src="${cover(m.img, m.name)}" alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${L(lfArtist(m.name), m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
+      <div class="row rise" style="--d:${.25 + j * .06}s"><span class="n" style="width:8cqw;font-size:3.1cqw">${MONTHS[i].slice(0, 3)}</span><img class="art" style="width:8cqw;height:8cqw;border-radius:1cqw" ${srcOf(m.img, m.name)} alt=""><span class="nm" style="font-size:4.3cqw${i === D.topMonth ? ';color:var(--ac)' : ''}">${L(lfArtist(m.name), m.name)}</span><span class="v" style="font-size:3.2cqw">${fmt(m.n)}</span></div>`).join('')}</div>
     <div class="grow"></div>
     <p class="note rise" style="--d:1s">Most-played artist each month${D.topMonth >= 0 ? `; ${MONTHS[D.topMonth]} was your loudest` : ''}.</p>` });
 
@@ -842,7 +847,7 @@ function buildCards(W, D){
     ${dc && dc.count ? `<div class="k rise" style="--d:.6s;color:var(--ac)">New to you in ${YEAR}</div>
     <p class="p rise" style="--d:.7s;margin-top:1cqh"><b>${plural(dc.count, 'artist')}</b> you’d never scrobbled before became regulars (5+ plays).</p>
     <div class="list tight" style="margin-top:2cqh">${dc.top.map((a, i) => `
-      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" src="${cover(a.img, a.name)}" alt=""><span class="nm">${L(lfArtist(a.name), a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
+      <div class="row rise" style="--d:${.8 + i * .1}s"><img class="art" ${srcOf(a.img, a.name)} alt=""><span class="nm">${L(lfArtist(a.name), a.name)}<small>since ${fmtDay(iso(new Date(a.first * 1000)))}</small></span><span class="v">${fmt(a.n)}</span></div>`).join('')}</div>` : ''}` });
 
   if (D.archetype) {
     const stats = [];
@@ -914,7 +919,7 @@ async function drawCard(W, D){
   x.fillStyle = glow; x.fillRect(0, 0, w, h);
   x.textBaseline = 'alphabetic';
   const albs = W.albums.slice(0, 5);
-  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(tile(b.name)))]);
+  const [av, ...covers] = await Promise.all([loadImg(W.user.avatar), ...albs.map(b => loadImg(b.img ? bigCover(b.img) : '').then(im => im || loadImg(tile(b.name))))]);
 
   const blocks = [];
   blocks.push({ h: 24, draw(y){
@@ -1038,7 +1043,7 @@ async function drawCard(W, D){
   x.font = `700 26px ${JB}`; x.fillStyle = FG; x.textAlign = 'right';
   x.fillText(SHARE_URL.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), w - P, fy);
   x.font = `500 20px ${JB}`; x.fillStyle = 'rgba(245,245,247,.5)'; x.textAlign = 'left';
-  x.fillText('Data: Last.fm (last.fm/api/tos) · Powered by AudioScrobbler · Covers generated', P, fy + 48);
+  x.fillText('Data: Last.fm (last.fm/api/tos) · Powered by AudioScrobbler · Covers: Cover Art Archive', P, fy + 48);
   return cv;
 }
 
