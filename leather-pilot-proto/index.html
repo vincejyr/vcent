@@ -1,0 +1,443 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium leather pilot · Decorator prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+  --page:#efefec; --app:#fafaf9; --card:#ffffff; --side:#ececea; --ink:#1b1d1c; --ink2:#5b605d; --ink3:#9a9f9c;
+  --line:#e2e3e0; --soft:#f3f3f1; --chip:#f5f5f3; --mid:#cfd1cd; --accent:#1b1d1c; --accent-ink:#ffffff;
+  --shadow:0 10px 40px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --page:#0f1110; --app:#151716; --card:#1c1f1e; --side:#121413; --ink:#eef0ee; --ink2:#b3b8b4; --ink3:#7c827e;
+    --line:#2b2f2d; --soft:#222524; --chip:#242826; --mid:#3b403d; --accent:#eef0ee; --accent-ink:#121413; --shadow:0 10px 40px rgba(0,0,0,.5); }
+}
+:root[data-theme="dark"]{ --page:#0f1110; --app:#151716; --card:#1c1f1e; --side:#121413; --ink:#eef0ee; --ink2:#b3b8b4; --ink3:#7c827e;
+    --line:#2b2f2d; --soft:#222524; --chip:#242826; --mid:#3b403d; --accent:#eef0ee; --accent-ink:#121413; --shadow:0 10px 40px rgba(0,0,0,.5); }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* page */
+.wrap{max-width:1560px;margin:0 auto;padding:32px 16px 48px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.guide{position:sticky;top:24px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.guide h1{font-size:24px;line-height:1.2;margin:8px 0 8px;letter-spacing:-.02em}
+.guide .lede{color:var(--ink2);margin:0 0 18px;font-size:13.5px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{border-bottom:1px solid var(--line)}
+.steps button{all:unset;cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 2px;width:100%;box-sizing:border-box}
+.steps .n{color:var(--ink3);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:1px}
+.steps .t{font-weight:600;font-size:13.5px}
+.steps .d{color:var(--ink2);font-size:12.5px;display:none;margin-top:3px}
+.steps li.on .n,.steps li.on .t{color:var(--ink)}
+.steps li.on .n{font-weight:700}
+.steps li.on .d{display:block}
+.steps button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.foot{margin-top:16px;font-size:12px;color:var(--ink3)}
+.foot button{all:unset;cursor:pointer;text-decoration:underline}
+
+/* app frame */
+.frame{overflow-x:auto;border-radius:14px;box-shadow:var(--shadow);background:var(--app);border:1px solid var(--line)}
+.app{position:relative;display:flex;min-width:1080px;height:780px;overflow:hidden;background:var(--app)}
+.side{width:196px;background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:1px;flex:none}
+.logo{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;margin:2px 6px 14px}
+.logo i{width:20px;height:20px;border-radius:5px;background:var(--ink);display:inline-block}
+.nv{all:unset;cursor:default;padding:6px 10px;border-radius:7px;color:var(--ink2);display:flex;align-items:center;gap:8px;font-size:13px}
+.nv i{width:13px;height:13px;border:1.5px solid var(--ink3);border-radius:3px;display:inline-block}
+.nv.link{cursor:pointer}
+.nv.link:hover{background:var(--soft)}
+.nv.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.nv.sub{padding-left:31px;font-size:12.5px}
+.nv.grp{color:var(--ink);font-weight:600}
+.user{margin-top:auto;display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--mid);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink2);flex:none}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:58px;border-bottom:1px solid var(--line);background:var(--card);display:flex;align-items:center;padding:0 20px;gap:10px;flex:none}
+.top h2{font-size:17px;margin:0;font-weight:650}
+.crumb{font-size:11.5px;color:var(--ink3)}
+.sp{flex:1}
+.content{flex:1;overflow:auto;padding:18px 20px}
+.btn{border:1px solid var(--mid);background:var(--card);border-radius:7px;padding:6px 12px;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--mid);border-radius:999px;padding:1px 8px;font-size:11.5px;background:var(--chip);white-space:nowrap}
+.chip.dark{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.mid{background:var(--mid);border-color:var(--mid)}
+.chip.out{background:transparent;border-style:dashed}
+.muted{color:var(--ink2)}
+.faint{color:var(--ink3)}
+.small{font-size:12px}
+.b{font-weight:600}
+.row{display:flex;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column;gap:10px}
+.kick{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-align:left;color:var(--ink3);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.lead{cursor:pointer}
+.feedt td,.feedt th{padding-left:7px;padding-right:7px}
+tr.lead td:nth-child(2) .b,tr.lead td:nth-child(2) .faint{white-space:nowrap}
+tr.lead td:nth-child(2) .faint{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+tr.lead:hover td{background:var(--soft)}
+.score{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+.bar{display:inline-block;width:36px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0 20px;background:var(--card);flex:none}
+.tab{all:unset;cursor:pointer;padding:10px 0;color:var(--ink2);font-weight:500;font-size:13px}
+.tab.on{color:var(--ink);border-bottom:2px solid var(--ink);font-weight:650}
+.tile{all:unset;cursor:pointer;flex:1;padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px}
+.tile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tile .v{font-size:20px;font-weight:700;margin-top:2px}
+input[type=text],input[type=number],select{border:1px solid var(--mid);border-radius:7px;padding:6px 9px;background:var(--card);font-size:12.5px}
+input[type=checkbox]{accent-color:var(--ink);width:14px;height:14px}
+.step{all:unset;cursor:pointer;display:block;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.step.on{background:var(--card);border-color:var(--ink)}
+.num{display:inline-flex;width:20px;height:20px;border-radius:50%;border:1px solid var(--mid);align-items:center;justify-content:center;font-size:11px;font-weight:600;margin-right:6px}
+.step.on .num{background:var(--ink);color:var(--accent-ink);border-color:var(--ink)}
+
+/* overlays */
+.scrim{position:absolute;inset:0;background:rgba(20,22,21,.35);display:none;z-index:20}
+.scrim.show{display:block}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:560px;background:var(--card);border-left:1px solid var(--line);z-index:30;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.drawer .body{flex:1;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.drawer .foot2{border-top:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:8px}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:720px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);z-index:40;display:none;flex-direction:column}
+.modal.show{display:flex}
+.modal .body{padding:18px 22px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.pop{position:absolute;top:52px;right:16px;width:400px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:35;display:none}
+.pop.show{display:block}
+.note{padding:12px 14px;border-bottom:1px solid var(--line)}
+.note:last-child{border-bottom:0}
+.bell{position:relative}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--ink);color:var(--accent-ink);border-radius:999px;font-size:10px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.2s;z-index:50;pointer-events:none;max-width:620px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.seq{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px}
+.seq.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dot{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--ink2);flex:none}
+.seq.on .dot{background:var(--ink);border-color:var(--ink)}
+.journey{display:flex;gap:4px}
+.journey > div{flex:1;border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-height:54px}
+.journey > div.cur{border-color:var(--ink);background:var(--soft)}
+.tl{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl i{width:9px;height:9px;border-radius:50%;background:var(--ink2);margin-top:5px;flex:none}
+.funnel .r{display:flex;align-items:center;gap:10px;margin:7px 0}
+.funnel .t{width:110px;font-size:12px}
+.funnel .track{flex:1;height:20px;border-radius:4px;background:var(--soft)}
+.funnel .fill{height:100%;border-radius:4px;background:var(--ink2)}
+.grid{min-width:640px}
+.grid th{white-space:normal;vertical-align:bottom}
+.grid .chip{font-size:11px;padding:0 6px}
+.grid td.cell{cursor:pointer;height:58px;border-left:1px solid var(--line);padding:6px 8px}
+.grid td.cell:hover{background:var(--soft)}
+.grid td.cell.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.hl{animation:hl 1.6s ease 2}
+@keyframes hl{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--mid)}}
+
+.seg .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stname{width:100%;resize:none;border:1px solid transparent;border-radius:6px;background:transparent;font-family:inherit;font-weight:600;font-size:13.5px;line-height:1.25;padding:2px 4px;margin:-2px -4px 0;color:var(--ink)}
+.stname:hover,.stname:focus{border-color:var(--mid);outline:none}
+.mob{display:none}
+@media (max-width:980px){
+  .mob{display:inline}
+  .wrap{grid-template-columns:1fr;gap:18px}
+  .guide{position:static}
+}
+@media (prefers-reduced-motion:reduce){ .drawer,.toast{transition:none} .hl{animation:none} }
+
+/* leather prototype additions */
+.banner{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:12px;background:var(--accent);color:var(--accent-ink)}
+.banner .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:600}
+.banner h3{margin:3px 0 4px;font-size:17px}
+.banner p{margin:0;opacity:.85;font-size:13px}
+.banner .btn{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.facts .card{padding:12px 14px}
+.facts .v{font-weight:700;font-size:15px;margin-top:3px}
+.check{display:flex;flex-direction:column}
+.check .it{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.check .it:last-child{border-bottom:0}
+.tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mid);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.tick.done{background:var(--ink);border-color:var(--ink);color:var(--accent-ink)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.sec{padding:14px 16px}
+.sec h4{margin:0 0 10px;font-size:13.5px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fld label{font-size:11.5px;color:var(--ink2);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld input,.fld select,.fld textarea{width:100%}
+textarea{border:1px solid var(--mid);border-radius:7px;padding:7px 9px;background:var(--card);font:inherit;font-size:12.5px;resize:vertical;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipb{all:unset;cursor:pointer;border:1px solid var(--mid);border-radius:999px;padding:2px 10px;font-size:12px;background:var(--chip)}
+.chipb.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hint{font-size:11.5px;color:var(--ink3)}
+.preview{position:sticky;top:0}
+.prod{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#8a5a3b,#5e3a24);position:relative;overflow:hidden}
+.prod.black{background:linear-gradient(135deg,#3a3a3a,#141414)}
+.prod.tan{background:linear-gradient(135deg,#b98555,#8a5a3b)}
+.prod .stitch{position:absolute;inset:10px;border:1.5px dashed rgba(255,255,255,.35);border-radius:8px}
+.prod .area{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1.5px solid rgba(255,255,255,.85);border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);font-size:11px;letter-spacing:.04em;text-align:center}
+.prod .eng{font-family:Georgia,serif;font-size:22px;color:rgba(30,15,5,.55);text-shadow:0 1px 0 rgba(255,255,255,.18)}
+.disc{border-left:3px solid var(--ink);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0;font-size:12.5px}
+.drop{border:1.5px dashed var(--mid);border-radius:10px;padding:18px;text-align:center;color:var(--ink2)}
+.status{display:flex;gap:0;margin:4px 0 2px}
+.status > div{flex:1;text-align:center;font-size:11.5px;color:var(--ink3);padding-top:8px;border-top:3px solid var(--line)}
+.status > div.done{color:var(--ink);border-top-color:var(--ink)}
+.status > div.cur{color:var(--ink);font-weight:650;border-top-color:var(--ink2)}
+.ph{width:64px;height:48px;border-radius:6px;flex:none}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:6px 4px 0}
+.bars > div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink3)}
+.bars i{display:block;width:100%;background:var(--ink2);border-radius:4px 4px 0 0}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.callout{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);font-size:12.5px}
+.req{font-size:10.5px;font-weight:600;color:var(--ink3);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.disclaimer{margin-top:10px;font-size:11.5px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="guide">
+    <div class="eyebrow">Premium leather goods · Decorator prototype</div>
+    <h1>The Decorator side of the pilot</h1>
+    <p class="lede">A clickable concept for the take-home. It follows one pilot Decorator, “Ridgeway Leather” in Austin, from the invite to listing an item, sample approval and the photo check on each order. It covers R1 and R2 of the pilot PRD. Names and numbers are illustrative.</p>
+    <ol class="steps" id="steps"></ol>
+    <div class="foot">Everything in the app is clickable. <button id="reset">Start over</button><span class="mob"> Best viewed on a laptop; on a phone, scroll the app sideways.</span></div>
+    <div class="disclaimer">Concept prototype. Not a real product and not affiliated with any company.</div>
+  </aside>
+  <div class="frame"><div class="app" id="app">
+    <nav class="side" id="side"></nav>
+    <div class="main">
+      <header class="top" id="top"></header>
+      <div class="content" id="content"></div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div></div>
+</div>
+<script>
+const GUIDE = [
+ {v:"home", t:"Pilot invite", d:"Only the 10 pilot Decorators see the premium leather pilot. The dashboard explains the rules and the next step."},
+ {v:"add", t:"Add a leather item", d:"R1. The Decorator adds a premium leather item: material, finish, dimensions, engraving area, price and stock. The preview updates live."},
+ {v:"sample", t:"Sample approval", d:"R1. The Decorator uploads a photo of an engraved sample. Ops approves it or asks for changes. Only approved items go live for invited US merchants."},
+ {v:"orders", t:"Finished-item QC", d:"R2. For every order, the Decorator uploads a photo of the finished item. Ops replies within 4 business hours: approve and ship, or redo."},
+ {v:"pilot", t:"Pilot results", d:"How the Decorator's items are doing in the pilot: merchants listing, orders, QC pass rate and stock. Invites go out in waves capped by stock."}
+];
+const TYPES = {Wallet:{dims:"110 × 90 mm", area:"60 × 35 mm", w:44, h:28}, "Card holder":{dims:"100 × 70 mm", area:"50 × 25 mm", w:40, h:24}, Journal:{dims:"A5 · 148 × 210 mm", area:"90 × 60 mm", w:52, h:34}, Keyring:{dims:"80 × 30 mm", area:"40 × 12 mm", w:46, h:18}};
+const MATS = ["Full-grain leather","Top-grain leather","Premium vegan leather"];
+const COLS = ["Tan","Brown","Black"];
+const MARGIN = 0.25;
+let S;
+function init(){
+  S = {view:"home", item:{type:"Wallet", name:"Bifold wallet, engravable", mat:"Full-grain leather", finish:"Matte", cols:["Tan","Brown"], price:25, stock:120,
+        disc:"Full-grain leather: each piece has its own grain and small colour variations. Engraving is laser-burned and slightly darker on lighter colours."},
+       itemState:"draft", samplePhoto:false, rejects:0, actions:0,
+       orders:[
+        {id:"#10421", m:"Oak & Ember (Etsy)", p:"Bifold wallet · Tan", eng:"J.M.", st:"needs"},
+        {id:"#10422", m:"Gift Lab Co.", p:"Bifold wallet · Brown", eng:"For Dad, 1962", st:"needs"},
+        {id:"#10418", m:"Lettered & Co.", p:"Bifold wallet · Tan", eng:"A + R", st:"ok"},
+        {id:"#10415", m:"Oak & Ember (Etsy)", p:"Bifold wallet · Brown", eng:"Est. 2019", st:"shipped"}]};
+}
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd = n => "USD " + (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"");
+const base = () => S.item.price/(1-MARGIN);
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),2600); }
+
+function go(v){ S.view=v; render(); $("#content").scrollTop=0; }
+
+function render(){
+  // guide
+  $("#steps").innerHTML = GUIDE.map((g,i)=>`<li class="${guideOn(g.v)?"on":""}"><button data-g="${i}"><span class="n">${i+1}</span><span><span class="t">${g.t}</span><span class="d">${g.d}</span></span></button></li>`).join("");
+  // side
+  const nav = [["home","Dashboard"],["products","Products"],["orders","Orders"],["pilot","Leather pilot"]];
+  const pend = S.orders.filter(o=>o.st==="needs"||o.st==="redo").length;
+  $("#side").innerHTML = `<div class="logo"><i></i>Partner Portal</div>`+
+    nav.map(([v,l])=>`<button class="nv link ${navOn(v)?"on":""}" data-go="${v}"><i></i>${l}${v==="orders"&&S.itemState==="live"&&pend?` <span class="chip mid" style="margin-left:auto">${pend}</span>`:""}${v==="pilot"?` <span class="chip out" style="margin-left:auto">Pilot</span>`:""}</button>`).join("")+
+    `<div class="nv"><i></i>Payouts</div><div class="nv"><i></i>Settings</div>`+
+    `<div class="user"><span class="av">RL</span><div><div class="b" style="font-size:12.5px">Ridgeway Leather</div><div class="faint small">Austin, TX · pilot Decorator</div></div></div>`;
+  const titles = {home:["Dashboard","Home"],products:["Products","Catalog"],add:["New premium leather item","Products › New"],sample:["Engraved sample","Products › "+S.item.name],orders:["Orders","Production"],pilot:["Premium leather pilot","Pilot · US · 18 Jan – 14 Mar"]};
+  const [h,c] = titles[S.view];
+  $("#top").innerHTML = `<div><div class="crumb">${esc(c)}</div><h2>${esc(h)}</h2></div><span class="sp"></span><span class="chip">US pilot</span>`;
+  $("#content").innerHTML = ({home,products,add,sample,orders,pilot})[S.view]();
+}
+function guideOn(v){ return v===S.view || (v==="add"&&S.view==="products"); }
+function navOn(v){ return v===S.view || (v==="products"&&(S.view==="add"||S.view==="sample")); }
+
+function statusChip(){
+  return {draft:`<span class="chip out">Draft</span>`, sample:`<span class="chip out">Needs sample</span>`, review:`<span class="chip mid">In ops review</span>`, changes:`<span class="chip">Changes requested</span>`, live:`<span class="chip dark">Live · US pilot</span>`}[S.itemState];
+}
+
+function home(){
+  const st = S.itemState;
+  const steps = [["Add a premium leather item", st!=="draft", "add"],["Upload an engraved sample", ["review","live"].includes(st), "sample"],["Ops approves the sample", st==="live", "sample"],["Upload a photo of each finished order", st==="live" && S.orders.some(o=>o.st==="review"||o.st==="ok"&&o.id!=="#10418"), "orders"]];
+  const next = steps.find(s=>!s[1]);
+  return `<div class="col" style="gap:16px">
+  <div class="banner"><div style="flex:1"><div class="k">You're invited · 10 Decorators</div><h3>Premium leather pilot, US only, 18 Jan – 14 Mar</h3><p>List premium leather items for ~1,500 invited US merchants ahead of Valentine's Day. Every item goes live after ops approves a sample, and every order ships after a photo check.</p></div>
+  ${next?`<button class="btn" data-go="${next[2]}">${next===steps[0]?"Add your first item":"Continue: "+next[0].toLowerCase()}</button>`:`<button class="btn" data-go="pilot">See pilot results</button>`}</div>
+  <div class="facts">
+   <div class="card"><div class="kick">Merchants</div><div class="v">~1,500 invited</div><div class="faint small">US only, in waves capped by stock</div></div>
+   <div class="card"><div class="kick">Shipping</div><div class="v">Domestic US</div><div class="faint small">No customs, one set of rules</div></div>
+   <div class="card"><div class="kick">Sample review</div><div class="v">Before go-live</div><div class="faint small">One engraved sample per item</div></div>
+   <div class="card"><div class="kick">Order QC</div><div class="v">≤ 4 business hours</div><div class="faint small">Photo of each finished item</div></div>
+  </div>
+  <div class="card"><div style="padding:12px 14px;border-bottom:1px solid var(--line)" class="row"><span class="b">Your pilot checklist</span><span class="sp"></span><span class="faint small">${steps.filter(s=>s[1]).length} of ${steps.length} done</span></div>
+   <div class="check">${steps.map((s,i)=>`<div class="it"><span class="tick ${s[1]?"done":""}">${s[1]?"✓":i+1}</span><span style="flex:1" class="${s[1]?"muted":""}">${s[0]}</span>${!s[1]&&s===next?`<button class="btn sm pri" data-go="${s[2]}">Start</button>`:""}</div>`).join("")}</div></div>
+  <div class="disclaimer">Only pilot Decorators see this. Other Decorators see no leather flow.</div></div>`;
+}
+
+function products(){
+  const has = S.itemState!=="draft" || S.touched;
+  return `<div class="col"><div class="row"><span class="muted">Your catalog</span><span class="sp"></span><button class="btn pri" data-go="add">+ New premium leather item</button></div>
+  <div class="card"><table><thead><tr><th>Product</th><th>Material</th><th>Your price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
+  ${has?`<tr><td><div class="row"><span class="ph prod ${S.item.cols[0]==="Black"?"black":S.item.cols[0]==="Tan"?"tan":""}" style="width:44px;height:33px"></span><div><div class="b">${esc(S.item.name)}</div><div class="faint small">${esc(S.item.type)} · ${S.item.cols.join(", ")}</div></div></div></td><td>${esc(S.item.mat)}</td><td>${usd(S.item.price)}</td><td>${S.item.stock}</td><td>${statusChip()}</td><td><button class="btn sm" data-go="${S.itemState==="draft"?"add":"sample"}">Open</button></td></tr>`:""}
+  <tr><td><div class="row"><span class="ph" style="width:44px;height:33px;background:var(--soft);border:1px solid var(--line)"></span><div><div class="b">Faux-leather journal, A5</div><div class="faint small">Standard catalog</div></div></div></td><td>PU leather</td><td>USD 14</td><td>340</td><td><span class="chip">Live</span></td><td></td></tr>
+  <tr><td><div class="row"><span class="ph" style="width:44px;height:33px;background:var(--soft);border:1px solid var(--line)"></span><div><div class="b">Faux-leather patch</div><div class="faint small">Standard catalog</div></div></div></td><td>PU leather</td><td>USD 6</td><td>900</td><td><span class="chip">Live</span></td><td></td></tr>
+  </tbody></table></div></div>`;
+}
+
+function preview(eng){
+  const it=S.item, t=TYPES[it.type], c=it.cols[0]||"Brown";
+  return `<div class="prod ${c==="Black"?"black":c==="Tan"?"tan":""}"><div class="stitch"></div><div class="area" style="width:${t.w}%;height:${t.h}%">${eng?`<span class="eng">${esc(eng)}</span>`:`Engraving area<br>${t.area}`}</div></div>`;
+}
+
+function add(){
+  const it=S.item, t=TYPES[it.type];
+  return `<div class="form">
+  <div class="col">
+   <div class="card sec"><h4>Basics</h4>
+    <div class="two"><div class="fld"><label>Product type</label><select data-f="type">${Object.keys(TYPES).map(k=>`<option ${k===it.type?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="fld"><label>Product name</label><input type="text" data-f="name" value="${esc(it.name)}"></div></div></div>
+   <div class="card sec"><h4>Material and finish</h4>
+    <div class="two"><div class="fld"><label>Material</label><select data-f="mat">${MATS.map(m=>`<option ${m===it.mat?"selected":""}>${m}</option>`).join("")}</select></div>
+    <div class="fld"><label>Finish</label><select data-f="finish">${["Matte","Smooth","Pebbled","Waxed"].map(m=>`<option ${m===it.finish?"selected":""}>${m}</option>`).join("")}</select></div></div>
+    <div class="fld"><label>Colours you can supply</label><div class="chips">${COLS.map(c=>`<button class="chipb ${it.cols.includes(c)?"on":""}" data-col="${c}">${c}</button>`).join("")}</div></div>
+    <div class="fld"><label>What buyers should know (shown on the product page and mockup)</label><textarea rows="3" data-f="disc">${esc(it.disc)}</textarea></div></div>
+   <div class="card sec"><h4>Size and engraving</h4>
+    <div class="two"><div class="fld"><label>Dimensions</label><input type="text" value="${t.dims}" readonly></div>
+    <div class="fld"><label>Engraving area</label><input type="text" value="${t.area}" readonly></div></div>
+    <div class="hint">Laser engraving only in the pilot. Set from the product type; your sample confirms the settings.</div></div>
+   <div class="card sec"><h4>Price and stock</h4>
+    <div class="two"><div class="fld"><label>Your price per unit (USD)</label><input type="number" min="5" step="1" data-f="price" value="${it.price}"></div>
+    <div class="fld"><label>Units in stock</label><input type="number" min="0" step="10" data-f="stock" value="${it.stock}"></div></div>
+    <div class="hint" id="basehint">Merchants see a base price of about ${usd(Math.round(base()))}. They set their own retail price, typically ${usd(45)}–${usd(80)} for premium.</div></div>
+   <div class="row"><button class="btn" data-go="products">Cancel</button><span class="sp"></span><button class="btn pri" data-a="save">Save and add sample</button></div>
+  </div>
+  <div class="preview col"><div class="card sec"><div class="kick" style="margin-bottom:8px">Merchant preview</div>${preview()}
+   <div style="margin-top:10px" class="b" id="pv-name">${esc(it.name)}</div><div class="faint small" id="pv-meta">${esc(it.mat)} · ${esc(it.finish)} · ${it.cols.join(", ")}</div>
+   <div class="row" style="margin-top:8px"><span class="muted small">Base price</span><span class="sp"></span><span class="b" id="pv-base">${usd(Math.round(base()))}</span></div>
+   <div class="disc" style="margin-top:10px" id="pv-disc">${esc(it.disc)}</div></div>
+   <div class="callout">Your item goes live only after ops approves an engraved sample, and only for invited US merchants.</div></div>
+  </div>`;
+}
+
+function sample(){
+  const st=S.itemState;
+  const stage = {sample:0,changes:0,review:1,live:2}[st] ?? 0;
+  const lane = ["Upload sample","Ops review","Live for merchants"].map((l,i)=>`<div class="${i<stage||st==="live"?"done":i===stage?"cur":""}">${l}</div>`).join("");
+  let body;
+  if(st==="review") body = `<div class="callout"><b>In ops review.</b> Ops checks engraving depth, alignment and finish. You'll hear back within 4 business hours.</div>
+    <div class="row"><span class="faint small">Demo only:</span><button class="btn sm" data-a="approve">Simulate approval</button><button class="btn sm" data-a="reject">Simulate changes requested</button></div>`;
+  else if(st==="live") body = `<div class="callout"><b>Approved and live.</b> Invited US merchants can now add this item to their store. Merchants elsewhere don't see it.</div>
+    <div class="row"><button class="btn pri" data-go="orders">Go to orders</button><button class="btn" data-go="pilot">See pilot results</button></div>`;
+  else body = `${st==="changes"?`<div class="callout"><b>Changes requested by ops:</b> the engraving is too shallow near the stitched edge. Raise laser power about 5% and keep 4 mm from the stitching, then upload a new sample.</div>`:""}
+    <div class="drop">${S.samplePhoto?`<div class="row" style="justify-content:center"><span class="b">sample-${S.rejects+1}.jpg</span><span class="faint small">added</span></div>`:`Drop a photo of your engraved sample, or <button class="btn sm" data-a="photo">Choose photo</button><div class="hint" style="margin-top:6px">Clear daylight photo, engraving in focus, item on a plain background.</div>`}</div>
+    <div class="fld"><label>Laser settings used (helps ops and future orders)</label><input type="text" value="Power 38%, speed 300 mm/s, 1 pass"></div>
+    <div class="row"><span class="sp"></span><button class="btn pri" data-a="submit" ${S.samplePhoto?"":"disabled"}>Submit for ops review</button></div>`;
+  return `<div class="form"><div class="col"><div class="card sec"><div class="row"><h4 style="margin:0">${esc(S.item.name)}</h4><span class="sp"></span>${statusChip()}</div><div class="status">${lane}</div></div>
+   <div class="card sec col">${body}</div></div>
+   <div class="preview col"><div class="card sec"><div class="kick" style="margin-bottom:8px">${S.samplePhoto||st==="live"?"Your sample photo":"Sample preview"}</div>${preview(S.samplePhoto||st==="live"?"R · W":"")}<div class="faint small" style="margin-top:8px">${esc(S.item.mat)} · ${esc(S.item.finish)} · ${S.item.cols[0]||""}</div></div></div></div>`;
+}
+
+function orders(){
+  if(S.itemState!=="live") return `<div class="card sec col" style="max-width:640px"><b>No pilot orders yet.</b><span class="muted">Orders appear once ops approves your sample and the item is live for invited merchants.</span><div><button class="btn pri" data-go="${S.itemState==="draft"?"add":"sample"}">${S.itemState==="draft"?"Add your item":"Finish sample approval"}</button></div></div>`;
+  const lbl = {needs:`<span class="chip out">Needs photo</span>`, review:`<span class="chip mid">In ops review</span>`, ok:`<span class="chip dark">Approved · ship</span>`, redo:`<span class="chip">Redo requested</span>`, shipped:`<span class="chip">Shipped</span>`};
+  const act = o => o.st==="needs"||o.st==="redo" ? `<button class="btn sm pri" data-o="${o.id}" data-a="ophoto">Upload finished photo</button>`
+    : o.st==="review" ? `<span class="row"><button class="btn sm" data-o="${o.id}" data-a="oapprove">Simulate approve</button><button class="btn sm" data-o="${o.id}" data-a="oreject">Simulate redo</button></span>`
+    : o.st==="ok" ? `<button class="btn sm" data-o="${o.id}" data-a="oship">Print label · ship</button>` : `<span class="faint small">Delivered in 2–3 days</span>`;
+  return `<div class="col"><div class="callout">Pilot rule: upload a photo of each finished item before it ships. Ops approves or asks for a redo within 4 business hours, so poor pieces never reach buyers.</div>
+  <div class="card"><table><thead><tr><th>Order</th><th>Merchant</th><th>Item</th><th>Engraving</th><th>QC status</th><th></th></tr></thead><tbody>
+  ${S.orders.map(o=>`<tr><td class="b">${o.id}</td><td>${esc(o.m)}</td><td>${esc(o.p)}</td><td><span style="font-family:Georgia,serif">${esc(o.eng)}</span></td><td>${lbl[o.st]}${o.st==="redo"?`<div class="faint small">Uneven burn on the “1”. Redo on a new blank.</div>`:""}</td><td>${act(o)}</td></tr>`).join("")}
+  </tbody></table></div><div class="faint small">Demo only: the “Simulate” buttons stand in for the ops reviewer.</div></div>`;
+}
+
+function pilot(){
+  const live = S.itemState==="live";
+  const wk=[3,7,14,24,6,8,9,7], mx=Math.max(...wk);
+  const sold = live? 78 : 0, left = Math.max(S.item.stock - sold,0);
+  return `<div class="col" style="gap:14px">
+  <div class="facts">
+   <div class="card"><div class="kick">Merchants listing your items</div><div class="v">${live?"41":"–"}</div><div class="faint small">of ~1,500 invited</div></div>
+   <div class="card"><div class="kick">Orders</div><div class="v">${live?sold:"–"}</div><div class="faint small">in the pilot so far</div></div>
+   <div class="card"><div class="kick">QC first-time pass</div><div class="v">${live?"94%":"–"}</div><div class="faint small">photos approved without redo</div></div>
+   <div class="card"><div class="kick">Avg. ops reply</div><div class="v">${live?"2.6 h":"–"}</div><div class="faint small">target ≤ 4 business hours</div></div>
+  </div>
+  <div class="form" style="grid-template-columns:minmax(0,1fr) 320px">
+   <div class="card sec"><div class="row"><h4 style="margin:0">Weekly orders, your items</h4><span class="sp"></span><span class="faint small">Valentine's Day ends week 4</span></div>
+    ${live?`<div class="bars">${wk.map((n,i)=>`<div><i style="height:${Math.round(n/mx*96)}px"></i>W${i+1}</div>`).join("")}</div>`:`<div class="muted" style="padding:30px 0">Starts once your first item is live.</div>`}</div>
+   <div class="card sec col"><h4 style="margin:0">Stock</h4>
+    <div class="row"><span class="muted small">${left} of ${S.item.stock} units left</span></div><div class="meter"><i style="width:${S.item.stock?Math.round(left/S.item.stock*100):0}%"></i></div>
+    <div class="hint">Merchant invites go out in waves capped by Decorator stock. Adding stock lets the next wave start sooner.</div>
+    <div class="row"><button class="btn sm" data-a="stock">+ Add 50 units</button></div></div>
+  </div>
+  <div class="disclaimer">Illustrative numbers. Decorators see their own items only; build/stop decisions use the pilot dashboard (R6).</div></div>`;
+}
+
+// events
+document.addEventListener("click", e=>{
+  const g=e.target.closest("[data-g]"); if(g){ jump(+g.dataset.g); track("proto_guide_step_clicked",{step:+g.dataset.g+1}); return; }
+  const gv=e.target.closest("[data-go]"); if(gv){ go(gv.dataset.go); track("proto_view_opened",{view:gv.dataset.go}); return; }
+  const c=e.target.closest("[data-col]"); if(c){ const k=c.dataset.col, a=S.item.cols; S.item.cols = a.includes(k)? (a.length>1?a.filter(x=>x!==k):a) : [...a,k]; render(); return; }
+  if(e.target.id==="reset"){ init(); render(); track("proto_reset"); return; }
+  const a=e.target.closest("[data-a]"); if(!a) return;
+  const act=a.dataset.a; S.actions++; track("proto_action",{action:act});
+  const o = a.dataset.o && S.orders.find(x=>x.id===a.dataset.o);
+  if(act==="save"){ S.itemState = S.itemState==="draft"?"sample":S.itemState; S.touched=true; go("sample"); toast("Saved. Next: an engraved sample for ops."); }
+  else if(act==="photo"){ S.samplePhoto=true; render(); }
+  else if(act==="submit"){ S.itemState="review"; render(); toast("Sample sent to ops. Reply within 4 business hours."); }
+  else if(act==="approve"){ S.itemState="live"; render(); toast("Approved. Live for invited US merchants."); }
+  else if(act==="reject"){ S.itemState="changes"; S.samplePhoto=false; S.rejects++; render(); }
+  else if(act==="ophoto"){ o.st="review"; render(); toast(`Photo for ${o.id} sent to ops.`); }
+  else if(act==="oapprove"){ o.st="ok"; render(); toast(`${o.id} approved. Print the label and ship.`); }
+  else if(act==="oreject"){ o.st="redo"; render(); }
+  else if(act==="oship"){ o.st="shipped"; render(); toast(`${o.id} shipped.`); }
+  else if(act==="stock"){ S.item.stock+=50; render(); toast("Stock updated. The next merchant wave can start."); }
+});
+document.addEventListener("input", e=>{
+  const f=e.target.dataset.f; if(!f) return;
+  S.item[f] = (f==="price"||f==="stock") ? Math.max(0,+e.target.value||0) : e.target.value;
+  if(f==="type"||f==="mat"||f==="finish") { render(); return; }
+  const set=(id,v)=>{const n=document.getElementById(id); if(n) n.textContent=v;};
+  set("pv-name",S.item.name); set("pv-disc",S.item.disc); set("pv-base",usd(Math.round(base())));
+  const h=document.getElementById("basehint"); if(h) h.textContent=`Merchants see a base price of about ${usd(Math.round(base()))}. They set their own retail price, typically ${usd(45)}–${usd(80)} for premium.`;
+});
+function jump(i){
+  const v=GUIDE[i].v;
+  if(v==="sample" && S.itemState==="draft"){ S.itemState="sample"; S.touched=true; }
+  if(v==="orders" && S.itemState!=="live"){ S.itemState="live"; S.touched=true; S.samplePhoto=true; }
+  if(v==="pilot" && S.itemState!=="live"){ S.itemState="live"; S.touched=true; S.samplePhoto=true; }
+  go(v);
+}
+// analytics (same pattern as other prototypes on this site)
+const evQ=[]; function track(n,p){ evQ.push([n,Object.assign({proto:"leather-decorator"},p||{})]); flush(); }
+function flush(){ const ph=window.posthog; if(ph&&typeof ph.capture==="function"){ while(evQ.length){ const [n,p]=evQ.shift(); try{ph.capture(n,p);}catch(e){} } } else if(!flush.t){ flush.t=setTimeout(()=>{flush.t=0;flush();},1500); } }
+init(); render();
+</script>
+{% include analytics.html %}
+</body>
+</html>
