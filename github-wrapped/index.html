@@ -698,8 +698,8 @@ function buildCards(W, D){
     <div class="grow"></div>
     <div class="pring rise" style="width:26cqw;height:26cqw"><img src="${esc(u.avatar)}&s=240" alt="" style="display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.85)"></div>
     <div class="k rise" style="--d:.15s;margin-top:4cqh">GitHub Wrapped ${YEAR}</div>
-    <div class="h rise" style="--d:.25s;font-size:11cqw">Hey ${esc(u.name.split(' ')[0])}.<br>Let's look back.</div>
-    <p class="p rise" style="--d:.4s">${yrs > 0 ? `${yrs} year${yrs === 1 ? '' : 's'} on GitHub. ` : ''}Here's your ${YEAR}${IN_PROGRESS ? `, Jan 1 – ${fmtDay(END_ISO)}` : ''}.</p>
+    <div class="h rise" style="--d:.25s;font-size:11cqw">Hey ${esc(u.name.split(' ')[0])}.<br>Let's look back at your year.</div>
+    ${yrs > 0 ? `<p class="p rise" style="--d:.6s">${yrs} year${yrs === 1 ? '' : 's'} on GitHub so far.</p>` : ''}
     <div class="grow"></div>` });
 
   if (W.cal && W.cal.total > 0) C.push({ t: 'contrib', html: `
