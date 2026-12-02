@@ -388,6 +388,8 @@ async function lfm(params){
       if (j.error === 6) throw new WrapError('notfound');
       if (j.error === 17) throw new WrapError('private');
       if (j.error === 10 || j.error === 26) throw new WrapError('key');
+      // since Dec 1 2026 Last.fm only serves read calls to keys whose owner has Last.fm Pro
+      if (j.error === 33) throw new WrapError('pro');
       if ([8, 11, 16, 29].includes(j.error)) { await sleep(900 * 2 ** attempt); continue; }
       throw new WrapError('http', j.error);
     }
@@ -1445,6 +1447,7 @@ async function run(login, source = 'form'){
       k === 'private' ? `${login} keeps their listening history private, so there’s nothing to read.` :
       k === 'ratelimit' ? 'Last.fm is busy right now. Try again in a minute.' :
       k === 'key' ? 'This copy of Last.fm Wrapped has no working Last.fm API key.' :
+      k === 'pro' ? 'Last.fm Wrapped is paused. Since December 1, Last.fm only shares listening data with apps whose developer has a Last.fm Pro subscription. Check back soon.' :
       k === 'network' ? 'Couldn’t reach Last.fm. Check your connection.' :
       'Something went wrong talking to Last.fm. Try again.';
   } finally {
