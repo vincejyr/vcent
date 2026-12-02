@@ -96,8 +96,7 @@ form.go{display:flex;gap:10px;flex-wrap:wrap}
 .ib svg{width:16px;height:16px}
 
 .card{position:absolute;inset:0;isolation:isolate;overflow:hidden;padding:calc(76px + 3cqh) 7cqw 6cqh;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s, visibility .45s;background:var(--cbg)}
-.card.active{opacity:1;visibility:visible;animation:pushIn .7s var(--ease-out)}
-@keyframes pushIn{from{transform:scale(1.045)}to{transform:none}}
+.card.active{opacity:1;visibility:visible}
 .card .rise{opacity:0;transform:translateY(18px)}
 .card.active .rise{animation:rise .7s var(--ease-out) forwards;animation-delay:calc(var(--cd,0s) + var(--d,0s))}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -124,15 +123,6 @@ form.go{display:flex;gap:10px;flex-wrap:wrap}
 .card.active::after{animation:drift 19s ease-in-out -7s infinite alternate-reverse}
 @keyframes drift{to{transform:translate(-18cqw,22cqw) scale(1.2)}}
 .paused .card::before,.paused .card::after,.paused .pring::before,.paused .pring::after{animation-play-state:paused}
-/* a new chapter sweeps in with its colour */
-.wipe{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
-.wipe i{position:absolute;top:-10%;bottom:-10%;left:-35%;width:170%;transform:translateX(-125%) skewX(-14deg)}
-.wipe i:first-child{background:var(--wc,#39d353)}
-.wipe i:last-child{background:rgba(255,255,255,.9);width:12%;transform:translateX(-320%) skewX(-14deg)}
-.wipe.go i:first-child{animation:sweep .8s var(--ease-inout) forwards}
-.wipe.go i:last-child{animation:sweepThin .8s var(--ease-inout) .07s forwards}
-@keyframes sweep{to{transform:translateX(125%) skewX(-14deg)}}
-@keyframes sweepThin{to{transform:translateX(1300%) skewX(-14deg)}}
 /* rings pulse out from the avatar */
 .pring{position:relative;border-radius:50%}
 .pring::before,.pring::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);opacity:0;pointer-events:none}
@@ -236,9 +226,8 @@ button:disabled{opacity:.5;cursor:wait}
   .card .rise,.card.active .rise{animation:none;opacity:1;transform:none}
   .chart s,.lbar b,.clock s,.streak i{animation:none!important;transform:none}
   .viewer{transition:none}
-  .wi,.slam,.mrows .mrow,.sumimg,.cu.land,.card.active{animation:none!important;opacity:1;transform:none;filter:none}
+  .wi,.slam,.mrows .mrow,.sumimg,.cu.land{animation:none!important;opacity:1;transform:none;filter:none}
   .card::before,.card::after,.pring::before,.pring::after{animation:none!important}
-  .wipe{display:none}
 }
 </style>
 </head>
@@ -283,7 +272,6 @@ button:disabled{opacity:.5;cursor:wait}
       <button class="ib" id="closeBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="cards"></div>
-    <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i></div>
     <div class="toast" id="toast"></div>
   </div>
 </div>
@@ -640,7 +628,6 @@ const hourLabel = h => h === 0 ? '12am' : h < 12 ? `${h}am` : h === 12 ? '12pm' 
 // story chapters: one accent each
 const CHAPTER_OF = { intro: 'activity', contrib: 'activity', commits: 'activity', months: 'activity', streak: 'activity', clock: 'rhythm', langs: 'craft', repos: 'craft', new: 'craft', collab: 'people', sum: 'share' };
 const CHAPTERS = ['activity', 'rhythm', 'craft', 'people', 'share'];
-const CHAPTER_AC = { activity: '#39d353', rhythm: '#c4b5fd', craft: '#22d3ee', people: '#ffb224', share: '#39d353' };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- motion ----------
@@ -686,7 +673,7 @@ function burst(card, x, y, colors, n = 22){
   }
 }
 const SPARKS = ['#0e4429', '#006d32', '#26a641', '#39d353'];
-let fxTimer = 0, fresh = true;
+let fxTimer = 0;
 
 const CHAPTER_BG = { activity: '#06120a', rhythm: '#0d0a1f', craft: '#041417', people: '#141006', share: '#07080c' };
 
@@ -1004,7 +991,6 @@ function openStory(){
   document.body.style.overflow = 'hidden';
   cardPng = null;
   viewed = new Set();
-  fresh = true;
   show(0);
   last = performance.now();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
@@ -1025,16 +1011,10 @@ function closeStory(){
 }
 
 function show(i){
-  const old = idx;
   idx = Math.max(0, Math.min(cards.length - 1, i));
   elapsed = 0;
-  // moving forward into a new chapter: sweep its colour across, and hold the entrances until it passes
-  const wipe = $('wipe'), sweep = !fresh && idx > old && chs[idx] !== chs[old] && !reduced();
-  fresh = false;
-  $('cards').style.setProperty('--cd', sweep ? '.3s' : '0s');
-  if (sweep) { wipe.style.setProperty('--wc', CHAPTER_AC[chs[idx]]); wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go'); }
   clearTimeout(fxTimer);
-  const card = cards[idx], cd = sweep ? 300 : 0;
+  const card = cards[idx], cd = 0;
   const fire = (sel, delay, at) => { fxTimer = setTimeout(() => {
     const el = card.querySelector(sel);
     if (!el || !card.classList.contains('active')) return;
