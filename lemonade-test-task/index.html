@@ -111,6 +111,8 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
 .flabel{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#8a8f93;font-weight:600;margin:10px 0 5px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choices{display:flex;flex-direction:column;gap:8px}
+.vp{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #ebebeb;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#2a2d30}
+.vp span{display:flex;gap:7px;align-items:baseline}.vp i{font-style:normal;color:var(--pink);font-weight:700}
 .choice{height:46px;border-radius:8px;border:1px solid #e1e1e1;background:#fff;font-weight:600;font-size:14px}
 .choice.main{border-color:var(--pink);color:var(--pink)}
 .months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -265,12 +267,16 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
           <div class="msg noav"><div class="b">One quick question while you're here: do you have a car?</div></div>
         </div>
         <div class="tray">
+          <div class="vp">
+            <span><i>✓</i>We'll tell you when you could pay less for car insurance</span>
+            <span><i>✓</i>Renters + car in one app, with a bundle discount</span>
+          </div>
           <div class="choices">
             <button class="choice main" data-car="yes">Yes, I have a car</button>
             <button class="choice" data-car="no">No car</button>
           </div>
           <button class="next" data-car="skip" style="color:#8a8f93;font-weight:600;letter-spacing:.02em">Skip for now</button>
-          <p class="tiny" style="text-align:center;margin:6px 0 0">We ask once. It lets us tell you when you could pay less for car insurance.</p>
+          <p class="tiny" style="text-align:center;margin:6px 0 0">We ask once. Takes 10 seconds.</p>
         </div>
       </div>
 
@@ -474,6 +480,10 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
           <div class="msg noav"><div class="b">One quick question while you're here: do you have a car?</div></div>
         </div>
         <div class="tray">
+          <div class="vp">
+            <span><i>✓</i>We'll tell you when you could pay less for car insurance</span>
+            <span><i>✓</i>Renters + car in one app, with a bundle discount</span>
+          </div>
           <div class="choices">
             <button class="choice main" data-car="yes" data-via="renewal">Yes, I have a car</button>
             <button class="choice" data-car="no" data-via="renewal">No car</button>
