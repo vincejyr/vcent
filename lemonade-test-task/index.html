@@ -1,0 +1,581 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car check-in · concept prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#f6f6f4; --ink:#16181a; --ink2:#5d6266; --ink3:#9a9fa3; --line:#e6e7e8;
+  --pink:#ff0083; --pink-soft:#ffe6f3; --pink-ink:#c4006a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --page:#121314; --ink:#f1f2f3; --ink2:#b5babe; --ink3:#7e8387; --line:#2a2c2e; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ---------- page ---------- */
+.wrap{max-width:1060px;margin:0 auto;padding:44px 16px 56px;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:56px;align-items:start}
+.intro .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.intro h1{font-size:30px;line-height:1.15;margin:8px 0 10px;letter-spacing:-.02em;font-weight:700}
+.intro p.lede{color:var(--ink2);margin:0 0 24px;max-width:460px;font-size:14.5px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{border-bottom:1px solid var(--line)}
+.steps button{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:11px 4px;width:100%;box-sizing:border-box}
+.steps .n{font-variant-numeric:tabular-nums;color:var(--ink3);font-size:13px;padding-top:1px}
+.steps .t{font-weight:600;font-size:14px}
+.steps .d{color:var(--ink2);font-size:13px;display:none;margin-top:3px;line-height:1.45}
+.steps .grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:600;padding:14px 4px 6px}
+.steps li.on .n{color:var(--pink)}
+.steps li.on .d{display:block}
+.steps button:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:6px}
+.nav{display:flex;gap:8px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.nav button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .hint{color:var(--ink3);font-size:12px;margin-left:6px}
+.foot{margin-top:26px;color:var(--ink3);font-size:12px;max-width:460px}
+
+/* ---------- phone ---------- */
+.phone{width:392px;height:820px;border-radius:52px;background:#0b0c0d;padding:11px;box-shadow:0 30px 60px -20px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);position:sticky;top:24px}
+.screen-wrap{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#fff;color:#16181a}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:32px;border-radius:20px;background:#0b0c0d;z-index:30}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s ease;background:#fff}
+.screen.on{opacity:1;pointer-events:auto}
+.status{height:52px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-size:15px;font-weight:600}
+.body{flex:1;display:flex;flex-direction:column;padding:4px 20px 22px;min-height:0;overflow-y:auto;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.spacer{flex:1}
+.serif{font-family:Lora,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2;margin:4px 0 6px}
+.sub{color:#5d6266;font-size:14px;margin:0}
+.tiny{color:#9a9fa3;font-size:12px}
+.cta{border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:600;font-size:15px;height:52px;width:100%;letter-spacing:.01em}
+.cta:disabled{background:#f1c3dc;cursor:default}
+.ghost{border:0;background:transparent;color:#16181a;font-weight:600;height:44px;width:100%;font-size:14px}
+.link{color:var(--pink);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;border:0;background:none;padding:0}
+.card{border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px 16px}
+.grey{background:#f4f4f4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bc4a0;margin-right:6px;vertical-align:1px}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--pink-soft);color:var(--pink-ink)}
+
+/* home */
+.hero{height:150px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #ececec;background:#fafafa}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:#3a3e42;border:0;background:none;border-right:1px solid #eee}
+.act:last-child{border-right:0}
+.act .i{width:38px;height:38px;border-radius:50%;background:#f4f4f4;display:grid;place-items:center}
+.act.pulse .i{background:var(--pink-soft);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,0,131,.35)}70%{box-shadow:0 0 0 10px rgba(255,0,131,0)}100%{box-shadow:0 0 0 0 rgba(255,0,131,0)}}
+.tabbar{display:flex;justify-content:center;gap:22px;margin:0 auto 18px;padding:10px 22px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.tabbar span{width:24px;height:24px;display:grid;place-items:center;color:#8a8f93;position:relative}
+.tabbar span.on{color:#16181a}
+.tabbar span.on::after{content:"";position:absolute;bottom:-8px;left:2px;right:2px;height:3px;border-radius:2px;background:var(--pink)}
+
+/* chat */
+.maya{display:flex;align-items:center;gap:12px;height:50px;border-bottom:1px solid #eee;padding:0 16px;flex-shrink:0}
+.maya .who{flex:1;text-align:center;line-height:1.15}
+.maya .who b{display:block;font-size:15px}
+.maya .who span{font-size:11px;color:#6b7075}
+.maya .back{width:30px;height:30px;border:0;background:none;font-size:22px;line-height:1;color:#16181a}
+.chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:14px 16px;min-height:0;overflow-y:auto;scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none}
+.msg{display:flex;align-items:flex-end;gap:8px;max-width:88%}
+.msg .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ffd1e8,#ff8cc6);flex-shrink:0;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.msg .b{background:#efefef;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:14px;line-height:1.4}
+.msg.me{align-self:flex-end}
+.msg.me .b{background:var(--pink);color:#fff;border-radius:18px 18px 4px 18px}
+.msg.noav{padding-left:38px}
+.anim .msg{opacity:0;transform:translateY(8px)}
+.screen.on .anim .msg{animation:in .35s ease forwards}
+.screen.on .anim .msg:nth-child(2){animation-delay:.45s}
+.screen.on .anim .msg:nth-child(3){animation-delay:.9s}
+.screen.on .anim .msg:nth-child(4){animation-delay:1.35s}
+@keyframes in{to{opacity:1;transform:none}}
+.tray{background:#f4f4f4;padding:14px 16px 22px;flex-shrink:0;border-top:1px solid #ebebeb}
+.tray .next{display:block;margin:12px auto 0;border:0;background:none;color:var(--pink);font-weight:700;font-size:13px;letter-spacing:.08em}
+.tray .next:disabled{color:#b7bbbe;cursor:default}
+.field{background:#fff;border-radius:6px;height:46px;display:flex;align-items:center;padding:0 12px;font-size:13px;border:1px solid #e6e6e6;width:100%}
+.field select,.field input{border:0;background:transparent;width:100%;outline:none;font-size:14px;appearance:none;-webkit-appearance:none}
+.flabel{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#8a8f93;font-weight:600;margin:10px 0 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{height:46px;border-radius:8px;border:1px solid #e1e1e1;background:#fff;font-weight:600;font-size:14px}
+.choice.main{border-color:var(--pink);color:var(--pink)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.months button{height:38px;border-radius:8px;border:1px solid #e1e1e1;background:#fff;font-size:13px;font-weight:600}
+.months button.sel,.seg button.sel{background:var(--pink);border-color:var(--pink);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{height:38px;border-radius:8px;border:1px solid #e1e1e1;background:#fff;font-size:13px;font-weight:600}
+.reveal{display:none}
+.reveal.show{display:block}
+
+/* done / summary */
+.check{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid #f0f0f0}
+.check:last-child{border-bottom:0}
+.check .ok{width:22px;height:22px;border-radius:50%;background:var(--pink-soft);color:var(--pink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.check b{display:block;font-size:14px}
+.check span{color:#5d6266;font-size:13px}
+
+/* lock screen */
+.lock{background:linear-gradient(180deg,#3a2b3a 0%,#161217 100%);color:#fff}
+.lock .clock{text-align:center;margin-top:34px}
+.lock .clock .d{font-size:16px;opacity:.75;font-weight:500}
+.lock .clock .t{font-size:82px;font-weight:300;letter-spacing:-.03em;line-height:1}
+.notif{margin:28px 12px 0;background:rgba(255,255,255,.9);color:#16181a;border-radius:20px;padding:12px 14px;backdrop-filter:blur(12px);box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer;opacity:0;transform:translateY(-10px)}
+.screen.on .notif{animation:in .4s ease .35s forwards}
+.notif .h{display:flex;align-items:center;gap:8px;font-size:12px;color:#5d6266}
+.notif .appic{width:20px;height:20px;border-radius:5px;background:var(--pink);display:grid;place-items:center}
+.notif b{display:block;font-size:14px;margin-top:6px}
+.notif p{margin:2px 0 0;font-size:13px;color:#2b2f33}
+.lock .hint{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:12px;opacity:.6}
+
+/* quote + compare */
+.pre{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.pre span{color:#6b7075}
+.pre b{font-weight:600;text-align:right}
+.mi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mi button{height:38px;border-radius:8px;border:1px solid #e1e1e1;background:#fff;font-size:12.5px;font-weight:600}
+.mi button.sel{background:var(--pink);border-color:var(--pink);color:#fff}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vs .card{text-align:center;padding:14px 10px}
+.vs .lbl{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#8a8f93;font-weight:600}
+.vs .amt{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.vs .per{font-size:12px;color:#8a8f93}
+.vs .lem{box-shadow:0 0 0 2px var(--pink)}
+.vs .lem .amt{color:var(--pink)}
+.save{margin-top:10px;text-align:center;font-weight:700;font-size:15px;color:#0c7a5a;background:#e6f7f1;border-radius:10px;padding:9px;opacity:0;transform:scale(.96)}
+.screen.on .save{animation:pop .4s ease .3s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.cov{font-size:13px;margin-top:6px}
+.cov div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0f0}
+.cov div:last-child{border-bottom:0}
+.cov span{color:#6b7075}
+.why{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:10px 0}
+.why .i{width:34px;height:34px;border-radius:50%;background:var(--pink-soft);display:grid;place-items:center}
+.why b{display:block;font-size:14px}
+.why span{color:#5d6266;font-size:13px}
+.letter{font-size:12.5px;line-height:1.5;color:#3a3e42;background:#fafafa;border:1px dashed #d9d9d9;border-radius:10px;padding:12px 14px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:#16181a;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;opacity:0;transform:translateY(8px);transition:all .25s ease;pointer-events:none;z-index:40}
+.toast.show{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:28px;padding-top:28px}
+  .phone{position:relative;top:0;margin:0 auto}
+}
+@media (max-width:420px){
+  .phone{transform:scale(.88);transform-origin:top center;margin-bottom:-96px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="intro">
+    <div class="eyebrow">Concept prototype · renters → car</div>
+    <h1>Car check-in</h1>
+    <p class="lede">A renters customer updates their address. One extra question learns when their car insurance renews, and Lemonade comes back at that moment with a quote that takes 2 minutes and does the switching work. The pilot scope: signals 1–3 in 2 car states.</p>
+    <ol class="steps" id="steps"></ol>
+    <div class="nav">
+      <button id="prev">Back</button>
+      <button id="next">Next</button>
+      <button id="reset">Start over</button>
+      <span class="hint">← → keys work too</span>
+    </div>
+    <p class="foot">Concept prototype by Vincent Jyrwa for a product take-home. Not a Lemonade product: screens, prices and copy are illustrative.</p>
+  </section>
+
+  <div class="phone" aria-label="App prototype">
+    <div class="screen-wrap" id="phone">
+      <div class="island"></div>
+
+      <!-- 0 HOME -->
+      <div class="screen" data-s="0">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0 20px;align-items:center">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16181a" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg>
+          <span class="serif" style="font-size:19px">Home</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16181a" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>
+        </div>
+        <div class="hero">
+          <svg width="300" height="120" viewBox="0 0 300 120" fill="none" stroke="#2a2d30" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M0 112h300"/><path d="M70 112V56l40-30 40 30v56"/><path d="M60 62l50-40 50 40"/><rect x="98" y="80" width="24" height="32"/><rect x="80" y="64" width="14" height="12"/><rect x="126" y="64" width="14" height="12"/>
+            <path d="M200 112V70"/><circle cx="200" cy="58" r="18"/><circle cx="188" cy="66" r="10"/><path d="M240 112c0-8 6-10 10-10s8 3 8 8"/><path d="M252 100l4-6 4 6"/><circle cx="34" cy="96" r="12"/><path d="M34 108v4"/>
+          </svg>
+        </div>
+        <div class="body" style="background:#f7f7f7;padding-top:12px">
+          <div class="card" style="padding:0">
+            <div class="actions">
+              <button class="act"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16181a" stroke-width="1.5"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg></span>My policy</button>
+              <button class="act"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16181a" stroke-width="1.5"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span>File a claim</button>
+              <button class="act pulse" data-go="1"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0083" stroke-width="1.6"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>Update address</button>
+            </div>
+          </div>
+          <div class="row" style="margin:20px 2px 8px"><span class="serif" style="font-size:16px">Policies</span><button class="link">Add coverage</button></div>
+          <div class="card">
+            <div class="tiny" style="color:#5d6266"><span class="dot"></span>Active · Renters</div>
+            <div style="font-weight:600;margin-top:4px">1520 W Fullerton Ave, Apt 2</div>
+            <div class="tiny">Chicago, IL · renews 1 Aug</div>
+          </div>
+          <div class="spacer"></div>
+          <p class="tiny" style="text-align:center;margin:12px 0 10px">Tap <b style="color:#ff0083">Update address</b> to start</p>
+          <div class="tabbar">
+            <span class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11l9-7 9 7v9H3z"/></svg></span>
+            <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="10" width="18" height="7" rx="2"/><path d="M6 10l2-4h8l2 4"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+            <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="5" cy="13" r="2"/><circle cx="19" cy="13" r="2"/><path d="M8 19c0-3 2-5 4-5s4 2 4 5z"/></svg></span>
+            <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1 NEW ADDRESS -->
+      <div class="screen" data-s="1">
+        <div class="status"><span>9:42</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="0" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="chat anim">
+          <div class="msg"><span class="av">M</span><div class="b">Moving? Exciting! I'll move your renters policy with you.</div></div>
+          <div class="msg noav"><div class="b">What's the new address, and when do you move in?</div></div>
+        </div>
+        <div class="tray">
+          <div class="flabel" style="margin-top:0">New address</div>
+          <div class="field"><input value="2140 N Clark St, Apt 3, Chicago, IL 60614" aria-label="New address"></div>
+          <div class="flabel">Move-in date</div>
+          <div class="field"><select aria-label="Move-in date"><option>1 February</option><option>15 February</option><option>1 March</option></select></div>
+          <button class="next" data-go="2">NEXT</button>
+        </div>
+      </div>
+
+      <!-- 2 CHECK-IN: CAR? -->
+      <div class="screen" data-s="2">
+        <div class="status"><span>9:42</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="1" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="chat anim">
+          <div class="msg me"><div class="b">2140 N Clark St, from 1 February</div></div>
+          <div class="msg"><span class="av">M</span><div class="b">Done. Your renters cover moves with you on 1 February, same price.</div></div>
+          <div class="msg noav"><div class="b">One quick question while you're here: do you have a car?</div></div>
+        </div>
+        <div class="tray">
+          <div class="choices">
+            <button class="choice main" data-car="yes">Yes, I have a car</button>
+            <button class="choice" data-car="no">No car</button>
+          </div>
+          <button class="next" data-car="skip" style="color:#8a8f93;font-weight:600;letter-spacing:.02em">Skip for now</button>
+          <p class="tiny" style="text-align:center;margin:6px 0 0">We ask once. It lets us tell you when you could pay less for car insurance.</p>
+        </div>
+      </div>
+
+      <!-- 3 CHECK-IN: RENEWAL + LEASE -->
+      <div class="screen" data-s="3">
+        <div class="status"><span>9:43</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="2" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="chat anim">
+          <div class="msg me"><div class="b">Yes, I have a car</div></div>
+          <div class="msg"><span class="av">M</span><div class="b">Nice. Which month does your car insurance renew? It's on your policy or your insurer's app.</div></div>
+        </div>
+        <div class="tray">
+          <div class="flabel" style="margin-top:0">Car insurance renews in</div>
+          <div class="months" id="months"></div>
+          <div class="flabel">Is the car leased?</div>
+          <div class="seg"><button data-lease="no" class="sel">No</button><button data-lease="yes">Yes</button></div>
+          <div class="reveal" id="leaseEnd">
+            <div class="flabel">Lease ends</div>
+            <div class="field"><select id="leaseSel" aria-label="Lease end"></select></div>
+          </div>
+          <button class="next" id="renewNext" data-go="4" disabled>NEXT</button>
+        </div>
+      </div>
+
+      <!-- 4 ALL SET -->
+      <div class="screen" data-s="4">
+        <div class="status"><span>9:43</span><span>●●● ▮</span></div>
+        <div class="body" style="padding-top:22px">
+          <span class="chip" style="align-self:flex-start">All set</span>
+          <h2 id="doneTitle">You're all moved, and we'll keep an eye on your car insurance</h2>
+          <p class="sub" id="doneSub">Nothing to do now. We'll check whether Lemonade Car can beat your price before your renewal.</p>
+          <div class="card" style="margin-top:18px">
+            <div class="check"><span class="ok">✓</span><div><b>Renters policy updated</b><span>2140 N Clark St, Apt 3, from 1 February</span></div></div>
+            <div class="check" id="ckRenew"><span class="ok">✓</span><div><b>Car insurance renews in <span data-month>March</span></b><span>We'll send a quote about 3 weeks before, in <span data-pushmonth>February</span></span></div></div>
+            <div class="check" id="ckLease" style="display:none"><span class="ok">✓</span><div><b>Lease ends <span data-leaseend>June 2027</span></b><span>We'll check in 1–2 months before, in case you get a new car</span></div></div>
+          </div>
+          <p class="tiny" style="margin-top:12px">You can change or remove these any time in Settings. We never share them.</p>
+          <div class="spacer"></div>
+          <button class="cta" data-go="5">Done</button>
+          <button class="ghost" data-go="0" style="color:#8a8f93;font-weight:500;font-size:12.5px">Back to home</button>
+        </div>
+      </div>
+
+      <!-- 5 RENEWAL PUSH -->
+      <div class="screen lock" data-s="5">
+        <div class="status" style="color:#fff"><span></span><span>●●● ▮</span></div>
+        <div class="clock"><div class="d" data-pushdate>Friday, 20 February</div><div class="t">9:05</div></div>
+        <div class="notif" data-go="6">
+          <div class="h"><span class="appic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="10" width="18" height="7" rx="2"/><path d="M6 10l2-4h8l2 4"/></svg></span>INSURANCE APP<span style="margin-left:auto">now</span></div>
+          <b>Your car insurance renews in <span data-month>March</span></b>
+          <p>See if you'd pay less, in 2 minutes. We've filled in what we already know.</p>
+        </div>
+        <div class="hint">3 weeks before renewal · tap the notification</div>
+      </div>
+
+      <!-- 6 QUOTE -->
+      <div class="screen" data-s="6">
+        <div class="status"><span>9:05</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="5" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="body" style="background:#f7f7f7;padding-top:14px">
+          <div class="msg"><span class="av">M</span><div class="b">Hi Chris! I've filled in what I know from your renters policy. Just 3 questions.</div></div>
+          <div class="card" style="margin-top:12px">
+            <div class="flabel" style="margin-top:0">From your renters policy</div>
+            <div class="pre"><span>Name</span><b>Chris Taylor ✓</b><span>Address</span><b>2140 N Clark St ✓</b><span>Date of birth</span><b>12 May 1994 ✓</b><span>Payment</span><b>Visa ··42 ✓</b></div>
+          </div>
+          <div class="flabel">1 · Your car</div>
+          <div class="grid2">
+            <div class="field"><select aria-label="Year"><option>2021</option><option>2022</option><option>2019</option></select></div>
+            <div class="field"><select aria-label="Make and model"><option>Toyota RAV4</option><option>Honda Civic</option><option>Tesla Model 3</option></select></div>
+          </div>
+          <div class="flabel">2 · Miles a year</div>
+          <div class="mi" id="miles"><button data-mi="0">Under 7,500</button><button data-mi="1" class="sel">7,500–12k</button><button data-mi="2">Over 12k</button></div>
+          <div class="flabel">3 · What do you pay now, per year?</div>
+          <div class="field"><span style="color:#8a8f93;margin-right:4px">$</span><input id="cur" inputmode="numeric" value="1,620" aria-label="Current premium per year"></div>
+          <p class="tiny" style="margin:6px 0 0">Try a low number, like 1,000, to see the "not cheaper" path.</p>
+          <div class="spacer" style="min-height:14px"></div>
+          <button class="cta" id="seePrice">See my price</button>
+        </div>
+      </div>
+
+      <!-- 7 COMPARE -->
+      <div class="screen" data-s="7">
+        <div class="status"><span>9:07</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="6" aria-label="Back">‹</button><div class="who"><b>Your quote</b><span>Same coverage, side by side</span></div><span style="width:30px"></span></div>
+        <div class="body" style="padding-top:8px">
+          <div class="vs">
+            <div class="card grey"><div class="lbl">Now</div><div class="amt" data-cur>$1,620</div><div class="per">a year</div></div>
+            <div class="card lem"><div class="lbl">Lemonade Car</div><div class="amt" data-new>$1,290</div><div class="per">a year, with bundle discount</div></div>
+          </div>
+          <div class="save">You'd save <span data-save>$330</span> a year</div>
+          <div class="flabel" style="margin-top:16px">Same coverage as now</div>
+          <div class="cov">
+            <div><span>Liability</span><b>$100K / $300K</b></div>
+            <div><span>Collision, comprehensive</span><b>$500 deductible</b></div>
+            <div><span>Roadside assistance</span><b>Included</b></div>
+          </div>
+          <div class="why"><span class="i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff0083" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Claims in the app, 24/7</b><span>Report a crash to Maya. Simple claims can be paid without a phone call.</span></div></div>
+          <div class="why"><span class="i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff0083" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Priced on how you drive</b><span>The app measures miles and smooth driving. Drive less, pay less. Your data stays yours to see.</span></div></div>
+          <div class="spacer"></div>
+          <button class="cta" data-go="8">Switch on <span data-renewdate>14 March</span></button>
+          <button class="ghost" data-go="10" style="color:#8a8f93;font-weight:500;font-size:13px">Not now, check again next renewal</button>
+        </div>
+      </div>
+
+      <!-- 8 SWITCH -->
+      <div class="screen" data-s="8">
+        <div class="status"><span>9:08</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="7" aria-label="Back">‹</button><div class="who"><b>Switch</b><span>We do the paperwork</span></div><span style="width:30px"></span></div>
+        <div class="body" style="padding-top:14px">
+          <div class="card">
+            <div class="flabel" style="margin-top:0">Start date</div>
+            <div style="font-weight:700;font-size:17px" data-renewdate>14 March</div>
+            <div class="tiny" style="color:#5d6266">The day your current policy renews. No gap in cover, no paying twice.</div>
+          </div>
+          <div class="flabel" style="margin-top:16px">Your cancellation letter, ready to send</div>
+          <div class="letter">
+            Dear policy services,<br><br>
+            Please don't renew my car insurance policy (no. <i>from your policy</i>) for the 2021 Toyota RAV4. Please end it on <b data-renewdate>14 March</b>, its renewal date, and refund any unused premium.<br><br>
+            Chris Taylor · 2140 N Clark St, Apt 3, Chicago, IL
+          </div>
+          <div class="grid2" style="margin-top:10px">
+            <button class="choice" data-toast="Letter copied. Paste it into your insurer's app or email.">Copy</button>
+            <button class="choice" data-toast="We'll open an email to your insurer with the letter filled in.">Email it</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="cta" data-go="9">Buy policy · <span data-month-price>$108</span>/month</button>
+          <p class="tiny" style="text-align:center;margin:8px 0 0">Cancel any time, with a refund for unused days.</p>
+        </div>
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <!-- 9 BUNDLED -->
+      <div class="screen" data-s="9">
+        <div class="status"><span>9:09</span><span>●●● ▮</span></div>
+        <div class="body" style="padding-top:22px">
+          <span class="chip" style="align-self:flex-start">Bundled</span>
+          <h2>Renters and car, in one app</h2>
+          <p class="sub">Your car policy starts on <b data-renewdate>14 March</b>. Your bundle discount is already in the price.</p>
+          <div style="display:flex;justify-content:center;margin:26px 0 8px">
+            <svg width="240" height="100" viewBox="0 0 240 100" fill="none" stroke="#2a2d30" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 92h240"/><path d="M20 92V50l30-22 30 22v42"/><rect x="42" y="66" width="16" height="26"/>
+              <path d="M110 92h110"/><path d="M120 82h100l-8-18h-20l-10-12h-40l-12 12h-6z"/><circle cx="140" cy="84" r="9"/><circle cx="200" cy="84" r="9"/>
+            </svg>
+          </div>
+          <div class="card">
+            <div class="check"><span class="ok">✓</span><div><b>Renters</b><span>2140 N Clark St · active</span></div></div>
+            <div class="check"><span class="ok">✓</span><div><b>Car · 2021 Toyota RAV4</b><span>From <span data-renewdate>14 March</span> · <span data-month-price>$108</span>/month</span></div></div>
+          </div>
+          <div class="spacer"></div>
+          <button class="cta" data-go="11">Next: the lease-end check-in</button>
+        </div>
+      </div>
+
+      <!-- 10 NOT CHEAPER -->
+      <div class="screen" data-s="10">
+        <div class="status"><span>9:07</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="6" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="chat anim">
+          <div class="msg"><span class="av">M</span><div class="b" id="nc1">Honestly? At <b data-cur>$1,000</b> a year you've got a good price. Our best is <b data-new>$1,290</b>.</div></div>
+          <div class="msg noav"><div class="b">I won't push. Prices change, so I'll check again before your next renewal in <b data-nextrenew>September</b>.</div></div>
+        </div>
+        <div class="tray">
+          <div class="choices">
+            <button class="choice main" data-toast2="Done. We'll check again in August.">Remind me before my next renewal</button>
+            <button class="choice" data-go="0">No thanks</button>
+          </div>
+        </div>
+        <div class="toast" id="toast2"></div>
+      </div>
+
+      <!-- 11 LEASE-END PUSH -->
+      <div class="screen lock" data-s="11">
+        <div class="status" style="color:#fff"><span></span><span>●●● ▮</span></div>
+        <div class="clock"><div class="d" data-leasepush>Tuesday, 14 April</div><div class="t">18:20</div></div>
+        <div class="notif" data-go="6">
+          <div class="h"><span class="appic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="10" width="18" height="7" rx="2"/><path d="M6 10l2-4h8l2 4"/></svg></span>INSURANCE APP<span style="margin-left:auto">now</span></div>
+          <b>Your lease ends in <span data-leasemonth>June</span></b>
+          <p>Getting a new car? Get a quote before you update your insurer. It takes 2 minutes.</p>
+        </div>
+        <div class="hint">1–2 months before the lease ends · tap to quote</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS=[
+ ["Renters home","A Lemonade renters customer is moving. They open the app and tap ‘Update address’.","Signal 1 · change of address"],
+ ["New address","Maya asks for the new address and move-in date, as today."],
+ ["Check-in: do you have a car?","One extra question after the address is saved. ‘No car’ is never asked again; skipping is one tap."],
+ ["Check-in: renewal month and lease","Pick the month the car insurance renews. If the car is leased, add when the lease ends. Try both."],
+ ["All set","The move is done. The customer sees what we'll do with their answers, and when."],
+ ["Renewal push, 3 weeks before","On {push}, a push and in-app message: ‘Your car insurance renews in {month}’.","Signal 2 · car renewal month"],
+ ["2-minute quote","Pre-filled from the renters policy: name, address, date of birth, payment. Only 3 questions: car, miles and current price."],
+ ["Compare","Same coverage side by side, the saving per year, how claims work, and how tracking affects price."],
+ ["Switch","The start date is the renewal date, so there's no gap and no paying twice. A cancellation letter is ready to send."],
+ ["Bundled","Renters and car in one app, with the bundle discount in the price."],
+ ["Not cheaper?","If Lemonade can't beat the current price, Maya says so and offers to check again at the next renewal."],
+ ["Lease-end push","1–2 months before the lease ends: ‘Getting a new car? Get a quote before you update your insurer.’ Tap opens the same 2-minute quote.","Signal 3 · lease end or new car"]
+];
+const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const PRICE=[1190,1290,1460];
+const S={car:null,month:2,leased:false,leaseIdx:5,mi:1,cur:1620};
+const screens=[...document.querySelectorAll('.screen')];
+const list=document.getElementById('steps');
+let cur=0;
+STEPS.forEach(([t,d,g],i)=>{
+  if(g){const h=document.createElement('li');h.className='grp-li';h.innerHTML=`<div class="grp">${g}</div>`;h.style.borderBottom='0';list.appendChild(h);}
+  const li=document.createElement('li');li.dataset.i=i;
+  li.innerHTML=`<button><span class="n">${String(i+1).padStart(2,'0')}</span><span><span class="t">${t}</span><span class="d"></span></span></button>`;
+  li.querySelector('button').onclick=()=>{go(i);track('proto_guide_step_clicked',{step:i+1});};
+  list.appendChild(li);
+});
+const stepLis=[...list.querySelectorAll('li[data-i]')];
+
+// months grid + lease options
+const mg=document.getElementById('months');
+MS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m;b.dataset.m=i;mg.appendChild(b);});
+const ls=document.getElementById('leaseSel');
+const now=new Date();
+for(let k=2;k<26;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);const o=document.createElement('option');o.value=k;o.textContent=`${M[d.getMonth()]} ${d.getFullYear()}`;ls.appendChild(o);}
+ls.value=6;
+
+function renewDate(){ // next 14th of the chosen month, at least ~5 weeks away
+  let y=now.getFullYear(); let d=new Date(y,S.month,14);
+  if(d-now<35*864e5) d=new Date(y+1,S.month,14);
+  return d;
+}
+function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
+function sync(){
+  const r=renewDate(); const p=new Date(r); p.setDate(p.getDate()-22);
+  const leaseEnd=new Date(now.getFullYear(),now.getMonth()+(+ls.value),1);
+  const lp=new Date(leaseEnd); lp.setDate(lp.getDate()-48);
+  const next=new Date(r); next.setMonth(next.getMonth()+6);
+  const remind=new Date(next); remind.setMonth(remind.getMonth()-1);
+  const price=PRICE[S.mi];
+  const set=(a,v)=>document.querySelectorAll(`[${a}]`).forEach(e=>e.textContent=v);
+  set('data-month',M[S.month]); set('data-pushmonth',M[p.getMonth()]);
+  set('data-pushdate',`${WD[p.getDay()]}, ${p.getDate()} ${M[p.getMonth()]}`);
+  set('data-renewdate',`${r.getDate()} ${M[r.getMonth()]}`);
+  set('data-leaseend',`${M[leaseEnd.getMonth()]} ${leaseEnd.getFullYear()}`);
+  set('data-leasemonth',M[leaseEnd.getMonth()]);
+  set('data-leasepush',`${WD[lp.getDay()]}, ${lp.getDate()} ${M[lp.getMonth()]}`);
+  set('data-nextrenew',M[next.getMonth()]);
+  set('data-cur',money(S.cur)); set('data-new',money(price)); set('data-save',money(S.cur-price));
+  set('data-month-price',money(price/12));
+  document.querySelector('[data-toast2]').dataset.toast2=`Done. We'll check again in ${M[remind.getMonth()]}.`;
+  [...mg.children].forEach((b,i)=>b.classList.toggle('sel',S.picked&&i===S.month));
+  document.getElementById('renewNext').disabled=!S.picked;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('sel',(b.dataset.lease==='yes')===S.leased));
+  document.getElementById('leaseEnd').classList.toggle('show',S.leased);
+  document.querySelectorAll('#miles button').forEach(b=>b.classList.toggle('sel',+b.dataset.mi===S.mi));
+  // done screen depends on the check-in answer
+  const yes=S.car==='yes';
+  document.getElementById('ckRenew').style.display=yes?'':'none';
+  document.getElementById('ckLease').style.display=yes&&S.leased?'':'none';
+  document.getElementById('doneTitle').textContent=yes?"You're all moved, and we'll keep an eye on your car insurance":"You're all moved";
+  document.getElementById('doneSub').textContent=yes?"Nothing to do now. We'll check whether Lemonade Car can beat your price before your renewal."
+    : S.car==='no'?"Got it, no car. We won't ask again.":"No problem. We'll ask about a car again at your renters renewal.";
+  stepLis.forEach((li,j)=>li.querySelector('.d').textContent=STEPS[j][1].replace('{push}',`${p.getDate()} ${M[p.getMonth()]}`).replace('{month}',M[S.month]));
+}
+function go(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));
+  // guide jumps into the car path need a filled-in check-in
+  if(cur>=4 && S.car===null){ S.car='yes'; S.picked=true; }
+  if(cur>=5 && S.car!=='yes'){ S.car='yes'; S.picked=true; }
+  sync();
+  screens.forEach(s=>s.classList.toggle('on',+s.dataset.s===cur));
+  stepLis.forEach((li,j)=>li.classList.toggle('on',j===cur));
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  try{localStorage.setItem('lc-step',cur)}catch(e){}
+}
+function toast(id,msg){const t=document.getElementById(id);t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-car]');
+  if(c){ S.car=c.dataset.car; track('proto_checkin_answer',{answer:S.car});
+    if(S.car==='yes'){ S.picked=false; go(3);} else go(4); return; }
+  const m=e.target.closest('[data-m]'); if(m){ S.month=+m.dataset.m; S.picked=true; sync(); track('proto_renewal_month',{month:S.month+1}); return; }
+  const l=e.target.closest('[data-lease]'); if(l&&l.tagName==='BUTTON'){ S.leased=l.dataset.lease==='yes'; sync(); return; }
+  const mi=e.target.closest('[data-mi]'); if(mi){ S.mi=+mi.dataset.mi; sync(); return; }
+  if(e.target.closest('#seePrice')){ const cheaper=S.cur>PRICE[S.mi]; track('proto_quote',{cheaper}); go(cheaper?7:10); return; }
+  const t=e.target.closest('[data-toast]'); if(t){ toast('toast',t.dataset.toast); return; }
+  const t2=e.target.closest('[data-toast2]'); if(t2){ toast('toast2',t2.dataset.toast2); return; }
+  const g=e.target.closest('[data-go]'); if(g){ go(+g.dataset.go); track('proto_view_opened',{view:+g.dataset.go+1}); return; }
+});
+ls.addEventListener('change',sync);
+document.getElementById('cur').addEventListener('input',e=>{ S.cur=+e.target.value.replace(/[^0-9]/g,'')||0; sync(); });
+document.getElementById('cur').addEventListener('blur',e=>{ e.target.value=S.cur.toLocaleString('en-US'); });
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('reset').onclick=()=>{ Object.assign(S,{car:null,month:2,leased:false,mi:1,cur:1620,picked:false}); document.getElementById('cur').value='1,620'; ls.value=6; go(0); track('proto_reset'); };
+document.addEventListener('keydown',e=>{ if(e.target.matches('input,select')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+
+// analytics (same pattern as other prototypes on this site)
+const evQ=[]; function track(n,p){ evQ.push([n,Object.assign({proto:"lemonade-car-checkin"},p||{})]); flush(); }
+function flush(){ const ph=window.posthog; if(ph&&typeof ph.capture==="function"){ while(evQ.length){ const [n,p]=evQ.shift(); try{ph.capture(n,p);}catch(e){} } } else if(!flush.t){ flush.t=setTimeout(()=>{flush.t=0;flush();},1500); } }
+
+let start=0; try{start=+localStorage.getItem('lc-step')||0}catch(e){}
+go(start);
+</script>
+{% include analytics.html %}
+</body>
+</html>
