@@ -184,7 +184,7 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
   <section class="intro">
     <div class="eyebrow">Concept prototype · renters → car</div>
     <h1>Car check-in</h1>
-    <p class="lede">A renters customer updates their address. One extra question learns when their car insurance renews, and Lemonade comes back at that moment with a quote that takes 2 minutes and does the switching work. The pilot scope: signals 1–4 in 2 car states. The same check-in also appears in the renters renewal reminder, for customers who don’t move.</p>
+    <p class="lede">A renters customer updates their address. One extra question learns when their car insurance renews, and Lemonade comes back at that moment with a quote that takes 2 minutes and does the switching work. The pilot scope: signals 1–4 in 2 car states. Steps 13–14 show the same check-in at the renters renewal, for customers who don’t move.</p>
     <ol class="steps" id="steps"></ol>
     <div class="nav">
       <button id="prev">Back</button>
@@ -277,7 +277,7 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
       <!-- 3 CHECK-IN: RENEWAL + LEASE -->
       <div class="screen" data-s="3">
         <div class="status"><span>9:43</span><span>●●● ▮</span></div>
-        <div class="maya"><button class="back" data-go="2" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="maya"><button class="back" id="back3" data-go="2" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
         <div class="chat anim">
           <div class="msg me"><div class="b">Yes, I have a car</div></div>
           <div class="msg"><span class="av">M</span><div class="b">Nice. Which month does your car insurance renew? It's on your policy or your insurer's app.</div></div>
@@ -303,7 +303,7 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
           <h2 id="doneTitle">You're all moved, and we'll keep an eye on your car insurance</h2>
           <p class="sub" id="doneSub">Nothing to do now. We'll check whether Lemonade Car can beat your price before your renewal.</p>
           <div class="card" style="margin-top:18px">
-            <div class="check"><span class="ok">✓</span><div><b>Renters policy updated</b><span>2140 N Clark St, Apt 3, from 1 February</span></div></div>
+            <div class="check"><span class="ok">✓</span><div><b id="rTitle">Renters policy updated</b><span id="rSub">2140 N Clark St, Apt 3, from 1 February</span></div></div>
             <div class="check" id="ckRenew"><span class="ok">✓</span><div><b>Car insurance renews in <span data-month>March</span></b><span>We'll send a quote about 3 weeks before, in <span data-pushmonth>February</span></span></div></div>
             <div class="check" id="ckLease" style="display:none"><span class="ok">✓</span><div><b>Lease ends <span data-leaseend>June 2027</span></b><span>We'll check in 1–2 months before, in case you get a new car</span></div></div>
           </div>
@@ -453,13 +453,43 @@ h2{font-family:Lora,Georgia,serif;font-weight:500;font-size:25px;line-height:1.2
         <div class="hint">1–2 months before the lease ends · tap to quote</div>
       </div>
 
+      <!-- 12 RENTERS RENEWAL PUSH (signal 4) -->
+      <div class="screen lock" data-s="12">
+        <div class="status" style="color:#fff"><span></span><span>●●● ▮</span></div>
+        <div class="clock"><div class="d" data-rrpush>Thursday, 1 July</div><div class="t">10:15</div></div>
+        <div class="notif" data-go="13">
+          <div class="h"><span class="appic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 11l9-7 9 7v9H3z"/></svg></span>INSURANCE APP<span style="margin-left:auto">now</span></div>
+          <b>Your renters policy renews on 1 August</b>
+          <p>Same cover, same price. Nothing to do, but we have one quick question.</p>
+        </div>
+        <div class="hint">A month before the renters renewal · tap the notification</div>
+      </div>
+
+      <!-- 13 RENTERS RENEWAL CHECK-IN (signal 4) -->
+      <div class="screen" data-s="13">
+        <div class="status"><span>10:16</span><span>●●● ▮</span></div>
+        <div class="maya"><button class="back" data-go="12" aria-label="Back">‹</button><div class="who"><b><span class="dot"></span>Maya</b><span>Personal Insurance Assistant</span></div><span style="width:30px"></span></div>
+        <div class="chat anim">
+          <div class="msg"><span class="av">M</span><div class="b">Your renters policy renews on 1 August: same cover, $14 a month. Nothing for you to do.</div></div>
+          <div class="msg noav"><div class="b">One quick question while you're here: do you have a car?</div></div>
+        </div>
+        <div class="tray">
+          <div class="choices">
+            <button class="choice main" data-car="yes" data-via="renewal">Yes, I have a car</button>
+            <button class="choice" data-car="no" data-via="renewal">No car</button>
+          </div>
+          <button class="next" data-car="skip" data-via="renewal" style="color:#8a8f93;font-weight:600;letter-spacing:.02em">Skip for now</button>
+          <p class="tiny" style="text-align:center;margin:6px 0 0">Only asked if we don't know yet. ‘No car’ is never asked again.</p>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
 
 <script>
 const STEPS=[
- ["Renters home","A Lemonade renters customer is moving. They open the app and tap ‘Update address’.","Signal 1 · change of address (signal 4: same check-in at renters renewal)"],
+ ["Renters home","A Lemonade renters customer is moving. They open the app and tap ‘Update address’.","Signal 1 · change of address"],
  ["New address","Maya asks for the new address and move-in date, as today."],
  ["Check-in: do you have a car?","One extra question after the address is saved. ‘No car’ is never asked again; skipping is one tap."],
  ["Check-in: renewal month and lease","Pick the month the car insurance renews. If the car is leased, add when the lease ends. Try both."],
@@ -470,13 +500,15 @@ const STEPS=[
  ["Switch","The start date is the renewal date, so there's no gap and no paying twice. A cancellation letter is ready to send."],
  ["Bundled","Renters and car in one app, with the bundle discount in the price."],
  ["Not cheaper?","If Lemonade can't beat the current price, Maya says so and offers to check again at the next renewal."],
- ["Lease-end push","1–2 months before the lease ends: ‘Getting a new car? Get a quote before you update your insurer.’ Tap opens the same 2-minute quote.","Signal 3 · lease end or new car"]
+ ["Lease-end push","1–2 months before the lease ends: ‘Getting a new car? Get a quote before you update your insurer.’ Tap opens the same 2-minute quote.","Signal 3 · lease end or new car"],
+ ["Renters renewal reminder","Most renters don't move in a given year, but all of them renew. A month before, the usual renewal reminder carries the same check-in.","Signal 4 · renters policy renewal"],
+ ["Check-in at renewal","The same question as at a move. ‘Yes’ goes to the same renewal month and lease step, then the same quote at the right moment."]
 ];
 const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const PRICE=[1190,1290,1460];
-const S={car:null,month:2,leased:false,leaseIdx:5,mi:1,cur:1620};
+const S={car:null,month:2,leased:false,leaseIdx:5,mi:1,cur:1620,via:'move'};
 const screens=[...document.querySelectorAll('.screen')];
 const list=document.getElementById('steps');
 let cur=0;
@@ -530,16 +562,24 @@ function sync(){
   const yes=S.car==='yes';
   document.getElementById('ckRenew').style.display=yes?'':'none';
   document.getElementById('ckLease').style.display=yes&&S.leased?'':'none';
-  document.getElementById('doneTitle').textContent=yes?"You're all moved, and we'll keep an eye on your car insurance":"You're all moved";
+  const rn=S.via==='renewal';
+  document.getElementById('back3').dataset.go=rn?13:2;
+  document.getElementById('rTitle').textContent=rn?'Renters policy renews on 1 August':'Renters policy updated';
+  document.getElementById('rSub').textContent=rn?'Same cover, $14 a month':'2140 N Clark St, Apt 3, from 1 February';
+  const rr=new Date(now.getFullYear(),7,1); if(rr-now<35*864e5) rr.setFullYear(rr.getFullYear()+1);
+  const rp=new Date(rr); rp.setDate(rp.getDate()-31);
+  set('data-rrpush',`${WD[rp.getDay()]}, ${rp.getDate()} ${M[rp.getMonth()]}`);
+  document.getElementById('doneTitle').textContent=rn?(yes?"Your renters policy is set to renew, and we'll keep an eye on your car insurance":"Your renters policy is set to renew"):(yes?"You're all moved, and we'll keep an eye on your car insurance":"You're all moved");
   document.getElementById('doneSub').textContent=yes?"Nothing to do now. We'll check whether Lemonade Car can beat your price before your renewal."
-    : S.car==='no'?"Got it, no car. We won't ask again.":"No problem. We'll ask about a car again at your renters renewal.";
+    : S.car==='no'?"Got it, no car. We won't ask again.":(rn?"No problem. We'll ask again at your next move or renewal.":"No problem. We'll ask about a car again at your renters renewal.");
   stepLis.forEach((li,j)=>li.querySelector('.d').textContent=STEPS[j][1].replace('{push}',`${p.getDate()} ${M[p.getMonth()]}`).replace('{month}',M[S.month]));
 }
 function go(i){
   cur=Math.max(0,Math.min(STEPS.length-1,i));
   // guide jumps into the car path need a filled-in check-in
-  if(cur>=4 && S.car===null){ S.car='yes'; S.picked=true; }
-  if(cur>=5 && S.car!=='yes'){ S.car='yes'; S.picked=true; }
+  if(cur<=2) S.via='move'; if(cur>=12){ S.via='renewal'; }
+  if(cur>=4 && cur<12 && S.car===null){ S.car='yes'; S.picked=true; }
+  if(cur>=5 && cur<12 && S.car!=='yes'){ S.car='yes'; S.picked=true; }
   sync();
   screens.forEach(s=>s.classList.toggle('on',+s.dataset.s===cur));
   stepLis.forEach((li,j)=>li.classList.toggle('on',j===cur));
@@ -551,7 +591,7 @@ function toast(id,msg){const t=document.getElementById(id);t.textContent=msg;t.c
 
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-car]');
-  if(c){ S.car=c.dataset.car; track('proto_checkin_answer',{answer:S.car});
+  if(c){ S.car=c.dataset.car; S.via=c.dataset.via||'move'; track('proto_checkin_answer',{answer:S.car,via:S.via});
     if(S.car==='yes'){ S.picked=false; go(3);} else go(4); return; }
   const m=e.target.closest('[data-m]'); if(m){ S.month=+m.dataset.m; S.picked=true; sync(); track('proto_renewal_month',{month:S.month+1}); return; }
   const l=e.target.closest('[data-lease]'); if(l&&l.tagName==='BUTTON'){ S.leased=l.dataset.lease==='yes'; sync(); return; }
@@ -566,7 +606,7 @@ document.getElementById('cur').addEventListener('input',e=>{ S.cur=+e.target.val
 document.getElementById('cur').addEventListener('blur',e=>{ e.target.value=S.cur.toLocaleString('en-US'); });
 document.getElementById('prev').onclick=()=>go(cur-1);
 document.getElementById('next').onclick=()=>go(cur+1);
-document.getElementById('reset').onclick=()=>{ Object.assign(S,{car:null,month:2,leased:false,mi:1,cur:1620,picked:false}); document.getElementById('cur').value='1,620'; ls.value=6; go(0); track('proto_reset'); };
+document.getElementById('reset').onclick=()=>{ Object.assign(S,{car:null,month:2,leased:false,mi:1,cur:1620,picked:false,via:'move'}); document.getElementById('cur').value='1,620'; ls.value=6; go(0); track('proto_reset'); };
 document.addEventListener('keydown',e=>{ if(e.target.matches('input,select')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
 
 // analytics (same pattern as other prototypes on this site)
