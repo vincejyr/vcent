@@ -3,7 +3,7 @@ layout: default
 ---
 <article class="wrap project">
   <header class="project-head">
-    <a class="back-link" href="{{ '/projects/' | relative_url }}">&larr; Projects</a>
+    <a class="back-link" href="{{ '/projects/' | relative_url }}">&larr; Side projects</a>
     <p class="kicker">{{ page.kicker }}</p>
     <h1>{{ page.title }}</h1>
     <p class="dek">{{ page.dek }}</p>
@@ -30,7 +30,7 @@ layout: default
     {% if prev_i >= 0 %}
     <a class="prev" href="{{ '/projects/' | append: order[prev_i] | append: '/' | relative_url }}"><span class="label">&larr; Previous project</span><span class="title">{{ names[prev_i] }}</span></a>
     {% else %}
-    <a class="prev" href="{{ '/projects/' | relative_url }}"><span class="label">&larr; Back to</span><span class="title">All projects</span></a>
+    <a class="prev" href="{{ '/projects/' | relative_url }}"><span class="label">&larr; Back to</span><span class="title">All side projects</span></a>
     {% endif %}
     {% if next_i < order.size %}
     <a class="next" href="{{ '/projects/' | append: order[next_i] | append: '/' | relative_url }}"><span class="label">Next project &rarr;</span><span class="title">{{ names[next_i] }}</span></a>
