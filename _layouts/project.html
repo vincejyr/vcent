@@ -35,7 +35,7 @@ layout: default
     {% if next_i < order.size %}
     <a class="next" href="{{ '/projects/' | append: order[next_i] | append: '/' | relative_url }}"><span class="label">Next project &rarr;</span><span class="title">{{ names[next_i] }}</span></a>
     {% else %}
-    <a class="next" href="{{ '/newsletter/' | relative_url }}"><span class="label">Next &rarr;</span><span class="title">The occasional newsletter</span></a>
+    <a class="next" href="{{ '/newsletter/' | relative_url }}"><span class="label">Next &rarr;</span><span class="title">Newsletter Things</span></a>
     {% endif %}
   </nav>
 </article>
