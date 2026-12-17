@@ -1,0 +1,45 @@
+---
+layout: project
+title: GitHub Wrapped
+slug_key: github-wrapped
+permalink: /projects/github-wrapped/
+kicker: Web app &middot; 2026
+dek: A Spotify&#8209;Wrapped&#8209;style recap of anyone’s year on GitHub.
+description: A Spotify-Wrapped-style recap of anyone's year on GitHub, built as one static page.
+live_url: /github-wrapped/
+repo_url: https://github.com/vincejyr/github-wrapped
+hero: /assets/images/projects/github-wrapped.jpg
+hero_alt: "GitHub Wrapped landing page: a username field and a sample share card"
+hero_caption: The landing page at vcent.in/github-wrapped
+---
+<section class="project-section">
+  <h2>The goal</h2>
+  <div class="project-text">
+    <p>Give anyone a fun, shareable look back at a year of code: the streak you kept, the language you lived in and the hour you really ship.</p>
+    <p>No sign&#8209;in and no server. It only uses public data, and everything runs in your browser.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>What you get</h2>
+  <div class="project-split">
+    <ul>
+      <li><strong>A story</strong> of about 11 full&#8209;screen cards that advance on their own. Tap to skip, hold to pause.</li>
+      <li><strong>A personality</strong>, like Night Owl, Marathoner or Bug Hunter.</li>
+      <li><strong>Share cards</strong> as images, 4:5 for posts and 9:16 for stories. On a phone it opens the share sheet.</li>
+    </ul>
+    <figure>
+      <img src="{{ '/assets/images/projects/github-wrapped-card.jpg' | relative_url }}" alt="Sample share card: The Night Owl, a contribution calendar, 1,556 contributions and top stats" loading="lazy">
+      <figcaption>The 4:5 share card, with sample data</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>How it’s built</h2>
+  <div class="project-text">
+    <p>One static HTML page with no build step and no backend.</p>
+    <p>It pulls the profile, repos, commits, pull requests and languages from the GitHub API, plus the contribution calendar. A wrap takes about 15 requests and is cached for six hours. The share cards are drawn on a canvas.</p>
+    <div class="tag-pills"><span>HTML, CSS, JavaScript</span><span>Canvas</span><span>GitHub REST API</span><span>Hosted on GitHub Pages</span></div>
+  </div>
+</section>

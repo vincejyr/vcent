@@ -1,0 +1,41 @@
+---
+layout: default
+---
+<article class="wrap project">
+  <header class="project-head">
+    <a class="back-link" href="{{ '/projects/' | relative_url }}">&larr; Projects</a>
+    <p class="kicker">{{ page.kicker }}</p>
+    <h1>{{ page.title }}</h1>
+    <p class="dek">{{ page.dek }}</p>
+    <div class="project-links">
+      {% if page.live_url %}<a class="button" href="{{ page.live_url }}">Try it live &#8599;</a>{% endif %}
+      {% if page.repo_url %}<a class="{% if page.live_url %}button button--ghost{% else %}button{% endif %}" href="{{ page.repo_url }}" rel="noopener">View on GitHub &#8599;</a>{% endif %}
+      {% if page.links_note %}<span class="project-links-note">{{ page.links_note }}</span>{% endif %}
+    </div>
+  </header>
+
+  <figure class="project-hero">
+    {% if page.hero_include == "metallum-chat.html" %}{% include metallum-chat.html size="large" %}{% else %}<img src="{{ page.hero | relative_url }}" alt="{{ page.hero_alt | escape }}">{% endif %}
+    {% if page.hero_caption %}<figcaption>{{ page.hero_caption }}</figcaption>{% endif %}
+  </figure>
+
+  {{ content }}
+
+  <nav class="pager project-pager" aria-label="More projects">
+    {% assign order = "github-wrapped,discogs-lastfm-handshake,metallum-mcp" | split: "," %}
+    {% assign names = "GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP" | split: "," %}
+    {% assign here = page.slug_key %}
+    {% for key in order %}{% if key == here %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
+    {% assign prev_i = i | minus: 1 %}{% assign next_i = i | plus: 1 %}
+    {% if prev_i >= 0 %}
+    <a class="prev" href="{{ '/projects/' | append: order[prev_i] | append: '/' | relative_url }}"><span class="label">&larr; Previous project</span><span class="title">{{ names[prev_i] }}</span></a>
+    {% else %}
+    <a class="prev" href="{{ '/projects/' | relative_url }}"><span class="label">&larr; Back to</span><span class="title">All projects</span></a>
+    {% endif %}
+    {% if next_i < order.size %}
+    <a class="next" href="{{ '/projects/' | append: order[next_i] | append: '/' | relative_url }}"><span class="label">Next project &rarr;</span><span class="title">{{ names[next_i] }}</span></a>
+    {% else %}
+    <a class="next" href="{{ '/newsletter/' | relative_url }}"><span class="label">Next &rarr;</span><span class="title">The occasional newsletter</span></a>
+    {% endif %}
+  </nav>
+</article>

@@ -1,0 +1,38 @@
+---
+layout: project
+title: "Discogs → Last.fm handshake"
+slug_key: discogs-lastfm-handshake
+permalink: /projects/discogs-lastfm-handshake/
+kicker: Python &middot; Runs on your machine
+dek: Scrobble a record to Last.fm, straight from your Discogs collection.
+description: A small Python app that scrobbles records from your Discogs collection to Last.fm.
+repo_url: https://github.com/vincejyr/lastfm-discogs-handshake
+links_note: It runs on your own computer, so there’s no live demo.
+hero: /assets/images/projects/discogs-lastfm-handshake.jpg
+hero_alt: "The scrobbler: a dark grid of record sleeves on the left, and on the right the selected record on the turntable with its tracklist, timestamps and a Scrobble button"
+hero_caption: Pick a record, check the tracklist, scrobble. Shown with sample records.
+---
+<section class="project-section">
+  <h2>The goal</h2>
+  <div class="project-text">
+    <p>Last.fm only hears what you stream. This puts the records you spin from your Discogs collection into your listening history too, with one click per album.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>How it works</h2>
+  <ol class="project-text">
+    <li>Fetches your Discogs collection. You can also search all of Discogs.</li>
+    <li>You pick a release and see its tracklist.</li>
+    <li>It scrobbles every track to Last.fm, timed backwards from now using each track’s real length, so it reads like a normal listen that just ended.</li>
+    <li>A dry&#8209;run switch previews the scrobbles before anything is sent.</li>
+  </ol>
+</section>
+
+<section class="project-section">
+  <h2>How it’s built</h2>
+  <div class="project-text">
+    <p>A small Python app with two front ends that share the same core: a browser&#8209;based album grid, and a command&#8209;line version. On a Mac you can start it with a double&#8209;click.</p>
+    <div class="tag-pills"><span>Python</span><span>Flask</span><span>Discogs API</span><span>Last.fm API</span></div>
+  </div>
+</section>

@@ -1,0 +1,41 @@
+---
+layout: page
+title: Projects
+intro: "Things I build on the side: small tools, experiments with AI, and one newsletter that’s been resting since 2017."
+permalink: /projects/
+---
+<div class="project-grid">
+
+  <a class="project-card" href="{{ '/projects/github-wrapped/' | relative_url }}">
+    <img src="{{ '/assets/images/projects/github-wrapped.jpg' | relative_url }}" alt="GitHub Wrapped landing page: a username field and a sample share card" loading="lazy">
+    <span class="label">Web app &middot; Live</span>
+    <span class="title">GitHub Wrapped</span>
+    <span class="desc">A Spotify&#8209;Wrapped&#8209;style recap of anyone’s year on GitHub. Type a username and get a story of about 11 full&#8209;screen cards, plus a card to share in posts and stories.</span>
+    <span class="more">Read more &rarr;</span>
+  </a>
+
+  <a class="project-card" href="{{ '/projects/discogs-lastfm-handshake/' | relative_url }}">
+    <img src="{{ '/assets/images/projects/discogs-lastfm-handshake.jpg' | relative_url }}" alt="The scrobbler: a dark grid of record sleeves, and a record on the turntable with its tracklist and a Scrobble button" loading="lazy">
+    <span class="label">Python &middot; Runs on your machine</span>
+    <span class="title">Discogs &rarr; Last.fm handshake</span>
+    <span class="desc">Scrobble a record to Last.fm straight from your Discogs collection. Pick an album, check the tracklist, and log the whole listen with realistic timestamps.</span>
+    <span class="more">Read more &rarr;</span>
+  </a>
+
+  <a class="project-card" href="{{ '/projects/metallum-mcp/' | relative_url }}">
+    {% include metallum-chat.html %}
+    <span class="label">MCP server &middot; Python</span>
+    <span class="title">Metallum MCP</span>
+    <span class="desc">Lets Claude look things up in Encyclopaedia Metallum: bands, lineups over time, discographies, lyrics and reviews, through 22 tools.</span>
+    <span class="more">Read more &rarr;</span>
+  </a>
+
+  <a class="project-card" href="{{ '/newsletter/' | relative_url }}">
+    <span class="project-card-banner"><img src="{{ '/assets/images/newsletter/issue-1-1.png' | relative_url }}" alt="Banner from newsletter issue 1, Newsletter Things, in a glowing red retro title style" loading="lazy"></span>
+    <span class="label">Newsletter &middot; 2016–2017</span>
+    <span class="title">The occasional newsletter</span>
+    <span class="desc">A short&#8209;lived newsletter curating products, articles, comics and music I found interesting. Three issues, around 100 subscribers.</span>
+    <span class="more">Read the issues &rarr;</span>
+  </a>
+
+</div>

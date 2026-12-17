@@ -1,0 +1,39 @@
+---
+layout: project
+title: Metallum MCP
+slug_key: metallum-mcp
+permalink: /projects/metallum-mcp/
+kicker: MCP server &middot; Python
+dek: Lets Claude look things up in Encyclopaedia Metallum (metal-archives.com).
+description: An MCP server that lets Claude search Encyclopaedia Metallum (metal-archives.com).
+repo_url: https://github.com/vincejyr/metallum-mcp
+links_note: Add it to Claude Code or Claude Desktop; setup is in the README.
+hero_include: metallum-chat.html
+hero_caption: An example question, answered with two of its tools
+---
+<section class="project-section">
+  <h2>The goal</h2>
+  <div class="project-text">
+    <p>Ask Claude real questions about metal and get answers grounded in Metal Archives rather than memory: who played on a record, how a lineup changed over time, or which band’s early albums reviewers rate highest.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>What it can do</h2>
+  <ul class="project-text">
+    <li><strong>Search</strong> bands, albums and songs, including words in the lyrics.</li>
+    <li><strong>Bands:</strong> profiles, lineups over time, full biographies, discographies, similar bands and links.</li>
+    <li><strong>Releases:</strong> tracklists, lineups, other versions, lyrics and full reviews.</li>
+    <li><strong>Compare:</strong> review stats for up to 25 bands at once, sorted best first.</li>
+    <li><strong>Browse:</strong> by country, genre or letter, plus upcoming releases.</li>
+  </ul>
+</section>
+
+<section class="project-section">
+  <h2>How it’s built</h2>
+  <div class="project-text">
+    <p>A Python MCP server with 22 tools, built on the pymetal library and wrapped in a rate&#8209;limited client, plus a few extra fetchers for things pymetal doesn’t cover.</p>
+    <p>An end&#8209;to&#8209;end eval runs 16 real questions through Claude against recorded site data, from simple facts to multi&#8209;step rankings like the one above.</p>
+    <div class="tag-pills"><span>Python</span><span>MCP</span><span>pymetal</span><span>Claude Code evals</span></div>
+  </div>
+</section>
