@@ -157,7 +157,7 @@ ${analytics}
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="site-title" href="/" aria-label="vcent.in, home"><span class="wordmark" data-wordmark>vcent.in</span></a>
+      <a class="site-title" href="/" aria-label="Vince, home"><span class="wordmark" data-wordmark>Vince</span></a>
       <nav class="site-nav" aria-label="Main">
         <a href="/writing/">Writing</a>
         <a href="/music-reviews/">Music Reviews</a>

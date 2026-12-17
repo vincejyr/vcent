@@ -118,7 +118,9 @@ img { max-width: 100%; height: auto; }
 
 /* Wordmark: "vcent.in" rearranges into "Vince" on hover (assets/js/wordmark.js) */
 .wordmark { position: relative; display: inline-block; white-space: nowrap; }
-.wordmark.is-ready .wordmark-ghost { display: inline-block; visibility: hidden; }
+.wordmark.is-ready .wordmark-ghost { display: inline-block; }
+.wordmark.is-laid .wordmark-ghost { visibility: hidden; }
+.wordmark:not(.is-laid) .wordmark-letter { visibility: hidden; }
 .wordmark-letter { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform; }
 .wordmark-layer { position: absolute; left: 0; top: 0; }
 .wordmark-dot { color: var(--accent); }

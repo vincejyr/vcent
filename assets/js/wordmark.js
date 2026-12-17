@@ -1,12 +1,13 @@
-// Site-name wordmark: "vcent.in" rearranges into "Vincent" on hover or
-// keyboard focus, then the n and t drop away to leave "Vince". Moving away
-// plays it back. The letters are the same set: the dot hops onto the i.
-// Markup: <span class="wordmark" data-wordmark>vcent.in</span>
+// Site-name wordmark. On the homepage (data-wordmark-play) it loads as
+// "vcent.in", rearranges into "Vincent" (the dot hops onto the i), then the
+// n and t drop away and it stays "Vince". Every other page shows "Vince".
+// Markup: <span class="wordmark" data-wordmark [data-wordmark-play]>Vince</span>
 (function () {
   var root = document.querySelector('[data-wordmark]');
   if (!root || !root.animate) return;
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!window.Promise) return;
   var A = ['v', 'c', 'e', 'n', 't', '.', 'i', 'n'];
   var B = ['V', 'ı', 'n', 'c', 'e', 'n', 't'];          // dotless ı: the dot lands on it
   // a/b: index in "vcent.in" / "Vincent"; gb: shape in "Vincent" if it changes.
@@ -17,11 +18,11 @@
   ];
   actors.forEach(function (o) { o.tail = o.b === 5 || o.b === 6; });  // the "nt" of Vincent
 
-  var link = root.closest('a') || root;
+  var play = root.hasAttribute('data-wordmark-play') && !reduce;
   root.textContent = '';
   var ghost = document.createElement('span');
   ghost.className = 'wordmark-ghost';
-  ghost.textContent = 'vcent.in';
+  ghost.textContent = play ? 'vcent.in' : 'Vince';
   root.appendChild(ghost);
   actors.forEach(function (o) {
     var el = document.createElement('span');
@@ -38,7 +39,7 @@
   });
   root.classList.add('is-ready');
 
-  var pos = null, state = 'a', busy = false, want = 'a';
+  var pos = null, state = play ? 'a' : 'c', busy = false, want = state, widths = {};
   var tf = function (p, lift) { return 'translate(' + p.x + 'px,' + (p.y - (lift || 0)) + 'px)'; };
 
   function measure(chars) {
@@ -66,7 +67,7 @@
 
   function layout() {
     var wa = measure(A), wb = measure(B);
-    ghost.style.width = Math.max(wa.w, wb.w) + 'px';
+    widths = { a: wa.w, b: wb.w, c: wb.boxes[4].x + wb.boxes[4].w };
     var cs = getComputedStyle(root), fs = parseFloat(cs.fontSize);
     var ctx = document.createElement('canvas').getContext('2d');
     ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
@@ -83,6 +84,8 @@
   }
 
   function show(s) {
+    // The box takes the width of whichever word is showing (the widest while moving).
+    ghost.style.width = (busy ? Math.max(widths.a, widths.b) : widths[s]) + 'px';
     actors.forEach(function (o, i) {
       o.el.style.transform = tf(pos[i]['p' + s]);
       o.el.style.opacity = o.tail && s === 'c' ? 0 : 1;
@@ -150,7 +153,8 @@
     if (busy || state === to || !pos) return;
     if (reduce) { settle(to); return; }
     busy = true;
-    var speed = 0.7, run;
+    show(state);
+    var speed = 1, run;
     if (to === 'c') {
       run = morph('b', speed).then(function () { return wait(500 * speed); })
         .then(function () { return want === 'c' ? trim('c', speed) : null; });
@@ -158,17 +162,13 @@
       run = (state === 'c' ? trim('b', speed).then(function () { return wait(150 * speed); }) : Promise.resolve())
         .then(function () { return morph('a', speed); });
     }
-    run.then(function () { busy = false; if (want !== state) go(want); });
+    run.then(function () { busy = false; show(state); if (want !== state) go(want); });
   }
-
-  link.addEventListener('mouseenter', function () { go('c'); });
-  link.addEventListener('mouseleave', function () { go('a'); });
-  link.addEventListener('focus', function () { go('c'); });
-  link.addEventListener('blur', function () { go('a'); });
 
   var ready = document.fonts ? document.fonts.ready : Promise.resolve();
   ready.then(function () {
     layout();
-    if (window.ResizeObserver) new ResizeObserver(function () { if (!busy) layout(); }).observe(root);
+    root.classList.add('is-laid');
+    if (play) setTimeout(function () { go('c'); }, 700);
   });
 })();
