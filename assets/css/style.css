@@ -116,6 +116,14 @@ img { max-width: 100%; height: auto; }
 }
 .site-title:hover { color: var(--ink); }
 
+/* Wordmark: "vcent.in" rearranges into "Vince" on hover (assets/js/wordmark.js) */
+.wordmark { position: relative; display: inline-block; white-space: nowrap; }
+.wordmark.is-ready .wordmark-ghost { display: inline-block; visibility: hidden; }
+.wordmark-letter { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform; }
+.wordmark-layer { position: absolute; left: 0; top: 0; }
+.wordmark-dot { color: var(--accent); }
+.wordmark-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; }
+
 .site-nav {
   display: flex;
   flex-wrap: wrap;

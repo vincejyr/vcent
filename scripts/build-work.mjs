@@ -157,7 +157,7 @@ ${analytics}
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="site-title" href="/">Vince J</a>
+      <a class="site-title" href="/" aria-label="vcent.in, home"><span class="wordmark" data-wordmark>vcent.in</span></a>
       <nav class="site-nav" aria-label="Main">
         <a href="/writing/">Writing</a>
         <a href="/music-reviews/">Music Reviews</a>
@@ -236,6 +236,7 @@ ${footer}
       document.getElementById("err").textContent = "This link no longer works. Please enter the password, or get in touch.";
     })();
   </script>
+  <script src="/assets/js/wordmark.js" defer></script>
 </body>
 </html>{% endraw %}
 `;
