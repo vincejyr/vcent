@@ -1,0 +1,7 @@
+{% assign base = '/assets/images/projects/i-am-in/' %}<div class="phones{% if include.size == 'large' %} phones--large{% endif %}" role="img" aria-label="I Am In app screens on phones: {% if include.size == 'large' %}login, picking interests, {% endif %}the list of upcoming events, and an event with the people who have joined and an I am in button.">
+  {% if include.size == 'large' %}<span class="phone"><img src="{{ base | append: 'login.jpg' | relative_url }}" alt="" loading="lazy"></span>
+  <span class="phone"><img src="{{ base | append: 'interests.jpg' | relative_url }}" alt="" loading="lazy"></span>
+  {% else %}<span class="phone"><img src="{{ base | append: 'interests.jpg' | relative_url }}" alt="" loading="lazy"></span>
+  {% endif %}<span class="phone"><img src="{{ base | append: 'events.jpg' | relative_url }}" alt="" loading="lazy"></span>
+  <span class="phone"><img src="{{ base | append: 'details.jpg' | relative_url }}" alt="" loading="lazy"></span>
+</div>

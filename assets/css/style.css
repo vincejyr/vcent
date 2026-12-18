@@ -875,7 +875,8 @@ figcaption,
 
 .project-card > img,
 .project-card-banner,
-.project-card .mcp-chat {
+.project-card .mcp-chat,
+.project-card .phones {
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 6px;
@@ -935,6 +936,39 @@ figcaption,
 .mcp-chat--large .mcp-q, .mcp-chat--large .mcp-a { font-size: 19px; }
 @media (max-width: 700px) {
   .mcp-chat--large { aspect-ratio: auto; padding: 28px 22px; }
+}
+
+/* I Am In: app screens in phone frames (card thumbnail and project hero) */
+.phones {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3.5%;
+  padding: 6% 4% 0;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #2A86F5 0%, #016DED 55%, #0157C4 100%);
+}
+.phone {
+  flex: 0 0 28%;
+  box-sizing: border-box;
+  padding: 1.6%;
+  border-radius: 15% / 7%;
+  background: #121214;
+  box-shadow: inset 0 0 0 1.5px #3A3A3F, 0 24px 48px rgba(0, 24, 80, 0.35), 0 4px 10px rgba(0, 24, 80, 0.2);
+}
+.phone img { display: block; width: 100%; height: auto; border-radius: 13% / 6%; }
+.phones .phone:nth-child(2) { transform: translateY(9%); }
+.phones--large { aspect-ratio: 16 / 8.6; padding: 4.5% 4% 0; gap: 2.5%; border-radius: 6px; }
+.phones--large .phone { flex-basis: 21%; }
+.phones--large .phone:nth-child(2) { transform: translateY(7%); }
+.phones--large .phone:nth-child(3) { transform: translateY(3%); }
+.phones--large .phone:nth-child(4) { transform: translateY(10%); }
+@media (max-width: 700px) {
+  .phones--large { aspect-ratio: 4 / 3; gap: 3.5%; padding: 6% 4% 0; }
+  .phones--large .phone { flex-basis: 29%; }
+  .phones--large .phone:first-child { display: none; }
 }
 
 /* Project page */
