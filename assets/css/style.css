@@ -658,6 +658,7 @@ figcaption,
 
 .prose figure { margin: 40px 0; text-align: center; }
 .prose figcaption { margin-top: 10px; }
+.prose figure.portrait img { width: auto; max-height: min(85vh, 900px); }
 
 .article-foot {
   max-width: var(--measure);
