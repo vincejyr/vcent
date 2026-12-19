@@ -2,12 +2,9 @@
 layout: writing-post
 title: "Rewind, reload: getting back to film"
 description: "How I got into photography, why I picked up a film camera again this year, and my favourite shots so far."
-date: 2026-12-19 10:00:00 +0000
+date: 2026-12-19 17:15:00 +0000
 tags: ["photography"]
 permalink: "/writing/2026/12/19/rewind-reload/"
-# DRAFT: not built or listed while published is false. Set it to true (and update the date) to go live.
-# The working draft lives in Google Drive: "14 – Rewind, reload".
-published: false
 ---
 
 My dad was an avid photographer back in his uni days. He shot film and developed it himself, and the hobby stayed with him long after. Later in life he had a trusty Pentax K1000, and in 2009 I stole (okay, borrowed) it to shoot film on my own for the first time.
