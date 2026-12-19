@@ -8,6 +8,7 @@ layout: default
     <h1>{{ page.title }}</h1>
     <p class="dek">{{ page.dek }}</p>
     <div class="project-links">
+      {% if page.download_url %}<a class="button" href="{{ page.download_url }}" data-download="{{ page.slug_key }}" data-version="{{ page.download_version }}" data-placement="header">Download for Mac &darr;</a>{% endif %}
       {% if page.live_url %}<a class="button" href="{{ page.live_url }}">Try it live &#8599;</a>{% endif %}
       {% if page.repo_url %}<a class="{% if page.live_url %}button button--ghost{% else %}button{% endif %}" href="{{ page.repo_url }}" rel="noopener">View on GitHub &#8599;</a>{% endif %}
       {% if page.links_note %}<span class="project-links-note">{{ page.links_note }}</span>{% endif %}
@@ -22,8 +23,8 @@ layout: default
   {{ content }}
 
   <nav class="pager project-pager" aria-label="More projects">
-    {% assign order = "github-wrapped,discogs-lastfm-handshake,metallum-mcp,i-am-in" | split: "," %}
-    {% assign names = "GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP,I Am In" | split: "," %}
+    {% assign order = "vaata,github-wrapped,discogs-lastfm-handshake,metallum-mcp,i-am-in" | split: "," %}
+    {% assign names = "Vaata,GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP,I Am In" | split: "," %}
     {% assign here = page.slug_key %}
     {% for key in order %}{% if key == here %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
     {% assign prev_i = i | minus: 1 %}{% assign next_i = i | plus: 1 %}
@@ -39,3 +40,19 @@ layout: default
     {% endif %}
   </nav>
 </article>
+{% if page.download_url %}
+<script>
+  // Count every click on a download link in PostHog (event "app_download_clicked").
+  // PostHog loads asynchronously, so a click that comes first waits up to 10 s for it.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-download]");
+    if (!a) return;
+    var props = { app: a.dataset.download, version: a.dataset.version, placement: a.dataset.placement || "page", file: a.getAttribute("href").split("/").pop() };
+    var tries = 0;
+    (function send() {
+      if (window.posthog && window.posthog.__loaded) { window.posthog.capture("app_download_clicked", props, { transport: "sendBeacon" }); return; }
+      if (++tries < 40) setTimeout(send, 250);
+    })();
+  });
+</script>
+{% endif %}

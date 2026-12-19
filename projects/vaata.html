@@ -1,0 +1,75 @@
+---
+layout: project
+title: Vaata
+slug_key: vaata
+permalink: /projects/vaata/
+kicker: Mac app &middot; Free download
+dek: A free IPTV player for Mac that I built to replace the app I was paying USD&nbsp;6 a month for.
+description: Vaata is a free IPTV player for Mac. Bring your own provider login and watch live TV, movies and series in 4K, with subtitles, audio tracks and automatic quality.
+download_url: https://github.com/vincejyr/vcent/releases/download/vaata-v1.0/Vaata-1.0.zip
+download_version: "1.0"
+links_note: "Version 1.0 &middot; 30&nbsp;MB &middot; Apple&nbsp;silicon Macs with macOS&nbsp;14 or later"
+hero: /assets/images/projects/vaata.jpg
+hero_alt: "Vaata's Movies screen: a sidebar with Live TV, Movies and Series, categories, and a grid of film posters with ratings"
+hero_caption: Browsing films. Shown with made&#8209;up sample titles, not a real provider.
+---
+<section class="project-section">
+  <h2>Why I built it</h2>
+  <div class="project-text">
+    <p>I was paying USD&nbsp;6 a month for an IPTV app on my Mac, and it kept getting in the way. It didn’t even have a volume control, and the list of small things I wanted kept growing.</p>
+    <p>So I built my own. <em>Vaata</em> is Estonian for “watch!”. It has everything on that list, and it’s free.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>What it does</h2>
+  <ul class="project-text">
+    <li><strong>Plays almost anything:</strong> 4K and HEVC video, Dolby audio, and MKV, MP4 and TS files, through the same engine as VLC.</li>
+    <li><strong>Live TV, movies and series</strong> in one place, with categories, search, favourites and a watch history that picks up where you left off.</li>
+    <li><strong>Proper player controls:</strong> volume (slider, keys or scroll), a progress bar you can drag, playback speed, and fullscreen.</li>
+    <li><strong>Subtitles and audio:</strong> choose the language or track, load your own subtitle file, and fix timing if speech and subtitles drift apart.</li>
+    <li><strong>Picture:</strong> original, fill, 16:9, 4:3 and cinema shapes.</li>
+    <li><strong>Auto quality:</strong> if a 4K channel keeps pausing to buffer, Vaata switches to the HD version by itself. Films carry on from the same moment.</li>
+    <li><strong>TV guide and catch&#8209;up</strong> on channels that offer them.</li>
+    <li><strong>Keyboard first:</strong> ⌘1–⌘6 to switch sections, Space to pause, arrow keys to skip, F for fullscreen.</li>
+  </ul>
+</section>
+
+<figure class="project-hero">
+  <img src="{{ '/assets/images/projects/vaata-series.jpg' | relative_url }}" alt="A series page in Vaata: poster, title, a Play S1 E1 button, season tabs and a list of episodes with thumbnails" loading="lazy">
+  <figcaption>A series page: pick a season and an episode, or carry on where you stopped. Sample content.</figcaption>
+</figure>
+
+<section class="project-section">
+  <h2>Install it</h2>
+  <ol class="project-text">
+    <li><a href="https://github.com/vincejyr/vcent/releases/download/vaata-v1.0/Vaata-1.0.zip" data-download="vaata" data-version="1.0" data-placement="install-steps">Download Vaata&nbsp;1.0</a>, open the zip and drag <strong>Vaata.app</strong> into Applications.</li>
+    <li>The first time, macOS says it can’t check Vaata for malicious software. That’s because it’s a free side project without a paid Apple developer certificate.
+      <ul>
+        <li>macOS&nbsp;14: Control&#8209;click Vaata.app, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
+        <li>macOS&nbsp;15 or later: try to open it once, then go to <strong>System Settings &rsaquo; Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</li>
+      </ul>
+    </li>
+    <li>In Vaata’s Settings, add your provider’s login (server, username and password) or an M3U playlist link.</li>
+  </ol>
+  <div class="project-text">
+    <p>It needs a Mac with Apple silicon (M1 or later) and macOS&nbsp;14 Sonoma or later.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>How it’s built</h2>
+  <div class="project-text">
+    <p>A native SwiftUI app that plays through libVLC, the engine inside VLC, which is why 4K and Dolby files just work. I built it with Claude Code in a few days, the same way I like to work on product: list what’s broken for the user, fix the biggest gap first, ship, and repeat.</p>
+    <p>One example: I wanted to add a quality setting for slow connections, so I checked how my provider sends streams first. Each channel comes in a single quality, so there’s nothing for a player to step down to. But most channels and films are listed several times, in 4K, HD and SD. So Auto quality matches those versions up and switches between them.</p>
+    <div class="tag-pills"><span>Swift</span><span>SwiftUI</span><span>libVLC</span><span>Xtream Codes API</span><span>Claude Code</span></div>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>The fine print</h2>
+  <div class="project-text">
+    <p>Vaata doesn’t come with any channels, films or playlists. It plays only what you add with your own provider’s login, so use it with services you’re entitled to watch. Your login stays on your Mac, and the app has no accounts or tracking.</p>
+    <p>Video playback uses libVLC from the <a href="https://www.videolan.org" rel="noopener">VideoLAN</a> project under the LGPL&nbsp;2.1; its licences and a source link are included in the download. Vaata isn’t affiliated with VideoLAN.</p>
+  </div>
+</section>
