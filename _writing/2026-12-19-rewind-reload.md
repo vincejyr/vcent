@@ -1,12 +1,12 @@
 ---
 layout: writing-post
-title: "Back to film"
+title: "Rewind, reload: getting back to film"
 description: "How I got into photography, why I picked up a film camera again this year, and my favourite shots so far."
 date: 2026-12-19 10:00:00 +0000
 tags: ["photography"]
-permalink: "/writing/2026/12/19/back-to-film/"
+permalink: "/writing/2026/12/19/rewind-reload/"
 # DRAFT: not built or listed while published is false. Set it to true (and update the date) to go live.
-# The working draft lives in Google Drive: "14 – Back to film".
+# The working draft lives in Google Drive: "14 – Rewind, reload".
 published: false
 ---
 
