@@ -1,65 +1,33 @@
 ---
 layout: writing-post
 title: "Back to film"
-description: "How I got into photography, why I picked up a film camera again in 2026, and my favourite shots so far."
+description: "How I got into photography, why I picked up a film camera again this year, and my favourite shots so far."
 date: 2026-12-19 10:00:00 +0000
 tags: ["photography"]
 permalink: "/writing/2026/12/19/back-to-film/"
-# DRAFT: this post isn't built or listed while published is false.
-# Change it to true (and update the date above) when it's ready to go live.
+# DRAFT: not built or listed while published is false. Set it to true (and update the date) to go live.
+# The working draft lives in Google Drive: "14 – Back to film".
 published: false
 ---
 
-<!-- DRAFT. Notes for me are in HTML comments like this one; they don't show on the page. -->
+My dad was an avid photographer back in his uni days. He shot film and developed it himself, and the hobby stayed with him long after. Later in life he had a trusty Pentax K1000, and in 2009 I stole (okay, borrowed) it to shoot film on my own for the first time.
 
-## How I got into photography
+But what really rekindled my journey with photography was two friends, [Srivatsan](https://www.flickr.com/photos/xri/) and [Shaneez](https://500px.com/p/lordshaneez). Go look at their work and you'll see why.
 
-### Starting with film
+I started off on a DSLR, a Canon 60D, and between 2012 and 2014 I did a bunch of gig photography. Then I retired my gig photographer hat, and that was that for a long while.
 
-My dad was an avid photographer in his university days, and he developed his own film. The hobby stayed with him, and later in life he had a trusty Pentax K1000. In 2009 I stole (borrowed) it to shoot film on my own for the first time.
+Cut to March 2026. Film was everywhere again, or at least the look of it was. Digital filters made to look like film. Every hipster holding an Olympus mju-II. Copycats eternal. I'll admit I cringed at all of it. But somewhere under the cringe, I felt like I wanted to express myself creatively again. Ten years on, why not scratch that itch?
 
-<!-- TODO: What did I shoot on that first roll? What happened to the K1000? A line or two about Dad. -->
-
-### Two friends who got me going again
-
-What really rekindled it was two friends: [Srivatsan](https://www.flickr.com/photos/xri/) and [Shaneez](https://500px.com/p/lordshaneez).
-
-<!-- TODO: How did they get me back into it? What did I learn from each of them? -->
-
-### Digital and gigs
-
-I started off on a DSLR, a Canon 60D, and between 2012 and 2014 I did a bunch of gig photography. Then I retired my gig photographer hat.
-
-<!-- TODO: Favourite gigs I shot, what made gig photography fun and hard, and why I stopped. -->
-
-## Getting back into it
-
-Cut to March 2026. Everywhere I looked there were digital filters made to look like film, and every hipster seemed to be holding an Olympus mju-II. I cringed at the trend and the copycats. But I also felt the urge to express myself creatively again, and ten years on, why not scratch that itch?
-
-<!-- TODO: Anything else that pushed me to start again? -->
-
-### The gear
-
-Thanks to [Kamerastore](https://kamerastore.com), I got a really cheap second-hand Canon EOS 500, a film SLR with one autofocus point (lol). I paired it with two kickass lenses: a Canon EF 50mm f/1.4 USM and a Canon EF 28mm f/1.8 USM. I'm really happy with the gear.
+Thanks to [Kamerastore](https://kamerastore.com), I got a really cheap second-hand Canon EOS 500, a film SLR with exactly one autofocus point (lol). I paired it with two kickass lenses, a Canon EF 50mm f/1.4 USM and a Canon EF 28mm f/1.8 USM, and I'm really happy with the gear.
 
 <figure>
   <img src="/assets/images/film/canon-eos-500.jpg" alt="A black Canon EOS 500 film camera with a Canon EF 28mm f/1.8 lens and lens cap, sitting on a rug" loading="lazy">
   <figcaption>The Canon EOS 500 with the EF 28mm f/1.8</figcaption>
 </figure>
 
-<!-- TODO: What it's like to shoot with, quirks, which lens I reach for most. -->
+And thus began the journey. So far I've experimented with three films: CineStill 800T, Ilford HP5 Plus 400 and Kodak Portra 400.
 
-### Three films
-
-And thus began the journey. So far I've experimented with three films:
-
-- **CineStill 800T**
-- **Ilford HP5 Plus 400**
-- **Kodak Portra 400**
-
-<!-- TODO: A line on each: what I liked, what surprised me, where I get it developed and scanned. -->
-
-## My favourite film shots so far
+## My favourite shots so far
 
 <figure>
   <img src="/assets/images/film/arsenal-fans-islington.jpg" alt="Arsenal fans in red and white shirts cheering behind barriers on an Islington street, red smoke from flares drifting over them" loading="lazy">
@@ -111,6 +79,4 @@ And thus began the journey. So far I've experimented with three films:
   <figcaption>Festival stage</figcaption>
 </figure>
 
-<!-- TODO: A sentence or two on why each of these is a favourite, which film each was shot on, and where (the pavilion, the dance and both stage shots). -->
-
-Looking forward to 2027 and more photography exploits.
+Here's to 2027 and more photography exploits.
