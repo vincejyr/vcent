@@ -251,9 +251,9 @@ function build(){
     return{c,az,el,m:hi,ox:cx*W/2-(ins.l-ins.r)/2,oy:-cy*H/2-(ins.t-ins.b)/2}};
   let A,B;const home=new T.Vector3();
   function size(){
-    W=innerWidth;H=innerHeight;narrow=W<=760;ren.setSize(W,H,false);
-    if(narrow){crate.position.set(0,0,5.9);A=frame([-2.6,0,-2,2.6,1.3,7.9],{l:14,r:14,t:136,b:148},0,.9);B=frame([-2.5,0,-2,2.5,1.2,2],{l:18,r:18,t:16,b:H*.64+76},0,.95)}
-    else{crate.position.set(5,0,.1);const p=Math.min(580,W*.46);A=frame([-2.6,0,-2.1,6.9,2.9,2.2],{l:W*.04,r:W*.04,t:H*.13,b:78},.12,.74);B=frame([-2.6,0,-2,2.6,1.3,2],{l:W*.03,r:p+W*.03,t:H*.06,b:Math.max(H*.06,84)},-.3,.82)}
+    W=innerWidth;H=innerHeight;narrow=W<=760;const low=H-$('bins').getBoundingClientRect().top;ren.setSize(W,H,false);
+    if(narrow){crate.position.set(0,0,5.9);A=frame([-2.6,0,-2,2.6,1.3,7.9],{l:14,r:14,t:136,b:low+52},0,.9);B=frame([-2.5,0,-2,2.5,1.2,2],{l:18,r:18,t:16,b:H*.64+76},0,.95)}
+    else{crate.position.set(5,0,.1);const p=Math.min(580,W*.46);A=frame([-2.6,0,-2.1,6.9,2.9,2.2],{l:W*.04,r:W*.04,t:H*.13,b:low+14},.12,.74);B=frame([-2.6,0,-2,2.6,1.3,2],{l:W*.03,r:p+W*.03,t:H*.06,b:Math.max(H*.06,84)},-.3,.82)}
     home.copy(crate.position);dirty=2}
   addEventListener('resize',size);size();
 
