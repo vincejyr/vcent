@@ -7,7 +7,7 @@ layout: default
       {% if page.kicker %}<p class="kicker">{{ page.kicker }}</p>{% endif %}
       <h1>{{ page.title }}</h1>
     </div>
-    {% if page.intro %}<p class="intro">{{ page.intro }}</p>{% endif %}
+    {% if page.intro %}<div class="intro"><p>{{ page.intro }}</p>{% if page.rss %}<p class="rss"><a href="{{ page.rss | relative_url }}" target="_blank" rel="noopener">Follow by RSS</a></p>{% endif %}</div>{% endif %}
   </header>
   <div class="page-body">
     {{ content }}

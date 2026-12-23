@@ -18,6 +18,7 @@ permalink: "/"
 <section data-sec="writing">
   <h2>Writing</h2>
   <p class="d">Product, AI and whatever else is on my mind.</p>
+  <p class="rss"><a href="{{ '/feed/writing.xml' | relative_url }}" target="_blank" rel="noopener">Follow by RSS</a></p>
   <ol>
     {% assign posts = site.writing | sort: "date" | reverse %}
     {% for post in posts %}<li><a href="{{ post.url | relative_url }}"><b>{{ post.title }}</b><span>{{ post.date | date: "%b %Y" }}</span></a></li>
@@ -27,6 +28,7 @@ permalink: "/"
 <section data-sec="music">
   <h2>Music Reviews</h2>
   <p class="d">Reviews of heavy music, plus a best-of list every December.</p>
+  <p class="rss"><a href="{{ '/feed/music-reviews.xml' | relative_url }}" target="_blank" rel="noopener">Follow by RSS</a></p>
   <ol>
     {% assign posts = site["music-reviews"] | sort: "date" | reverse %}
     {% for post in posts %}<li><a href="{{ post.url | relative_url }}"><b>{{ post.title }}</b><span>{{ post.date | date: "%b %Y" }}</span></a></li>
