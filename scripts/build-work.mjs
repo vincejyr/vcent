@@ -73,9 +73,6 @@ if (!src.includes("__FOOTER__")) {
 }
 const plaintext = src.replace("__RESUME_B64__", b64(pdf)).replace("__FOOTER__", footer);
 
-// Same PostHog snippet as the rest of the site, so visits to /work are counted.
-const analytics = readFileSync(join(root, "_includes/analytics.html"), "utf8");
-
 const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
 const aes = (raw) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
 
@@ -107,138 +104,50 @@ for (const k of Object.values(links)) {
 // Shuffle so the order doesn't hint at which link was added when.
 linkWraps.sort(() => Math.random() - 0.5);
 
-// Jekyll front matter keeps the page out of the sitemap and out of the layout;
-// {% raw %} stops Liquid from touching the page script.
+// The page uses the site's own layout. assets/js/work.js decrypts it and shows
+// the <main> of work.src.html in place; that file's header and footer are not
+// used. {% raw %} stops Liquid from touching the page.
 const page = `---
-layout: null
+layout: default
+title: Work
 permalink: /work/
 sitemap: false
+noindex: true
 ---
-{% raw %}<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Work · Vince J</title>
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <script>
-    // Private link: read the key from #k=..., then remove it from the address
-    // bar before analytics loads, so it is never recorded or left on screen.
-    (function () {
-      var h = location.hash.slice(1);
-      if (h.indexOf("k=") < 0) return;
-      var p = new URLSearchParams(h);
-      window.__workLink = { k: p.get("k") || "", f: p.get("for") || "" };
-      history.replaceState(null, "", location.pathname + location.search);
-    })();
-  </script>
-${analytics}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <style>
-    a.button, a.button:hover { display:inline-flex; align-items:center; text-decoration:none; color:var(--paper); }
-    .alt { margin:16px 0 0; font-family:var(--sans); font-size:15px; color:var(--muted); }
-    .unlock { max-width:360px; }
-    .reach { margin-top:24px; padding-top:32px; border-top:1px solid var(--rule); max-width:360px; }
-    .reach > p:first-child { margin:0 0 12px; font-family:var(--sans); font-size:15px; color:var(--muted); }
-    .unlock p { margin:0 0 12px; font-family:var(--sans); font-size:15px; color:var(--muted); }
-    .unlock input { width:100%; height:48px; padding:0 14px; font:inherit; font-size:16px; border:1px solid var(--rule); background:transparent; color:var(--ink); }
-    .unlock button { width:100%; margin-top:10px; }
-    .unlock button:disabled { opacity:.6; cursor:wait; }
-    #err { margin:10px 0 0; min-height:1.5em; font-family:var(--sans); font-size:14px; color:var(--accent); }
-  </style>
-</head>
-<body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="site-title" href="/" aria-label="Vince, home"><span class="wordmark" data-wordmark>Vince</span></a>
-      <nav class="site-nav" aria-label="Main">
-        <a href="/writing/">Writing</a>
-        <a href="/music-reviews/">Music Reviews</a>
-        <a href="/photography/">Photography</a>
-        <a href="/projects/">Side projects</a>
-        <a href="/work/" aria-current="page">Work</a>
-      </nav>
+{% raw %}<style>
+  .unlock a.button, .reach a.button, .reach a.button:hover { display:inline-flex; align-items:center; text-decoration:none; color:var(--paper); }
+  .alt { margin:16px 0 0; font-family:var(--sans); font-size:15px; color:var(--muted); }
+  .unlock { max-width:360px; }
+  .reach { margin-top:24px; padding-top:32px; border-top:1px solid var(--rule); max-width:360px; }
+  .reach > p:first-child, .unlock p { margin:0 0 12px; font-family:var(--sans); font-size:15px; color:var(--muted); }
+  .unlock input { width:100%; height:48px; padding:0 14px; font:inherit; font-size:16px; border:1px solid var(--rule); background:transparent; color:var(--ink); }
+  .unlock button { width:100%; margin-top:10px; }
+  .unlock button:disabled { opacity:.6; cursor:wait; }
+  .unlock [role="alert"] { margin:10px 0 0; min-height:1.5em; font-family:var(--sans); font-size:14px; color:var(--accent); }
+</style>
+<div class="wrap">
+  <header class="page-head">
+    <div class="page-head-text">
+      <h1>Work</h1>
     </div>
+    <p class="intro">This page contains my professional work experience, body of work and references. To get access to this page, please reach out to me.</p>
   </header>
-  <main>
-    <div class="wrap">
-      <header class="page-head">
-        <div class="page-head-text">
-          <h1>Work</h1>
-        </div>
-        <p class="intro">This page contains my professional work experience, body of work and references. To get access to this page, please reach out to me.</p>
-      </header>
-      <div class="page-body">
-        <form id="f" class="unlock" autocomplete="off">
-          <p>Already have the password?</p>
-          <input id="pw" type="password" placeholder="Password" aria-label="Password" required>
-          <button class="button" id="go" type="submit">Unlock</button>
-          <div id="err" role="alert"></div>
-        </form>
-        <div class="reach">
-          <p>Don’t have one yet?</p>
-          <a class="button" href="https://www.linkedin.com/in/vincentjyrwa/" target="_blank" rel="noopener">Message me on LinkedIn</a>
-          <p class="alt">Or email me at <a href="mailto:me@vcent.in">me@vcent.in</a></p>
-        </div>
-      </div>
+  <div class="page-body">
+    <form class="unlock" id="work-form" autocomplete="off">
+      <p>Already have the password?</p>
+      <input type="password" placeholder="Password" aria-label="Password" required>
+      <button class="button" type="submit">Unlock</button>
+      <div role="alert"></div>
+    </form>
+    <div class="reach">
+      <p>Don’t have one yet?</p>
+      <a class="button" href="https://www.linkedin.com/in/vincentjyrwa/" target="_blank" rel="noopener">Message me on LinkedIn</a>
+      <p class="alt">Or email me at <a href="mailto:me@vcent.in">me@vcent.in</a></p>
     </div>
-  </main>
-${footer}
-  <script>
-    var D = ${JSON.stringify({ c: b64(ciphertext), i: b64(iv), p: { s: b64(salt), n: ITERATIONS, i: b64(pwIv), w: b64(pwWrapped) }, l: linkWraps })};
-    function u8(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-    function u8url(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return u8(s); }
-    function aesKey(raw) { return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); }
-    function track(how, who) {
-      // Best effort: PostHog loads asynchronously and survives document.write.
-      var tries = 0;
-      (function go() {
-        if (window.posthog && window.posthog.capture) window.posthog.capture("work_unlocked", who ? { via: how, link: who } : { via: how });
-        else if (++tries < 40) setTimeout(go, 250);
-      })();
-    }
-    async function openWith(contentKey, how, who) {
-      var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8(D.i) }, await aesKey(contentKey), u8(D.c));
-      document.open(); document.write(new TextDecoder().decode(plain)); document.close();
-      track(how, who);
-    }
-    document.getElementById("f").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      var btn = document.getElementById("go"), err = document.getElementById("err");
-      err.textContent = ""; btn.disabled = true; btn.textContent = "Unlocking…";
-      try {
-        var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(document.getElementById("pw").value), "PBKDF2", false, ["deriveKey"]);
-        var key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: u8(D.p.s), iterations: D.p.n, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-        var contentKey = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8(D.p.i) }, key, u8(D.p.w));
-        await openWith(contentKey, "password");
-      } catch (x) {
-        err.textContent = "Wrong password."; btn.disabled = false; btn.textContent = "Unlock";
-      }
-    });
-    (async function () {
-      var link = window.__workLink;
-      if (!link || !link.k) return;
-      var lk;
-      try { lk = await aesKey(u8url(link.k)); } catch (x) { lk = null; }
-      if (lk) for (var j = 0; j < D.l.length; j++) {
-        var contentKey;
-        try { contentKey = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8(D.l[j].i) }, lk, u8(D.l[j].w)); } catch (x) { continue; }
-        await openWith(contentKey, "link", link.f);
-        return;
-      }
-      document.getElementById("err").textContent = "This link no longer works. Please enter the password, or get in touch.";
-    })();
-  </script>
-  <script src="/assets/js/wordmark.js" defer></script>
-</body>
-</html>{% endraw %}
+  </div>
+</div>
+<script type="application/json" id="work-data">${JSON.stringify({ c: b64(ciphertext), i: b64(iv), p: { s: b64(salt), n: ITERATIONS, i: b64(pwIv), w: b64(pwWrapped) }, l: linkWraps })}</script>
+<script src="/assets/js/work.js"></script>{% endraw %}
 `;
 
 mkdirSync(join(root, "work"), { recursive: true });

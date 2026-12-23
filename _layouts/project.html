@@ -44,7 +44,8 @@ layout: default
 <script>
   // Count every click on a download link in PostHog (event "app_download_clicked").
   // PostHog loads asynchronously, so a click that comes first waits up to 10 s for it.
-  document.addEventListener("click", function (e) {
+  // The script runs again when the page is reopened in the panel; one listener is enough.
+  if (!window.__downloadsTracked) document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-download]");
     if (!a) return;
     var props = { app: a.dataset.download, version: a.dataset.version, placement: a.dataset.placement || "page", file: a.getAttribute("href").split("/").pop() };
@@ -54,5 +55,6 @@ layout: default
       if (++tries < 40) setTimeout(send, 250);
     })();
   });
+  window.__downloadsTracked = true;
 </script>
 {% endif %}

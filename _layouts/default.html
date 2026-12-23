@@ -1,14 +1,54 @@
+{%- comment -%}
+  Every page is the turntable (assets/js/turntable.js, assets/css/turntable.css).
+  The homepage shows the crate. Any other page is its own content, open full screen in the same panel;
+  the 3D scene loads only when the visitor goes back to the crate.
+  A record opens its <section data-sec> from index.html in the side panel.
+{%- endcomment -%}
+{%- assign parts = page.url | split: "/" -%}
+{%- assign top = parts[1] -%}
+{%- assign sec = "about" -%}{%- assign sec_name = "About me" -%}{%- assign sec_url = "/" -%}{%- assign vinyl = "#2F5D78" -%}{%- assign rec_label = "#F4F2ED" -%}
+{%- case top -%}
+  {%- when "writing" -%}{%- assign sec = "writing" -%}{%- assign sec_name = "Writing" -%}{%- assign sec_url = "/writing/" -%}{%- assign vinyl = "#17171a" -%}{%- assign rec_label = "#EFE8DA" -%}
+  {%- when "music-reviews" -%}{%- assign sec = "music" -%}{%- assign sec_name = "Music Reviews" -%}{%- assign sec_url = "/music-reviews/" -%}{%- assign vinyl = "#8E1B10" -%}{%- assign rec_label = "#17130F" -%}
+  {%- when "photography" -%}{%- assign sec = "photo" -%}{%- assign sec_name = "Photography" -%}{%- assign sec_url = "/photography/" -%}{%- assign vinyl = "#C9791A" -%}
+  {%- when "projects", "newsletter" -%}{%- assign sec = "projects" -%}{%- assign sec_name = "Side projects" -%}{%- assign sec_url = "/projects/" -%}{%- assign vinyl = "#1C55A8" -%}{%- assign rec_label = "#F3C63B" -%}
+  {%- when "work" -%}{%- assign sec = "work" -%}{%- assign sec_name = "Back to the crate" -%}{%- assign vinyl = "#8b8983" -%}{%- assign rec_label = "#A2321F" -%}
+{%- endcase -%}
+{%- if page.url == sec_url -%}{%- assign sec_name = "Back to the crate" -%}{%- assign sec_url = "/" -%}{%- endif -%}
+{%- assign is_home = false -%}{%- if page.url == "/" -%}{%- assign is_home = true -%}{%- endif -%}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"{% unless is_home %} class="open full"{% endunless %}>
 <head>
   {% include head.html %}
+  <noscript><style>#tt-gl,.deckplay,#tt-music,.discs{display:none!important}{% if is_home %}.tt{overflow:auto;height:auto}.tt-intro,.tt-bins{position:static;margin:24px}#tt-sections{display:block;max-width:680px;padding:24px}{% endif %}</style></noscript>
 </head>
-<body>
-  {% include header.html %}
-  <main>
-    {{ content }}
+<body class="tt" data-home-title="{{ site.title | escape }} | {{ site.tagline | escape }}" data-site="{{ site.title | escape }}">
+  <canvas id="tt-gl" aria-hidden="true"></canvas>
+  <header class="tt-intro">
+    {% if is_home %}<h1>Oh hi, I’m <em>Vince.</em></h1>{% else %}<p class="hi">Oh hi, I’m <em>Vince.</em></p>{% endif %}
+    <p id="tt-hint">I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.</p>
+  </header>
+  <div class="deckplay" id="tt-deckplay"><button type="button" id="tt-music2" class="mus" aria-label="Play music"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="pl" d="M3 1.5v13l11-6.500z"/><path class="ps" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button><span id="tt-song"></span></div>
+  <nav class="tt-bins" id="tt-bins" aria-label="Main">
+    <a href="#about" data-sec="about">About me</a>
+    <a href="{{ '/writing/' | relative_url }}" data-sec="writing">Writing</a>
+    <a href="{{ '/music-reviews/' | relative_url }}" data-sec="music">Music Reviews</a>
+    <a href="{{ '/photography/' | relative_url }}" data-sec="photo">Photography</a>
+    <a href="{{ '/projects/' | relative_url }}" data-sec="projects">Side projects</a>
+    <a href="{{ '/work/' | relative_url }}" data-sec="work">Work</a>
+  </nav>
+  <main class="tt-panel" id="tt-panel" aria-labelledby="ttl">
+    <div class="tt-bar{% unless is_home %} deep{% endunless %}" id="tt-bar"><a id="tt-back" class="pill" href="{{ sec_url | relative_url }}">&larr; {{ sec_name }}</a><button type="button" id="tt-next" class="pill">Next record</button></div>
+    <div class="tt-body" id="tt-body" tabindex="-1">{% unless is_home %}<div class="page">
+{{ content }}
+</div>{% endunless %}</div>
+    <div class="tt-np" role="region" aria-label="Now playing"><div class="disc" id="tt-npD" style="--v:{{ vinyl }};--l:{{ rec_label }}"></div><div class="tt-now"><b id="tt-npT">{{ page.title }}</b><div id="tt-npS"></div></div><button type="button" id="tt-music" class="mus" aria-label="Play music"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="pl" d="M3 1.5v13l11-6.500z"/><path class="ps" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button><nav class="discs" id="tt-discs" aria-label="Change record"></nav><a id="tt-home" href="{{ '/' | relative_url }}">Back to the crate</a></div>
   </main>
-  {% include footer.html %}
-  <script src="{{ '/assets/js/wordmark.js' | relative_url }}" defer></script>
+  <div id="tt-wash"></div>
+  {% if is_home %}<div id="tt-sections" hidden>
+{{ content }}
+  </div>{% endif %}
+  {% if is_home %}<script src="{{ '/assets/js/three.min.js' | relative_url }}" defer></script>{% endif %}
+  <script src="{{ '/assets/js/turntable.js' | relative_url }}" defer></script>
 </body>
 </html>

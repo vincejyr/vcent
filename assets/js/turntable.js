@@ -1,4 +1,4 @@
-// Homepage turntable: pick a record, it plays, its section opens. Markup in _layouts/turntable.html, words in index.html.
+// Homepage turntable: pick a record, it plays, its section opens. Markup in _layouts/default.html, words in index.html.
 {
 // ---------- The records, in crate order. id matches data-sec in index.html; path is where the section's pages live. ----------
 const R=[
@@ -7,20 +7,33 @@ const R=[
  {id:'music',title:'Music Reviews',side:'Play it loud',vinyl:'#8E1B10',lab:'#17130F',ink:'#F4E9DA',path:/^\/music-reviews\//},
  {id:'photo',title:'Photography',side:'Shot on film',vinyl:'#C9791A',lab:'#F4F2ED',ink:'#1D1C1A',path:/^\/photography\//},
  {id:'projects',title:'Side projects',side:'The B-sides',vinyl:'#1C55A8',lab:'#F3C63B',ink:'#1D1C1A',path:/^\/(projects|newsletter)\//},
- {id:'work',title:'Work',side:'Private pressing',vinyl:'#8b8983',lab:'#A2321F',ink:'#F4F2ED'}
+ {id:'work',title:'Work',side:'Private pressing',vinyl:'#8b8983',lab:'#A2321F',ink:'#F4F2ED',path:/^\/work\//,direct:'/work/'} // direct: skips the side panel
 ];
-const $=i=>document.getElementById(i), root=document.documentElement;
+const $=i=>document.getElementById('tt-'+i), root=document.documentElement;
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const HOME=document.title;
+const HOME=document.body.dataset.homeTitle,NAME=document.body.dataset.site;
 
 // ---------- Pages of the site, fetched once and shown full screen ----------
 const pages={};
-function getPage(url){ return pages[url]||(pages[url]=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(h=>{
-  const d=new DOMParser().parseFromString(h,'text/html'),m=d.querySelector('body>main');if(!m||!d.querySelector('.site-header'))throw new Error('not a site page');
-  return{title:d.title,name:(m.querySelector('h1')||{textContent:d.title}).textContent.trim(),html:m.innerHTML}}).catch(e=>{delete pages[url];throw e})); }
+const getDoc=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(h=>new DOMParser().parseFromString(h,'text/html'));
+const h1=(el,t)=>(el.querySelector('h1')||{textContent:t}).textContent.trim();
+function getPage(url){ return pages[url]||(pages[url]=getDoc(url).then(d=>{
+  const m=d.querySelector('#tt-body>.page');if(!m)throw new Error('not a site page');
+  return{title:d.title,name:h1(m,d.title),html:m.innerHTML}}).catch(e=>{delete pages[url];throw e})); }
+// The records' sections are written into the homepage; any other page borrows them from there.
+let sections=null;
+function getSections(){ return $('sections')?Promise.resolve():sections||(sections=getDoc('/').then(d=>{const x=d.getElementById('tt-sections');if(!x)throw new Error('no sections');document.body.append(document.adoptNode(x))}).catch(e=>{sections=null;throw e})); }
+// The 3D scene: built at once on the homepage, on the way to the crate anywhere else.
+let S=null,flat=false,three=null;
+const loadThree=()=>window.THREE?Promise.resolve():three||(three=new Promise((ok,no)=>{const x=document.createElement('script');x.src='/assets/js/three.min.js';x.onload=ok;x.onerror=()=>{three=null;no(new Error('three.js'))};document.head.append(x)}));
+async function scene(){
+  if(S||flat)return;
+  try{await loadThree();S=build();if(cur>=0){S.swap(cur);S.sleep(covered())}}
+  catch(e){console.error(e);S=null;flat=true;$('gl').style.display='none';root.classList.add('flat');$('deckplay').style.transform='translate(calc(100vw - 64px),24px)'} // no WebGL: plain list of links
+}
 function show(r,page){
-  const b=$('body');b.innerHTML=`<div class="${page?'page':'sec'}">${page?page.html:document.querySelector(`#sections>section[data-sec=${r.id}]`).innerHTML}</div>`;
+  const b=$('body');b.innerHTML=`<div class="${page?'page':'sec'}">${page?page.html:document.querySelector(`#tt-sections>section[data-sec=${r.id}]`).innerHTML}</div>`;
   if(page)b.querySelectorAll('script').forEach(o=>{const n=document.createElement('script');for(const a of o.attributes)n.setAttribute(a.name,a.value);n.textContent=o.textContent;o.replaceWith(n)});
   const t=b.querySelector(page?'h1':'h2')||b.firstChild;t.id='ttl';t.tabIndex=-1;t.style.outline='none';return t;
 }
@@ -48,11 +61,13 @@ $('music').onclick=$('music2').onclick=()=>{
 label();
 
 // ---------- Reading: a section opens in the side panel (/#writing), a page opens full screen at its own address. ----------
-let cur=-1,art='',page=null,busy=false,want='',last=null,pt=null;
+let cur=-1,art='',page=null,popped=false,busy=false,want='',last=null,pt=null;
 const scrolls={};
 const parse=w=>{ // '' = home, '#writing' = section, '/writing/…' = page
   if(w[0]==='/'){const i=R.findIndex(r=>r.path&&r.path.test(w.split('?')[0]+'/'));return{i:i<0?Math.max(cur,0):i,n:w}}
   return{i:R.findIndex(r=>'#'+r.id===w),n:''}};
+// /writing/, /work/ and the like lead back to the crate; pages inside a section lead back to its panel
+const top=()=>!art||R[cur].direct||/^\/[a-z-]+\/?$/.test(art)&&!art.startsWith('/newsletter');
 const covered=()=>cur>=0&&!!art;
 const wait=ms=>new Promise(ok=>setTimeout(ok,calm?0:ms));
 const wash=$('wash');let washAnim=null;
@@ -62,23 +77,25 @@ const mid=()=>[innerWidth/2,innerHeight/2];
 async function cover(c,p){ wash.style.background=c;wash.style.display='block';await washTo(circ(p,'0px'),circ(p,'150vmax'),520); }
 async function clear(){ await washTo({opacity:1},{opacity:0},300);wash.style.display='none';if(washAnim){washAnim.cancel();washAnim=null} }
 
-function draw(){ // put the current state on the page
+const keyOf=()=>art||(cur>=0?R[cur].id:'');
+function chrome(){ // everything around the page itself
   const c=covered(),r=R[cur];
-  root.classList.toggle('open',cur>=0);root.classList.toggle('full',c);
-  if(S)S.sleep(c);
-  document.title=art?page.title:cur<0?HOME:r.title+' | '+HOME;
+  root.classList.toggle('open',cur>=0);root.classList.toggle('full',c);if(S)S.sleep(c);
   if(cur<0)return;
-  const t=show(r,art&&page);$('body').scrollTop=art?0:(scrolls[r.id]||0);
-  $('bar').classList.toggle('deep',!!art);$('back').textContent=art?'← '+r.title:'← Back to the crate';
-  $('npT').textContent=art?page.name:r.title;label();
+  $('bar').classList.toggle('deep',c);$('back').textContent=top()?'← Back to the crate':'← '+r.title;
+  $('npT').textContent=c?page.name:r.title;label();
   $('npD').style.cssText=`--v:${r.vinyl};--l:${r.lab}`;
-  document.querySelectorAll('#discs button').forEach((b,k)=>b.setAttribute('aria-current',k===cur));
-  t.focus({preventScroll:true});
+  document.querySelectorAll('#tt-discs button').forEach((b,k)=>b.setAttribute('aria-current',k===cur));
+}
+function draw(){ // put the current state on the page
+  document.title=art?page.title:cur<0?HOME:R[cur].title+' | '+NAME;
+  const t=cur<0?null:show(R[cur],art&&page);chrome();
+  if(t){$('body').scrollTop=art&&!popped?0:scrolls[keyOf()]||0;t.focus({preventScroll:true})}
 }
 async function step(t){
-  if(cur>=0&&!art)scrolls[R[cur].id]=$('body').scrollTop;
+  if(cur>=0)scrolls[keyOf()]=$('body').scrollTop;
   const was=covered(),old=cur;
-  if(t.n)page=await getPage(t.n);
+  if(t.n)page=await getPage(t.n);else if(t.i>=0)await getSections();
   if(cur<0){
     if(S){await S.load(t.i);S.view(true)}
     if(t.n)await cover(R[t.i].vinyl,S?S.center():mid());
@@ -86,16 +103,16 @@ async function step(t){
     if(t.n)await clear();
   }else if(t.i<0){
     if(was){ wash.style.background=R[old].vinyl;wash.style.display='block';await washTo({opacity:0,clipPath:'none'},{opacity:1,clipPath:'none'},180); }
-    if(was&&S){S.sleep(false);}
+    if(was){await scene();if(S)S.sleep(false)}
     root.classList.remove('open','full');
     if(was){ await wait(90);const p=S?S.center():mid();await washTo(circ(p,'150vmax'),circ(p,'0px'),480);wash.style.display='none';if(washAnim){washAnim.cancel();washAnim=null} }
     if(S){S.view(false);await S.eject(old);}
-    cur=-1;art='';document.title=HOME;if(S)S.sleep(false);const f=last||document.querySelectorAll('#bins a')[old];f.focus({preventScroll:true});
+    cur=-1;art='';document.title=HOME;if(S)S.sleep(false);const f=last||document.querySelectorAll('#tt-bins a')[old];f.focus({preventScroll:true});
   }else if(t.i!==cur){
-    if(was){ await cover(R[t.i].vinyl,pt||mid());if(S)S.swap(t.i);cur=t.i;art=t.n;draw();await clear(); }
+    if(was){ await cover(R[t.i].vinyl,pt||mid());if(!t.n)await scene();if(S)S.swap(t.i);cur=t.i;art=t.n;draw();await clear(); }
     else{ root.classList.remove('open');if(S){S.view(false);await S.eject(old);await S.load(t.i);S.view(true)}cur=t.i;art=t.n;draw(); }
   }else{
-    const b=$('body');b.style.opacity=0;await wait(140);art=t.n;draw();b.style.opacity='';
+    const b=$('body');b.style.opacity=0;await wait(140);if(!t.n)await scene();art=t.n;draw();b.style.opacity='';
   }
 }
 async function run(){
@@ -104,16 +121,17 @@ async function run(){
     try{await step(t)}catch(e){console.error(e);if(t.n){location.assign(t.n);return}cur=t.i;art='';wash.style.display='none';draw()}}
   busy=false;
 }
-const here=()=>location.pathname==='/'?location.hash:location.pathname+location.search;
-function nav(w,src){ if(src)last=src;want=w;if(here()!==w){history.pushState(null,'',w[0]==='/'?w:'/'+w);if(window.posthog&&posthog.capture)posthog.capture('$pageview')}run(); }
-addEventListener('popstate',()=>{want=here();run()});
-const play=(i,src)=>nav('#'+R[i].id,src),back=()=>nav(art&&cur>=0?'#'+R[cur].id:''),crate=()=>nav('');
+const here=()=>location.pathname==='/'?(location.hash==='#work'?'/work/':location.hash):location.pathname+location.search;
+function nav(w,src){ popped=false;if(src)last=src;want=w;if(here()!==w){history.pushState(null,'',w[0]==='/'?w:'/'+w);if(window.posthog&&posthog.capture)posthog.capture('$pageview')}run(); }
+addEventListener('popstate',()=>{popped=true;want=here();run()});
+const play=(i,src)=>nav(R[i].direct||'#'+R[i].id,src),back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
 
 $('discs').innerHTML=R.map((r,i)=>`<button data-i="${i}" style="--v:${r.vinyl};--l:${r.lab}" aria-label="${r.title}" title="${r.title}"><i></i></button>`).join('');
 document.addEventListener('click',e=>{
   pt=e.clientX||e.clientY?[e.clientX,e.clientY]:null;
   const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  if(a.dataset.sec){e.preventDefault();nav('#'+a.dataset.sec,a.closest('#bins')?a:null);return}
+  if(a===$('back')){e.preventDefault();back();return}
+  if(a.dataset.sec){e.preventDefault();play(R.findIndex(r=>r.id===a.dataset.sec),a.closest('#tt-bins')?a:null);return}
   const h=a.getAttribute('href');
   if(h[0]==='#'){const x=document.getElementById(h.slice(1));if(x){e.preventDefault();x.scrollIntoView()}return}
   const u=new URL(a.href);if(u.origin!==location.origin||a.target||a.hasAttribute('download')||u.hash)return;
@@ -121,12 +139,19 @@ document.addEventListener('click',e=>{
   if(R.some(r=>r.path&&r.path.test(u.pathname+'/'))){e.preventDefault();nav(u.pathname+u.search)}
 });
 $('discs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};
-$('back').onclick=back;$('home').onclick=crate;$('next').onclick=()=>play((cur+1)%R.length);
+$('next').onclick=()=>play((cur+1)%R.length);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0&&!document.querySelector('.lightbox.is-open'))back()},true);
 
-let S=null; try{ if(window.THREE)S=build(); }catch(e){ console.error(e); }
-if(!S){$('gl').style.display='none';root.classList.add('flat');$('deckplay').style.transform='translate(calc(100vw - 64px),24px)'} // no WebGL: plain list of links
-want=here();run();
+// ---------- Start: at the crate, or on the page the visitor came for ----------
+(async()=>{
+  want=here();const p=$('body').querySelector('.page');
+  if(p){
+    const t=parse(want);cur=t.i;art=t.n;page={title:document.title,name:h1(p,document.title)};chrome();
+    if(document.activeElement===document.body&&!location.hash)$('body').focus({preventScroll:true}); // so the arrow keys scroll it
+    addEventListener('load',()=>setTimeout(()=>{getSections().catch(()=>{});for(const h of['/assets/js/three.min.js']){const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=h;document.head.append(l)}},1500));
+  }else await scene();
+  run();
+})();
 
 // ---------- The 3D scene ----------
 function build(){
@@ -260,11 +285,11 @@ function build(){
   // Pointer
   const ray=new T.Raycaster(),m2=new T.Vector2();let hot=-1;
   const hit=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(m2,cam);const h=ray.intersectObjects(pick)[0];return h?h.object.userData.i:-1};
-  const heat=i=>{if(i===hot)return;hot=i;cv.style.cursor=i>=0?'pointer':'';document.querySelectorAll('#bins a').forEach((b,k)=>b.classList.toggle('hot',k===i));$('hint').textContent=i>=0?`Play ${R[i].title}`:'I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.';dirty=2};
+  const heat=i=>{if(i===hot)return;hot=i;cv.style.cursor=i>=0?'pointer':'';document.querySelectorAll('#tt-bins a').forEach((b,k)=>b.classList.toggle('hot',k===i));$('hint').textContent=i>=0?`Play ${R[i].title}`:'I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.';dirty=2};
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/W-.5;my=e.clientY/H-.5;if(cur<0&&!busy)heat(hit(e));else heat(-1);dirty=2});
   cv.addEventListener('pointerleave',()=>heat(-1));
-  cv.addEventListener('click',e=>{if(busy)return;if(cur>=0){crate();return}const i=hit(e);if(i>=0){heat(-1);play(i,document.querySelectorAll('#bins a')[i])}});
-  document.querySelectorAll('#bins a').forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>{if(cur<0&&!busy)heat(i)};b.onpointerleave=b.onblur=()=>heat(-1)});
+  cv.addEventListener('click',e=>{if(busy)return;if(cur>=0){crate();return}const i=hit(e);if(i>=0){heat(-1);play(i,document.querySelectorAll('#tt-bins a')[i])}});
+  document.querySelectorAll('#tt-bins a').forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>{if(cur<0&&!busy)heat(i)};b.onpointerleave=b.onblur=()=>heat(-1)});
 
   let prev=performance.now();
   function tick(now){
