@@ -50,6 +50,6 @@
 {{ content }}
   </div>{% endif %}
   {% if is_home %}<script src="{{ '/assets/js/three.min.js' | relative_url }}" defer></script>{% endif %}
-  <script src="{{ '/assets/js/turntable.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/turntable.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </body>
 </html>
