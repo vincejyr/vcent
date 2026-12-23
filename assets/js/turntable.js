@@ -126,7 +126,7 @@ function nav(w,src){ popped=false;if(src)last=src;want=w;if(here()!==w){history.
 addEventListener('popstate',()=>{popped=true;want=here();run()});
 const play=(i,src)=>nav(R[i].direct||'#'+R[i].id,src),back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
 
-$('discs').innerHTML=R.map((r,i)=>`<button data-i="${i}" style="--v:${r.vinyl};--l:${r.lab}" aria-label="${r.title}" title="${r.title}"><i></i></button>`).join('');
+$('discs').innerHTML=R.map((r,i)=>`<button data-i="${i}" style="--v:${r.vinyl};--l:${r.lab}" aria-label="${r.title}"><i></i></button>`).join('');
 document.addEventListener('click',e=>{
   pt=e.clientX||e.clientY?[e.clientX,e.clientY]:null;
   const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
