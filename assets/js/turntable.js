@@ -37,11 +37,11 @@ function show(r,page){
   const t=b.querySelector(page?'h1':'h2')||b.firstChild;t.id='ttl';t.tabIndex=-1;t.style.outline='none';return t;
 }
 
-// ---------- Sound: the record player's own noises, and an old dance band heard through the wall. ----------
+// ---------- Sound: the record player's own noises, and a 60s rock and roll band heard through the wall. ----------
 // The tune is original, written for this site (scripts/make-music.py), and the noises are made here, so nothing needs a licence or a credit.
 // On by default, but browsers allow sound only after a click: picking a record starts it. The button's choice is remembered.
 const MUSIC=.34,NOISES=.9; // volumes
-const STARTS=[0,98.18,54.55,141.82,32.73,76.36]; // each record drops in at a different part of the tune (seconds)
+const STARTS=[0,61.71,27.43,48,82.29,102.86]; // each record drops in at a different part of the tune (seconds)
 const sound=(()=>{
   let on=true,auto=true,cx=null,out,fx,room,crackle,file=null,src=null,playing=-1,turn=0,sleep=0;
   try{auto=localStorage.getItem('sound')!=='off'}catch(e){}
@@ -55,7 +55,7 @@ const sound=(()=>{
     const b=noise(7.3,(d,n)=>{let h=0;for(let i=0;i<n;i++){h+=.25*((Math.random()*2-1)-h);d[i]=h*.02}
       for(let k=0;k<60;k++){const p=Math.random()*(n-400)|0,a=.05+.5*Math.pow(Math.random(),5),w=8+Math.random()*40;for(let i=0;i<w*5;i++)d[p+i]+=a*(Math.random()*2-1)*Math.exp(-i/w)}});
     const s=cx.createBufferSource();s.buffer=b;s.loop=true;const f=cx.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.4;s.connect(f);f.connect(crackle);s.start();
-    file=fetch('/assets/audio/next-door.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>cx.decodeAudioData(a,ok,no))).catch(e=>{console.error('music',e);return null});
+    file=fetch('/assets/audio/house-party.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>cx.decodeAudioData(a,ok,no))).catch(e=>{console.error('music',e);return null});
   }
   const ramp=(g,v,s,at)=>{const t=at||cx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,s/3)};
   // one filtered burst of noise: frequency from → to, volume, length, attack
