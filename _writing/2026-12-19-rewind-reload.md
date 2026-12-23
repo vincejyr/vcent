@@ -2,6 +2,11 @@
 layout: writing-post
 title: "Rewind, reload: getting back to film"
 description: "How I got into photography, why I picked up a film camera again this year, and my favourite shots so far."
+image:
+  path: /assets/images/share/rewind-reload.jpg
+  width: 1200
+  height: 630
+  alt: "Canon EOS 500 film camera"
 date: 2026-12-19 17:15:00 +0000
 tags: ["photography"]
 permalink: "/writing/2026/12/19/rewind-reload/"
