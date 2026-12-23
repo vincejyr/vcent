@@ -20,7 +20,7 @@
 <html lang="en"{% unless is_home %} class="open full"{% endunless %}>
 <head>
   {% include head.html %}
-  <noscript><style>#tt-gl,.deckplay,#tt-music,.discs{display:none!important}{% if is_home %}.tt{overflow:auto;height:auto}.tt-intro,.tt-bins,.tt-foot{position:static;margin:24px}#tt-sections{display:block;max-width:680px;padding:24px}{% endif %}</style></noscript>
+  <noscript><style>#tt-gl,#tt-sound,.discs{display:none!important}{% if is_home %}.tt{overflow:auto;height:auto}.tt-intro,.tt-bins,.tt-foot{position:static;margin:24px}#tt-sections{display:block;max-width:680px;padding:24px}{% endif %}</style></noscript>
 </head>
 <body class="tt" data-home-title="{{ site.title | escape }} | {{ site.tagline | escape }}" data-site="{{ site.title | escape }}">
   <canvas id="tt-gl" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
     {% if is_home %}<h1>Oh hi, I’m <em>Vince.</em></h1>{% else %}<p class="hi">Oh hi, I’m <em>Vince.</em></p>{% endif %}
     <p id="tt-hint">I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.</p>
   </header>
-  <div class="deckplay" id="tt-deckplay"><button type="button" id="tt-music2" class="mus" aria-label="Play music"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="pl" d="M3 1.5v13l11-6.500z"/><path class="ps" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button><span id="tt-song"></span></div>
+  <button type="button" id="tt-sound" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9.200a4 4 0 0 1 0 5.600M18.200 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
   <nav class="tt-bins" id="tt-bins" aria-label="Main">
     <a href="#about" data-sec="about">About me</a>
     <a href="{{ '/writing/' | relative_url }}" data-sec="writing">Writing</a>
@@ -43,7 +43,7 @@
     <div class="tt-body" id="tt-body" tabindex="-1">{% unless is_home %}<div class="page">
 {{ content }}
 </div>{% endunless %}</div>
-    <div class="tt-np" role="region" aria-label="Now playing"><div class="disc" id="tt-npD" style="--v:{{ vinyl }};--l:{{ rec_label }}"></div><div class="tt-now"><b id="tt-npT">{{ page.title }}</b><div id="tt-npS"></div></div><button type="button" id="tt-music" class="mus" aria-label="Play music"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="pl" d="M3 1.5v13l11-6.500z"/><path class="ps" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button><nav class="discs" id="tt-discs" aria-label="Change record"></nav><a id="tt-home" href="{{ '/' | relative_url }}">Back to the crate</a></div>
+    <div class="tt-np" role="region" aria-label="Now playing"><div class="disc" id="tt-npD" style="--v:{{ vinyl }};--l:{{ rec_label }}"></div><div class="tt-now"><b id="tt-npT">{{ page.title }}</b></div><nav class="discs" id="tt-discs" aria-label="Change record"></nav><a id="tt-home" href="{{ '/' | relative_url }}">Back to the crate</a></div>
   </main>
   <div id="tt-wash"></div>
   {% if is_home %}<div id="tt-sections" hidden>

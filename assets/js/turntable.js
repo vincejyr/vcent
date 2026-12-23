@@ -10,7 +10,6 @@ const R=[
  {id:'work',title:'Work',side:'Private pressing',vinyl:'#8b8983',lab:'#A2321F',ink:'#F4F2ED',path:/^\/work\//,direct:'/work/'} // direct: skips the side panel
 ];
 const $=i=>document.getElementById('tt-'+i), root=document.documentElement;
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HOME=document.body.dataset.homeTitle,NAME=document.body.dataset.site;
 
@@ -30,7 +29,7 @@ const loadThree=()=>window.THREE?Promise.resolve():three||(three=new Promise((ok
 async function scene(){
   if(S||flat)return;
   try{await loadThree();S=build();if(cur>=0){S.swap(cur);S.sleep(covered())}}
-  catch(e){console.error(e);S=null;flat=true;$('gl').style.display='none';root.classList.add('flat');$('deckplay').style.transform='translate(calc(100vw - 64px),24px)'} // no WebGL: plain list of links
+  catch(e){console.error(e);S=null;flat=true;$('gl').style.display='none';root.classList.add('flat')} // no WebGL: plain list of links
 }
 function show(r,page){
   const b=$('body');b.innerHTML=`<div class="${page?'page':'sec'}">${page?page.html:document.querySelector(`#tt-sections>section[data-sec=${r.id}]`).innerHTML}</div>`;
@@ -38,27 +37,53 @@ function show(r,page){
   const t=b.querySelector(page?'h1':'h2')||b.firstChild;t.id='ttl';t.tabIndex=-1;t.style.outline='none';return t;
 }
 
-// ---------- Music: one song for the whole site. Off until the visitor turns it on, then it keeps playing on every page. ----------
-// The licence (CC BY 4.0) asks for the credit: title, artist and licence show wherever the song is playing. end = where the song goes quiet, so the loop has no gap.
-const SONG={file:'/assets/audio/forever-sky.mp3',name:'Forever Sky',by:'Scott Buckley',url:'https://www.scottbuckley.com.au/library/forever-sky',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',end:316.5,volume:.7};
-let tune=null,musicOn=false,fade=0;
-function ramp(to,then){ // timed, because iPhones ignore volume set by a page
-  clearInterval(fade);const from=tune.volume,t0=performance.now();
-  fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/400);tune.volume=from+(to-from)*k;if(k===1){clearInterval(fade);if(then)then()}},25); }
-function label(msg){
-  for(const b of[$('music'),$('music2')]){b.setAttribute('aria-label',(musicOn?'Pause ':'Play ')+SONG.name+' by '+SONG.by);b.classList.toggle('on',musicOn)}
-  const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
-  const credit=msg?esc(msg):musicOn?`<span>${a(SONG.url,SONG.name+' by '+SONG.by)}</span> <small>Released under ${a(SONG.licUrl,SONG.lic)}</small>`:'';
-  $('song').innerHTML=$('npS').innerHTML=credit;$('deckplay').classList.toggle('named',!!credit);
-}
-function musicFail(e){ if(e&&e.name==='AbortError')return;musicOn=false;label('Couldn’t play the song'); }
-$('music').onclick=$('music2').onclick=()=>{
-  if(!tune){tune=new Audio();tune.preload='auto';tune.loop=true;tune.volume=0;tune.src=SONG.file;
-    tune.addEventListener('timeupdate',()=>{if(tune.currentTime>SONG.end)tune.currentTime=0});tune.addEventListener('error',musicFail)}
-  musicOn=!musicOn;label();
-  if(musicOn){const p=tune.play();if(p)p.then(()=>ramp(SONG.volume)).catch(musicFail)}else ramp(0,()=>tune.pause());
-};
-label();
+// ---------- Sound: the record player's own noises, and an old dance band heard through the wall. ----------
+// The tune is original, written for this site (scripts/make-music.py), and the noises are made here, so nothing needs a licence or a credit.
+// On by default, but browsers allow sound only after a click: picking a record starts it. The button's choice is remembered.
+const MUSIC=.34,NOISES=.9; // volumes
+const STARTS=[0,98.18,54.55,141.82,32.73,76.36]; // each record drops in at a different part of the tune (seconds)
+const sound=(()=>{
+  let on=true,auto=true,cx=null,out,fx,room,crackle,file=null,src=null,playing=-1,turn=0,sleep=0;
+  try{auto=localStorage.getItem('sound')!=='off'}catch(e){}
+  const btn=$('sound'),show=()=>{btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'Turn sound off':'Turn sound on');btn.title=on?'Sound on':'Sound off'};
+  const noise=(s,f)=>{const n=cx.sampleRate*s|0,b=cx.createBuffer(1,n,cx.sampleRate),d=b.getChannelData(0);f(d,n);return b};
+  function open(){
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;cx=new C();
+    const g=(v,to)=>{const n=cx.createGain();n.gain.value=v;n.connect(to);return n};
+    out=g(1,cx.destination);fx=g(NOISES,out);room=g(0,out);crackle=g(0,out);
+    // surface noise: a faint hiss with ticks at random, looped
+    const b=noise(7.3,(d,n)=>{let h=0;for(let i=0;i<n;i++){h+=.25*((Math.random()*2-1)-h);d[i]=h*.02}
+      for(let k=0;k<60;k++){const p=Math.random()*(n-400)|0,a=.05+.5*Math.pow(Math.random(),5),w=8+Math.random()*40;for(let i=0;i<w*5;i++)d[p+i]+=a*(Math.random()*2-1)*Math.exp(-i/w)}});
+    const s=cx.createBufferSource();s.buffer=b;s.loop=true;const f=cx.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.4;s.connect(f);f.connect(crackle);s.start();
+    file=fetch('/assets/audio/next-door.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>cx.decodeAudioData(a,ok,no))).catch(e=>{console.error('music',e);return null});
+  }
+  const ramp=(g,v,s,at)=>{const t=at||cx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,s/3)};
+  // one filtered burst of noise: frequency from → to, volume, length, attack
+  const burst=(at,o)=>{const t=cx.currentTime+at,s=cx.createBufferSource(),f=cx.createBiquadFilter(),g=cx.createGain();
+    s.buffer=noise(o.len,(d,n)=>{for(let i=0;i<n;i++)d[i]=Math.random()*2-1});f.type=o.type||'bandpass';f.Q.value=o.q||.8;f.frequency.setValueAtTime(o.from,t);f.frequency.exponentialRampToValueAtTime(o.to||o.from,t+o.len);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+(o.att||.003));g.gain.exponentialRampToValueAtTime(.0005,t+o.len);s.connect(f);f.connect(g);g.connect(fx);s.start(t)};
+  const thump=(at,a,b,vol,len)=>{const t=cx.currentTime+at,s=cx.createOscillator(),g=cx.createGain();s.frequency.setValueAtTime(a,t);s.frequency.exponentialRampToValueAtTime(b,t+len);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(g);g.connect(fx);s.start(t);s.stop(t+len)};
+  const live=()=>on&&cx;
+  const stop=()=>{turn++;if(!cx)return;ramp(room,0,.09);ramp(crackle,0,.06);if(src){try{src.stop(cx.currentTime+.4)}catch(e){}src=null}};
+  const start=(i,at)=>{const my=++turn;ramp(crackle,.5,.12,cx.currentTime+at);
+    file.then(b=>{if(!b||my!==turn||!on)return;const t=cx.currentTime+.45;if(src)try{src.stop()}catch(e){}src=cx.createBufferSource();src.buffer=b;src.loop=true;src.connect(room);src.start(t,STARTS[i]%b.duration);ramp(room,MUSIC,2.2,t)})};
+  const A={
+    wake(){if(auto&&!on){on=true;show()}if(!on)return;if(!cx)open();if(cx&&cx.state!=='running'){clearTimeout(sleep);cx.resume().catch(()=>{})}}, // must run inside a click
+    lift(){playing=-1;if(live()){burst(0,{from:1500,len:.05,vol:.35});thump(0,150,70,.25,.09)}stop()},       // needle up
+    sleeve(at){if(live())burst(at||0,{from:1800,to:4200,q:.7,len:.42,att:.16,vol:.2})},                          // record out of, or into, its cover
+    platter(at){if(live()){thump(at||0,105,48,.7,.17);burst(at||0,{type:'lowpass',from:900,to:200,len:.12,vol:.4})}}, // record lands
+    motor(at){if(live()){burst(at||0,{from:2600,len:.025,vol:.4,q:2});thump(at||0,190,120,.2,.05)}},           // switch
+    drop(i,at){playing=i;at=at||0;if(!live())return;thump(at,120,45,.55,.2);burst(at,{type:'lowpass',from:3000,to:500,len:.16,vol:.4});burst(at+.09,{from:2400,len:.05,vol:.22});start(i,at)}, // needle down
+    quick(i){this.lift();this.sleeve(.12);this.platter(.5);this.drop(i,.8)}                                      // a change the visitor doesn't see
+  };
+  btn.onclick=()=>{on=!on;auto=on;try{localStorage.setItem('sound',on?'on':'off')}catch(e){}show();clearTimeout(sleep);
+    if(on){A.wake();if(cx){ramp(out,1,.1);A.motor();if(playing>=0)A.drop(playing,.15)}}
+    else if(cx){ramp(out,0,.25);stop();sleep=setTimeout(()=>cx.suspend(),500)}};
+  document.addEventListener('visibilitychange',()=>{if(!cx||!on)return;if(document.hidden)cx.suspend();else cx.resume().catch(()=>{})});
+  A.init=(i,deep)=>{playing=i;on=auto&&!deep;show()}; // on a page opened directly nothing can play yet, so the button says off
+  return A;
+})();
 
 // ---------- Reading: a section opens in the side panel (/#writing), a page opens full screen at its own address. ----------
 let cur=-1,art='',page=null,popped=false,busy=false,want='',last=null,pt=null;
@@ -83,7 +108,7 @@ function chrome(){ // everything around the page itself
   root.classList.toggle('open',cur>=0);root.classList.toggle('full',c);if(S)S.sleep(c);
   if(cur<0)return;
   $('bar').classList.toggle('deep',c);$('back').textContent=top()?'← Back to the crate':'← '+r.title;
-  $('npT').textContent=c?page.name:r.title;label();
+  $('npT').textContent=c?page.name:r.title;
   $('npD').style.cssText=`--v:${r.vinyl};--l:${r.lab}`;
   document.querySelectorAll('#tt-discs button').forEach((b,k)=>b.setAttribute('aria-current',k===cur));
 }
@@ -97,7 +122,7 @@ async function step(t){
   const was=covered(),old=cur;
   if(t.n)page=await getPage(t.n);else if(t.i>=0)await getSections();
   if(cur<0){
-    if(S){await S.load(t.i);S.view(true)}
+    if(S&&!calm){await S.load(t.i,sound);S.view(true)}else{if(S){S.load(t.i);S.view(true)}sound.quick(t.i)}
     if(t.n)await cover(R[t.i].vinyl,S?S.center():mid());
     cur=t.i;art=t.n;draw();
     if(t.n)await clear();
@@ -106,11 +131,11 @@ async function step(t){
     if(was){await scene();if(S)S.sleep(false)}
     root.classList.remove('open','full');
     if(was){ await wait(90);const p=S?S.center():mid();await washTo(circ(p,'150vmax'),circ(p,'0px'),480);wash.style.display='none';if(washAnim){washAnim.cancel();washAnim=null} }
-    if(S){S.view(false);await S.eject(old);}
+    if(S&&!calm){S.view(false);await S.eject(old,sound)}else{sound.lift();if(S){S.view(false);await S.eject(old)}}
     cur=-1;art='';document.title=HOME;if(S)S.sleep(false);const f=last||document.querySelectorAll('#tt-bins a')[old];f.focus({preventScroll:true});
   }else if(t.i!==cur){
-    if(was){ await cover(R[t.i].vinyl,pt||mid());if(!t.n)await scene();if(S)S.swap(t.i);cur=t.i;art=t.n;draw();await clear(); }
-    else{ root.classList.remove('open');if(S){S.view(false);await S.eject(old);await S.load(t.i);S.view(true)}cur=t.i;art=t.n;draw(); }
+    if(was){ sound.quick(t.i);await cover(R[t.i].vinyl,pt||mid());if(!t.n)await scene();if(S)S.swap(t.i);cur=t.i;art=t.n;draw();await clear(); }
+    else{ root.classList.remove('open');if(S){S.view(false);const x=calm?null:sound;if(!x)sound.quick(t.i);await S.eject(old,x);await S.load(t.i,x);S.view(true)}else sound.quick(t.i);cur=t.i;art=t.n;draw(); }
   }else{
     const b=$('body');b.style.opacity=0;await wait(140);if(!t.n)await scene();art=t.n;draw();b.style.opacity='';
   }
@@ -124,7 +149,7 @@ async function run(){
 const here=()=>location.pathname==='/'?(location.hash==='#work'?'/work/':location.hash):location.pathname+location.search;
 function nav(w,src){ popped=false;if(src)last=src;want=w;if(here()!==w){history.pushState(null,'',w[0]==='/'?w:'/'+w);if(window.posthog&&posthog.capture)posthog.capture('$pageview')}run(); }
 addEventListener('popstate',()=>{popped=true;want=here();run()});
-const play=(i,src)=>nav(R[i].direct||'#'+R[i].id,src),back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
+const play=(i,src)=>{sound.wake();nav(R[i].direct||'#'+R[i].id,src)},back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
 
 $('discs').innerHTML=R.map((r,i)=>`<button data-i="${i}" style="--v:${r.vinyl};--l:${r.lab}" aria-label="${r.title}"><i></i></button>`).join('');
 document.addEventListener('click',e=>{
@@ -147,9 +172,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0&&!document.querySelec
   want=here();const p=$('body').querySelector('.page');
   if(p){
     const t=parse(want);cur=t.i;art=t.n;page={title:document.title,name:h1(p,document.title)};chrome();
+    sound.init(cur,true);
     if(document.activeElement===document.body&&!location.hash)$('body').focus({preventScroll:true}); // so the arrow keys scroll it
     addEventListener('load',()=>setTimeout(()=>{getSections().catch(()=>{});for(const h of['/assets/js/three.min.js']){const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=h;document.head.append(l)}},1500));
-  }else await scene();
+  }else{sound.init(-1,!!want);await scene()}
   run();
 })();
 
@@ -252,7 +278,7 @@ function build(){
   let A,B;const home=new T.Vector3();
   function size(){
     W=innerWidth;H=innerHeight;narrow=W<=760;const low=H-$('bins').getBoundingClientRect().top;ren.setSize(W,H,false);
-    if(narrow){crate.position.set(0,0,5.9);A=frame([-2.6,0,-2,2.6,1.3,7.9],{l:14,r:14,t:136,b:low+52},0,.9);B=frame([-2.5,0,-2,2.5,1.2,2],{l:18,r:18,t:16,b:H*.64+76},0,.95)}
+    if(narrow){crate.position.set(0,0,5.9);A=frame([-2.6,0,-2,2.6,1.3,7.9],{l:14,r:14,t:136,b:low+12},0,.9);B=frame([-2.5,0,-2,2.5,1.2,2],{l:18,r:18,t:16,b:H*.64+18},0,.95)}
     else{crate.position.set(5,0,.1);const p=Math.min(580,W*.46);A=frame([-2.6,0,-2.1,6.9,2.9,2.2],{l:W*.04,r:W*.04,t:H*.13,b:low+14},.12,.74);B=frame([-2.6,0,-2,2.6,1.3,2],{l:W*.03,r:p+W*.03,t:H*.06,b:Math.max(H*.06,84)},-.3,.82)}
     home.copy(crate.position);dirty=2}
   addEventListener('resize',size);size();
@@ -269,12 +295,12 @@ function build(){
     else{const k=ease((t-.35)/.65);v.position.set(P0.x+(P1.x-P0.x)*k,0,P0.z+(P1.z-P0.z)*k);v.position.y=(P0.y+up)*(1-k)+P1.y*k+Math.sin(k*Math.PI)*.7;v.quaternion.copy(upr).slerp(flat,Math.min(1,k*1.25))}};
   const swing=(a,b,ms)=>go(ms,t=>{arm.rotation.y=a+(b-a)*ease(t)}),drop=(a,b)=>go(260,t=>{arm.rotation.x=a+(b-a)*t});
   const DOWN=.003;
-  async function load(i){
-    rate=plays++?.6:1;const r=recs[i];r.want=.9;await go(200,()=>{});ends(i);r.v.visible=true;await go(1150,t=>fly(i,t));r.want=0;
-    on=i;speedTo=1;led.emissiveIntensity=1.6;go(400,t=>shine.material.opacity=t*.55);await swing(arm.rotation.y,IN,520);await drop(UP,DOWN);playT=0}
-  async function eject(i){
-    const r=recs[i];await drop(arm.rotation.x,UP);speedTo=0;led.emissiveIntensity=0;go(300,t=>shine.material.opacity=.55*(1-t));await swing(arm.rotation.y,REST,480);
-    on=-1;r.want=.9;const a=spin.rotation.y%(Math.PI*2);flat.identity();ends(i);await go(900,t=>fly(i,1-t));r.v.visible=false;r.want=0}
+  async function load(i,a){ // a: the sounds to make on the way
+    rate=plays++?.6:1;const r=recs[i];r.want=.9;await go(200,()=>{});ends(i);r.v.visible=true;if(a)a.sleeve();await go(1150,t=>fly(i,t));r.want=0;if(a){a.platter();a.motor(.16)}
+    on=i;speedTo=1;led.emissiveIntensity=1.6;go(400,t=>shine.material.opacity=t*.55);await swing(arm.rotation.y,IN,520);await drop(UP,DOWN);if(a)a.drop(i);playT=0}
+  async function eject(i,a){
+    const r=recs[i];if(a)a.lift();await drop(arm.rotation.x,UP);speedTo=0;led.emissiveIntensity=0;go(300,t=>shine.material.opacity=.55*(1-t));await swing(arm.rotation.y,REST,480);
+    on=-1;r.want=.9;flat.identity();ends(i);if(a)a.sleeve(.5*rate);await go(900,t=>fly(i,1-t));r.v.visible=false;r.want=0}
 
   // Change the record while the page covers the deck
   function swap(i){
@@ -304,11 +330,7 @@ function build(){
     if(!live)return;
     crate.position.set(home.x+(narrow?0:openT*4),0,home.z+(narrow?openT*5:0));const L=(a,b)=>a+(b-a)*openT,az=L(A.az,B.az)+px*.16,el=L(A.el,B.el)+py*.08,m=L(A.m,B.m);
     tgt.copy(A.c).lerp(B.c,openT);cam.position.set(tgt.x+Math.sin(az)*Math.cos(el)*m,tgt.y+Math.sin(el)*m,tgt.z+Math.cos(az)*Math.cos(el)*m);cam.lookAt(tgt);
-    cam.setViewOffset(W,H,L(A.ox,B.ox),L(A.oy,B.oy),W,H);ren.render(sc,cam);
-    // keep the play button just under the turntable (on a phone's home screen, under the crate that stands in front of it)
-    V.set(0,0,2.05).project(cam);let X=(V.x+1)/2*W,Y=(1-V.y)/2*H+16;
-    if(narrow&&openT<1){V.set(0,0,2).applyMatrix4(crate.matrixWorld).project(cam);X+=((V.x+1)/2*W-X)*(1-openT);Y+=((1-V.y)/2*H+10-Y)*(1-openT)}
-    $('deckplay').style.transform=`translate(${Math.round(X-22)}px,${Math.round(Y)}px)`}
+    cam.setViewOffset(W,H,L(A.ox,B.ox),L(A.oy,B.oy),W,H);ren.render(sc,cam);}
   requestAnimationFrame(tick);
   return{load,eject,swap,center,resize:size,sleep(o){asleep=o;if(!o)dirty=2},view(o){openTo=o?1:0}};
 }
