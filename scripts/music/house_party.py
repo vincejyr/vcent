@@ -1,5 +1,5 @@
 # "House Party": an original early-60s style rock and roll instrumental, written and synthesised for vcent.in. No samples, no recordings.
-# Run: python3 scripts/make-music.py (needs numpy, scipy, ffmpeg), then move house-party.mp3 to assets/audio/
+# Run: python3 scripts/music/house_party.py (needs numpy, scipy, ffmpeg), then move house-party.mp3 to assets/audio/
 import numpy as np, subprocess
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile

@@ -1,13 +1,13 @@
 // Homepage turntable: pick a record, it plays, its section opens. Markup in _layouts/default.html, words in index.html.
 {
-// ---------- The records, in crate order. id matches data-sec in index.html; path is where the section's pages live. ----------
+// ---------- The records, in crate order. id matches data-sec in index.html; path is where the section's pages live; song is its file in assets/audio. ----------
 const R=[
- {id:'about',title:'About me',side:'The title track',vinyl:'#2F5D78',lab:'#F4F2ED',ink:'#1D1C1A'},
- {id:'writing',title:'Writing',side:'Side A',vinyl:'#17171a',lab:'#EFE8DA',ink:'#1D1C1A',path:/^\/writing\//},
- {id:'music',title:'Music Reviews',side:'Play it loud',vinyl:'#8E1B10',lab:'#17130F',ink:'#F4E9DA',path:/^\/music-reviews\//},
- {id:'photo',title:'Photography',side:'Shot on film',vinyl:'#C9791A',lab:'#F4F2ED',ink:'#1D1C1A',path:/^\/photography\//},
- {id:'projects',title:'Side projects',side:'The B-sides',vinyl:'#1C55A8',lab:'#F3C63B',ink:'#1D1C1A',path:/^\/(projects|newsletter)\//},
- {id:'work',title:'Work',side:'Private pressing',vinyl:'#8b8983',lab:'#A2321F',ink:'#F4F2ED',path:/^\/work\//,direct:'/work/'} // direct: skips the side panel
+ {id:'about',title:'About me',side:'The title track',song:'house-party',vinyl:'#2F5D78',lab:'#F4F2ED',ink:'#1D1C1A'},
+ {id:'writing',title:'Writing',side:'Side A',song:'post-punk',vinyl:'#17171a',lab:'#EFE8DA',ink:'#1D1C1A',path:/^\/writing\//},
+ {id:'music',title:'Music Reviews',side:'Play it loud',song:'heavy-metal',vinyl:'#8E1B10',lab:'#17130F',ink:'#F4E9DA',path:/^\/music-reviews\//},
+ {id:'photo',title:'Photography',side:'Shot on film',song:'house',vinyl:'#C9791A',lab:'#F4F2ED',ink:'#1D1C1A',path:/^\/photography\//},
+ {id:'projects',title:'Side projects',side:'The B-sides',song:'folk',vinyl:'#1C55A8',lab:'#F3C63B',ink:'#1D1C1A',path:/^\/(projects|newsletter)\//},
+ {id:'work',title:'Work',side:'Private pressing',song:'indie-rock',vinyl:'#8b8983',lab:'#A2321F',ink:'#F4F2ED',path:/^\/work\//,direct:'/work/'} // direct: skips the side panel
 ];
 const $=i=>document.getElementById('tt-'+i), root=document.documentElement;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -37,13 +37,12 @@ function show(r,page){
   const t=b.querySelector(page?'h1':'h2')||b.firstChild;t.id='ttl';t.tabIndex=-1;t.style.outline='none';return t;
 }
 
-// ---------- Sound: the record player's own noises, and a 60s rock and roll band heard through the wall. ----------
-// The tune is original, written for this site (scripts/make-music.py), and the noises are made here, so nothing needs a licence or a credit.
+// ---------- Sound: the record player's own noises, and a band heard through the wall: a different one for each record. ----------
+// The tunes are original, written for this site (scripts/music/), and the noises are made here, so nothing needs a licence or a credit.
 // On by default, but browsers allow sound only after a click: picking a record starts it. The button's choice is remembered.
 const MUSIC=.34,NOISES=.9; // volumes
-const STARTS=[0,61.71,27.43,48,82.29,102.86]; // each record drops in at a different part of the tune (seconds)
 const sound=(()=>{
-  let on=true,auto=true,cx=null,out,fx,room,crackle,file=null,src=null,playing=-1,turn=0,sleep=0;
+  let on=true,auto=true,cx=null,out,fx,room,crackle,file=null,cued=-1,src=null,flicked=0,playing=-1,turn=0,sleep=0;
   try{auto=localStorage.getItem('sound')!=='off'}catch(e){}
   const btn=$('sound'),show=()=>{btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'Turn sound off':'Turn sound on');btn.title=on?'Sound on':'Sound off'};
   const noise=(s,f)=>{const n=cx.sampleRate*s|0,b=cx.createBuffer(1,n,cx.sampleRate),d=b.getChannelData(0);f(d,n);return b};
@@ -55,8 +54,10 @@ const sound=(()=>{
     const b=noise(7.3,(d,n)=>{let h=0;for(let i=0;i<n;i++){h+=.25*((Math.random()*2-1)-h);d[i]=h*.02}
       for(let k=0;k<60;k++){const p=Math.random()*(n-400)|0,a=.05+.5*Math.pow(Math.random(),5),w=8+Math.random()*40;for(let i=0;i<w*5;i++)d[p+i]+=a*(Math.random()*2-1)*Math.exp(-i/w)}});
     const s=cx.createBufferSource();s.buffer=b;s.loop=true;const f=cx.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.4;s.connect(f);f.connect(crackle);s.start();
-    file=fetch('/assets/audio/house-party.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>cx.decodeAudioData(a,ok,no))).catch(e=>{console.error('music',e);return null});
   }
+  const cue=i=>{ // load a record's song; only the latest is kept in memory
+    if(cued===i&&file)return;cued=i;file=fetch('/assets/audio/'+R[i].song+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>cx.decodeAudioData(a,ok,no))).catch(e=>{console.error('music',e);if(cued===i)cued=-1;return null});
+  };
   const ramp=(g,v,s,at)=>{const t=at||cx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,s/3)};
   // one filtered burst of noise: frequency from → to, volume, length, attack
   const burst=(at,o)=>{const t=cx.currentTime+at,s=cx.createBufferSource(),f=cx.createBiquadFilter(),g=cx.createGain();
@@ -66,10 +67,13 @@ const sound=(()=>{
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(g);g.connect(fx);s.start(t);s.stop(t+len)};
   const live=()=>on&&cx;
   const stop=()=>{turn++;if(!cx)return;ramp(room,0,.09);ramp(crackle,0,.06);if(src){try{src.stop(cx.currentTime+.4)}catch(e){}src=null}};
-  const start=(i,at)=>{const my=++turn;ramp(crackle,.5,.12,cx.currentTime+at);
-    file.then(b=>{if(!b||my!==turn||!on)return;const t=cx.currentTime+.45;if(src)try{src.stop()}catch(e){}src=cx.createBufferSource();src.buffer=b;src.loop=true;src.connect(room);src.start(t,STARTS[i]%b.duration);ramp(room,MUSIC,2.2,t)})};
+  const start=(i,at)=>{const my=++turn;cue(i);ramp(crackle,.5,.12,cx.currentTime+at);
+    file.then(b=>{if(!b||my!==turn||!on)return;const t=cx.currentTime+.45;if(src)try{src.stop()}catch(e){}src=cx.createBufferSource();src.buffer=b;src.loop=true;src.connect(room);src.start(t);ramp(room,MUSIC,2.2,t)})};
   const A={
-    wake(){if(auto&&!on){on=true;show()}if(!on)return;if(!cx)open();if(cx&&cx.state!=='running'){clearTimeout(sleep);cx.resume().catch(()=>{})}}, // must run inside a click
+    wake(i){if(auto&&!on){on=true;show()}if(!on)return;if(!cx)open();if(cx&&cx.state!=='running'){clearTimeout(sleep);cx.resume().catch(()=>{})}if(cx&&i>=0)cue(i)}, // must run inside a click
+    flick(i){ // sifting through the crate: a fingertip on a cardboard edge, a little different for each record
+      const now=performance.now();if(!live()||cx.state!=='running'||now-flicked<45)return;flicked=now;const k=1+(i-2.5)*.05+Math.random()*.08;
+      burst(.01,{from:2300*k,to:1100*k,q:.9,len:.055,att:.006,vol:.13});burst(.038,{from:3600*k,to:2400*k,q:1.2,len:.03,vol:.05});thump(.014,210*k,130*k,.05,.045)},
     lift(){playing=-1;if(live()){burst(0,{from:1500,len:.05,vol:.35});thump(0,150,70,.25,.09)}stop()},       // needle up
     sleeve(at){if(live())burst(at||0,{from:1800,to:4200,q:.7,len:.42,att:.16,vol:.2})},                          // record out of, or into, its cover
     platter(at){if(live()){thump(at||0,105,48,.7,.17);burst(at||0,{type:'lowpass',from:900,to:200,len:.12,vol:.4})}}, // record lands
@@ -80,6 +84,8 @@ const sound=(()=>{
   btn.onclick=()=>{on=!on;auto=on;try{localStorage.setItem('sound',on?'on':'off')}catch(e){}show();clearTimeout(sleep);
     if(on){A.wake();if(cx){ramp(out,1,.1);A.motor();if(playing>=0)A.drop(playing,.15)}}
     else if(cx){ramp(out,0,.25);stop();sleep=setTimeout(()=>cx.suspend(),500)}};
+  // browsers keep a page silent until its first click or key press, wherever that is
+  for(const e of['pointerup','keydown'])document.addEventListener(e,x=>{if(on&&!cx&&!btn.contains(x.target))A.wake()});
   document.addEventListener('visibilitychange',()=>{if(!cx||!on)return;if(document.hidden)cx.suspend();else cx.resume().catch(()=>{})});
   A.init=(i,deep)=>{playing=i;on=auto&&!deep;show()}; // on a page opened directly nothing can play yet, so the button says off
   return A;
@@ -149,7 +155,7 @@ async function run(){
 const here=()=>location.pathname==='/'?(location.hash==='#work'?'/work/':location.hash):location.pathname+location.search;
 function nav(w,src){ popped=false;if(src)last=src;want=w;if(here()!==w){history.pushState(null,'',w[0]==='/'?w:'/'+w);if(window.posthog&&posthog.capture)posthog.capture('$pageview')}run(); }
 addEventListener('popstate',()=>{popped=true;want=here();run()});
-const play=(i,src)=>{sound.wake();nav(R[i].direct||'#'+R[i].id,src)},back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
+const play=(i,src)=>{sound.wake(i);nav(R[i].direct||'#'+R[i].id,src)},back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
 
 $('discs').innerHTML=R.map((r,i)=>`<button data-i="${i}" style="--v:${r.vinyl};--l:${r.lab}" aria-label="${r.title}"><i></i></button>`).join('');
 document.addEventListener('click',e=>{
@@ -311,7 +317,7 @@ function build(){
   // Pointer
   const ray=new T.Raycaster(),m2=new T.Vector2();let hot=-1;
   const hit=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(m2,cam);const h=ray.intersectObjects(pick)[0];return h?h.object.userData.i:-1};
-  const heat=i=>{if(i===hot)return;hot=i;cv.style.cursor=i>=0?'pointer':'';document.querySelectorAll('#tt-bins a').forEach((b,k)=>b.classList.toggle('hot',k===i));$('hint').textContent=i>=0?`Play ${R[i].title}`:'I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.';dirty=2};
+  const heat=i=>{if(i===hot)return;hot=i;if(i>=0)sound.flick(i);cv.style.cursor=i>=0?'pointer':'';document.querySelectorAll('#tt-bins a').forEach((b,k)=>b.classList.toggle('hot',k===i));$('hint').textContent=i>=0?`Play ${R[i].title}`:'I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.';dirty=2};
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/W-.5;my=e.clientY/H-.5;if(cur<0&&!busy)heat(hit(e));else heat(-1);dirty=2});
   cv.addEventListener('pointerleave',()=>heat(-1));
   cv.addEventListener('click',e=>{if(busy)return;if(cur>=0){crate();return}const i=hit(e);if(i>=0){heat(-1);play(i,document.querySelectorAll('#tt-bins a')[i])}});
