@@ -20,7 +20,7 @@
 <html lang="en"{% unless is_home %} class="open full"{% endunless %}>
 <head>
   {% include head.html %}
-  <noscript><style>#tt-gl,#tt-sound,.discs{display:none!important}{% if is_home %}.tt{overflow:auto;height:auto}.tt-intro,.tt-bins,.tt-foot{position:static;margin:24px}#tt-sections{display:block;max-width:680px;padding:24px}{% endif %}</style></noscript>
+  <noscript><style>#tt-gl,#tt-sound{display:none!important}{% if is_home %}.tt{overflow:auto;height:auto}.tt-intro,.tt-bins,.tt-foot{position:static;margin:24px}#tt-sections{display:block;max-width:680px;padding:24px}{% endif %}</style></noscript>
 </head>
 <body class="tt" data-home-title="{{ site.title | escape }} | {{ site.tagline | escape }}" data-site="{{ site.title | escape }}">
   <canvas id="tt-gl" aria-hidden="true"></canvas>
@@ -39,11 +39,22 @@
   </nav>
   <div class="tt-foot">{% include footer.html %}</div>
   <main class="tt-panel" id="tt-panel" aria-labelledby="ttl">
-    <div class="tt-bar{% unless is_home %} deep{% endunless %}" id="tt-bar"><a id="tt-back" class="pill" href="{{ sec_url | relative_url }}">&larr; {{ sec_name }}</a><button type="button" id="tt-next" class="pill">Next record</button></div>
+    <div class="tt-bar{% unless is_home %} deep{% endunless %}" id="tt-bar"><a id="tt-back" class="pill" href="{{ sec_url | relative_url }}">&larr; {{ sec_name }}</a><button type="button" id="tt-next" class="pill">Next record</button>
+      <details class="tt-change" id="tt-change" style="--v:{{ vinyl }};--l:{{ rec_label }}"><summary class="pill"><i class="disc"></i><span class="long">Change record</span><span class="short">Records</span></summary>
+        <nav aria-label="Change record">
+          <a href="{{ '/#about' | relative_url }}" data-sec="about"{% if sec == "about" %} aria-current="true"{% endif %} style="--v:#2F5D78;--l:#F4F2ED"><i class="disc"></i>About me</a>
+          <a href="{{ '/writing/' | relative_url }}" data-sec="writing"{% if sec == "writing" %} aria-current="true"{% endif %} style="--v:#17171a;--l:#EFE8DA"><i class="disc"></i>Writing</a>
+          <a href="{{ '/music-reviews/' | relative_url }}" data-sec="music"{% if sec == "music" %} aria-current="true"{% endif %} style="--v:#8E1B10;--l:#17130F"><i class="disc"></i>Music Reviews</a>
+          <a href="{{ '/photography/' | relative_url }}" data-sec="photo"{% if sec == "photo" %} aria-current="true"{% endif %} style="--v:#C9791A;--l:#F4F2ED"><i class="disc"></i>Photography</a>
+          <a href="{{ '/projects/' | relative_url }}" data-sec="projects"{% if sec == "projects" %} aria-current="true"{% endif %} style="--v:#1C55A8;--l:#F3C63B"><i class="disc"></i>Side projects</a>
+          <a href="{{ '/work/' | relative_url }}" data-sec="work"{% if sec == "work" %} aria-current="true"{% endif %} style="--v:#8b8983;--l:#A2321F"><i class="disc"></i>Work</a>
+          <a class="home" href="{{ '/' | relative_url }}">Back to the crate</a>
+        </nav>
+      </details>
+    </div>
     <div class="tt-body" id="tt-body" tabindex="-1">{% unless is_home %}<div class="page">
 {{ content }}
 </div>{% endunless %}</div>
-    <div class="tt-np" role="region" aria-label="Now playing"><div class="disc" id="tt-npD" style="--v:{{ vinyl }};--l:{{ rec_label }}"></div><div class="tt-now"><b id="tt-npT">{{ page.title }}</b></div><nav class="discs" id="tt-discs" aria-label="Change record"></nav><a id="tt-home" href="{{ '/' | relative_url }}">Back to the crate</a></div>
   </main>
   <div id="tt-wash"></div>
   {% if is_home %}<div id="tt-sections" hidden>

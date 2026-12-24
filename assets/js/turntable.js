@@ -9,7 +9,7 @@ const R=[
  {id:'projects',title:'Side projects',side:'The B-sides',song:'folk',vinyl:'#1C55A8',lab:'#F3C63B',ink:'#1D1C1A',path:/^\/(projects|newsletter)\//},
  {id:'work',title:'Work',side:'Private pressing',song:'indie-rock',vinyl:'#8b8983',lab:'#A2321F',ink:'#F4F2ED',path:/^\/work\//,direct:'/work/'} // direct: skips the side panel
 ];
-const $=i=>document.getElementById('tt-'+i), root=document.documentElement;
+const $=i=>document.getElementById('tt-'+i), root=document.documentElement, menu=$('change');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HOME=document.body.dataset.homeTitle,NAME=document.body.dataset.site;
 
@@ -114,9 +114,8 @@ function chrome(){ // everything around the page itself
   root.classList.toggle('open',cur>=0);root.classList.toggle('full',c);if(S)S.sleep(c);
   if(cur<0)return;
   $('bar').classList.toggle('deep',c);$('back').textContent=top()?'← Back to the crate':'← '+r.title;
-  $('npT').textContent=c?page.name:r.title;
-  $('npD').style.cssText=`--v:${r.vinyl};--l:${r.lab}`;
-  document.querySelectorAll('#tt-discs button').forEach((b,k)=>b.setAttribute('aria-current',k===cur));
+  menu.style.cssText=`--v:${r.vinyl};--l:${r.lab}`;
+  menu.querySelectorAll('[data-sec]').forEach(a=>a.dataset.sec===r.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
 }
 function draw(){ // put the current state on the page
   document.title=art?page.title:cur<0?HOME:R[cur].title+' | '+NAME;
@@ -157,7 +156,8 @@ function nav(w,src){ popped=false;if(src)last=src;want=w;if(here()!==w){history.
 addEventListener('popstate',()=>{popped=true;want=here();run()});
 const play=(i,src)=>{sound.wake(i);nav(R[i].direct||'#'+R[i].id,src)},back=()=>nav(cur>=0&&!top()?'#'+R[cur].id:''),crate=()=>nav('');
 
-$('discs').innerHTML=R.map((r,i)=>`<button data-i="${i}" style="--v:${r.vinyl};--l:${r.lab}" aria-label="${r.title}"><i></i></button>`).join('');
+// the Change record menu closes on a choice, a click elsewhere, or Escape
+document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('a')))menu.open=false});
 document.addEventListener('click',e=>{
   pt=e.clientX||e.clientY?[e.clientX,e.clientY]:null;
   const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -169,9 +169,8 @@ document.addEventListener('click',e=>{
   if(u.pathname==='/'){e.preventDefault();crate();return}
   if(R.some(r=>r.path&&r.path.test(u.pathname+'/'))){e.preventDefault();nav(u.pathname+u.search)}
 });
-$('discs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};
 $('next').onclick=()=>play((cur+1)%R.length);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0&&!document.querySelector('.lightbox.is-open'))back()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus();return}if(e.key==='Escape'&&cur>=0&&!document.querySelector('.lightbox.is-open'))back()},true);
 
 // ---------- Start: at the crate, or on the page the visitor came for ----------
 (async()=>{

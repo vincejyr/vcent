@@ -2,7 +2,7 @@
 html:has(.tt),.tt{height:100%}
 .tt{overflow:hidden;font:16px/1.55 var(--sans)}
 :where(.tt) button{font:inherit;color:inherit;cursor:pointer}
-.tt .tt-panel>*,.tt-now{min-width:0}
+.tt .tt-panel>*{min-width:0}
 .tt :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #tt-sections{display:none}
 #tt-gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
@@ -34,25 +34,21 @@ html:has(.tt),.tt{height:100%}
 .tt-panel>*{width:var(--pw)}
 .open .tt-panel{transform:translateX(calc(100vw - var(--pw)));visibility:visible;transition-delay:0s}
 .full .tt-panel{transform:none}.full .tt-panel>*{width:100%}
-.full #tt-next{display:none}.tt-np{flex:none;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,40px);background:var(--ink);color:var(--paper)}
-.tt-panel:not(#x) .discs,#tt-home{display:none}.full .tt-panel:not(#x) .discs{display:flex}.full #tt-home{display:flex}
+.full #tt-next{display:none}.tt-change{display:none}.full .tt-change{display:block}
 /* sound on / off: top right of the window on every page */
 #tt-sound{position:fixed;z-index:3;right:clamp(18px,4vw,56px);top:clamp(18px,4vh,40px);display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--ink);transition:right .4s,top .4s,border-color .15s}
 #tt-sound:hover{border-color:currentColor}#tt-sound svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #tt-sound .x,.off .w{display:none}.off .x{display:inline!important}#tt-sound.off{color:var(--muted)}
 .open #tt-sound{right:20px;top:14px}.open .tt-bar{padding-right:74px}
-.tt-panel:not(#x) .tt-np{display:none}.full .tt-panel:not(#x) .tt-np{display:flex}
-.disc,.discs i{border-radius:50%;background:radial-gradient(circle,var(--ink) 0 4%,var(--l) 5% 34%,transparent 35%),repeating-radial-gradient(circle,rgba(255,255,255,.14) 0 1px,transparent 1px 4px),conic-gradient(from 30deg,transparent 0 8%,rgba(255,255,255,.4) 13%,transparent 19% 58%,rgba(255,255,255,.3) 63%,transparent 69%),var(--v);box-shadow:0 0 0 1px rgba(128,128,128,.45)}
-.disc{flex:none;width:48px;height:48px;animation:sp 2.4s linear infinite}@keyframes sp{to{rotate:360deg}}
-.tt-now{flex:1;line-height:1.3;overflow:hidden}.tt-now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt-now b{font:500 var(--fs-body)/1.3 var(--serif)}
-.discs{display:flex}.discs button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}.discs i{width:28px;height:28px;transition:scale .2s}.discs button:hover i,.discs [aria-current=true] i{scale:1.3}.tt-np :focus-visible{outline-color:var(--paper);outline-offset:-3px}
-/* the section's name above its record, on mouse hover and keyboard focus */
-.discs button{position:relative}
-.discs button::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 18px);left:50%;translate:-50% 4px;padding:5px 10px;white-space:nowrap;font-size:var(--fs-small);line-height:1.4;color:var(--paper);background:var(--ink);border-radius:4px;opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
-.discs button:focus-visible::after{opacity:1;translate:-50% 0}
-@media(hover:hover){.discs button:hover::after{opacity:1;translate:-50% 0}}
-#tt-home{flex:none;color:inherit;text-decoration:none;align-items:center;min-height:44px;border-radius:22px;border:1px solid currentColor;background:none;padding:0 16px;font-size:var(--fs-ui)}
-.tt-bar{display:flex;justify-content:space-between;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule)}
+.disc{flex:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,var(--ink) 0 4%,var(--l) 5% 34%,transparent 35%),repeating-radial-gradient(circle,rgba(255,255,255,.14) 0 1px,transparent 1px 4px),conic-gradient(from 30deg,transparent 0 8%,rgba(255,255,255,.4) 13%,transparent 19% 58%,rgba(255,255,255,.3) 63%,transparent 69%),var(--v);box-shadow:0 0 0 1px rgba(128,128,128,.45)}
+/* Change record: the menu at the top of a full page */
+.tt-change{position:relative}.tt-change summary{gap:10px;padding-left:12px;cursor:pointer;list-style:none;white-space:nowrap}.tt-change summary::-webkit-details-marker{display:none}
+.tt-change summary .disc{width:24px;height:24px}.tt-change[open] summary{border-color:currentColor}.tt-change .short{display:none}
+.tt-change nav{position:absolute;z-index:4;right:0;top:calc(100% + 8px);width:240px;padding:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);font-size:var(--fs-ui)}
+.tt-change nav a{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;color:var(--ink);text-decoration:none}
+.tt-change nav a:hover,.tt-change nav [aria-current]{background:color-mix(in srgb,var(--ink) 9%,transparent)}.tt-change nav a:focus-visible{outline-offset:-3px}
+.tt-change nav .home{margin-top:8px;border-top:1px solid var(--rule)}
+.tt-bar{position:relative;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule)}
 .pill{display:inline-flex;align-items:center;color:inherit;text-decoration:none;min-height:44px;border:1px solid var(--rule);border-radius:22px;background:none;padding:0 16px;font-size:var(--fs-ui)}
 .pill:hover{color:inherit;border-color:currentColor}
 #tt-body,#tt-body:focus-visible{outline:none}
@@ -73,16 +69,14 @@ html:has(.tt),.tt{height:100%}
 /* another page of the site, full screen: styled by style.css like the page itself */
 .page{font:400 var(--fs-body)/1.6 var(--serif);padding-bottom:64px}.page header .back-link,.page .project-head .back-link{display:none}
 @media(max-width:760px){
- .tt-now{display:contents}.tt-now b{flex:1}
  .tt-foot .site-footer .wrap{flex-direction:column}
  .tt-bins{flex-wrap:wrap;bottom:52px;gap:0;padding:0 8px}.tt-bins a{padding:0 10px}
 
  :root{--pw:100vw}.tt-panel{top:auto;height:64%;transform:translateY(102%);border-radius:18px 18px 0 0;transition:transform .5s cubic-bezier(.2,.8,.2,1),height .45s,visibility 0s .5s}
  .open .tt-bar{padding:14px 64px 14px 14px;gap:6px}.tt-bar .pill{padding:0 12px;white-space:nowrap}.open #tt-sound{right:14px}.open:not(.full) #tt-sound{top:calc(36% + 14px)}.open .tt-panel{transform:none}.full .tt-panel{height:100%;border-radius:0}
- .tt-np{flex-wrap:wrap;gap:4px 10px;padding:8px 14px}.disc{width:42px;height:42px}.discs{order:4;width:100%;justify-content:space-between}#tt-home{padding:0 13px}
- .discs button::after{bottom:calc(100% + 64px)}.discs button:first-child::after{left:36px}
+ .tt-change .long{display:none}.tt-change .short{display:inline}
  .sec{padding:22px 20px 40px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .flat .tt-bins{top:0;bottom:0;height:max-content;flex-direction:column;align-items:center}.flat .tt-bins a{font:400 var(--fs-sub)/1.3 var(--serif)}
-@media print{html,.tt{height:auto}.tt{overflow:visible}#tt-gl,.tt-intro,#tt-sound,.tt-bins,.tt-foot,.tt-bar,.tt-panel:not(#x) .tt-np{display:none!important}.tt-panel,.full .tt-panel{position:static;width:auto;height:auto;display:block}.tt-body{overflow:visible}}
+@media print{html,.tt{height:auto}.tt{overflow:visible}#tt-gl,.tt-intro,#tt-sound,.tt-bins,.tt-foot,.tt-bar{display:none!important}.tt-panel,.full .tt-panel{position:static;width:auto;height:auto;display:block}.tt-body{overflow:visible}}
