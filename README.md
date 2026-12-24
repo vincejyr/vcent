@@ -9,6 +9,9 @@ Personal site, migrated from Squarespace to Jekyll for GitHub Pages.
 - `photography.html`, `newsletter.html` — standalone pages
 - `_writing/`, `_music-reviews/` — Jekyll collections for the two post
   sections, each rendered by its own layout in `_layouts/`
+- Yearly best-of lists use `layout: best-of` (`_layouts/best-of.html`): an
+  intro, then one numbered block per album with cover, Bandcamp link and
+  review. To start a new year, copy the newest list and swap the contents
 - `writing/index.html`, `music-reviews/index.html` — section listing pages
 - `assets/images/` — all images self-hosted (downloaded from Squarespace's
   CDN during migration, since the CDN may stop working after the

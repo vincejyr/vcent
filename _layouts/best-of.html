@@ -1,0 +1,22 @@
+---
+layout: default
+---
+{%- comment -%}
+  Yearly best-of lists. The post holds a <div class="bo-intro">, then one <section class="bo-item"> per album,
+  counting down from 10. Copy the newest list to start the next one.
+{%- endcomment -%}
+{%- assign intro = content | split: '<section class="bo-item">' | first -%}
+<article class="wrap bo">
+  <div class="bo-top">
+    <header>
+      <a class="back-link" href="{{ '/music-reviews/' | relative_url }}">&larr; Music reviews</a>
+      <p class="kicker">Album of the year</p>
+      <h1>{{ page.title }}</h1>
+      <p class="bo-date">{{ site.author }} &middot; <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time></p>
+    </header>
+    {{ intro }}
+  </div>
+  {{ content | remove_first: intro }}
+
+  {% include review-foot.html %}
+</article>

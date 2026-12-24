@@ -1,0 +1,22 @@
+  <footer class="article-foot">
+    {% include tag-list.html %}
+    <nav class="pager" aria-label="More reviews">
+      {% if page.previous %}
+      <a class="prev" href="{{ page.previous.url | relative_url }}">
+        <span class="label">&larr; Previous</span>
+        <span class="title">{{ page.previous.title }}</span>
+      </a>
+      {% else %}<span></span>{% endif %}
+      {% if page.next %}
+      <a class="next" href="{{ page.next.url | relative_url }}">
+        <span class="label">Next &rarr;</span>
+        <span class="title">{{ page.next.title }}</span>
+      </a>
+      {% else %}
+      <a class="next" href="{{ '/music-reviews/' | relative_url }}">
+        <span class="label">Back to</span>
+        <span class="title">All reviews &rarr;</span>
+      </a>
+      {% endif %}
+    </nav>
+  </footer>
