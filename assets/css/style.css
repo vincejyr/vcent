@@ -754,7 +754,7 @@ figcaption,
   z-index: 1000;
   flex-direction: column;
   padding: 16px 16px 24px;
-  background: rgba(20, 19, 17, 0.96);
+  background: #141311;
 }
 
 .lightbox.is-open { display: flex; }
