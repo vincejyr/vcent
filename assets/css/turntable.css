@@ -5,13 +5,13 @@ html:has(.tt),.tt{height:100%}
 .tt .tt-panel>*{min-width:0}
 .tt :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #tt-sections{display:none}
-#tt-gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#tt-gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;opacity:0;transition:opacity .7s}#tt-gl.ready{opacity:1}
 .tt-intro{position:fixed;left:clamp(18px,4vw,56px);top:clamp(18px,4vh,40px);max-width:min(660px,calc(100vw - 36px));pointer-events:none;transition:opacity .4s}
 .tt-intro h1,.tt-intro .hi{padding-right:48px;font:400 var(--fs-panel)/1.05 var(--serif);margin:0 0 10px}
 .tt-intro em{color:var(--accent)}
-.tt-intro #tt-hint{margin:0;text-wrap:balance;font:400 var(--fs-body)/1.45 var(--serif);color:var(--muted)}
+.tt-intro #tt-hint{margin:0;text-wrap:balance;font:400 var(--fs-body)/1.45 var(--serif);color:var(--ink-2)}
 .tt-bins{position:fixed;left:0;right:0;bottom:20px;margin:auto;width:max-content;max-width:100%;display:flex;gap:4px;justify-content:center;transition:opacity .4s}
-.tt-bins a{display:flex;align-items:center;color:var(--ink);text-decoration:none;min-height:44px;padding:0 14px;font-size:var(--fs-ui);border-bottom:2px solid transparent}
+.tt-bins a{display:flex;align-items:center;color:var(--ink);text-decoration:none;min-height:44px;padding:0 14px;font-size:var(--fs-ui);border-bottom:2px solid transparent;text-shadow:0 0 3px var(--paper),0 0 8px var(--paper),0 0 14px var(--paper)}
 .tt-bins a:hover,.tt-bins a.hot{border-color:var(--accent)}
 .open .tt-intro,.open .tt-bins,.open .tt-foot{opacity:0;pointer-events:none;visibility:hidden}
 /* _includes/footer.html: along the bottom of the homepage, and at the end of About me */
@@ -36,7 +36,7 @@ html:has(.tt),.tt{height:100%}
 .full .tt-panel{transform:none}.full .tt-panel>*{width:100%}
 .full #tt-next{display:none}.tt-change{display:none}.full .tt-change{display:block}
 /* sound on / off: top right of the window on every page */
-#tt-sound{position:fixed;z-index:3;right:clamp(18px,4vw,56px);top:clamp(18px,4vh,40px);display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--ink);transition:right .4s,top .4s,border-color .15s}
+#tt-sound{position:fixed;z-index:3;right:clamp(18px,4vw,56px);top:clamp(18px,4vh,40px);display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:50%;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);transition:right .4s,top .4s,border-color .15s}
 #tt-sound:hover{border-color:currentColor}#tt-sound svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #tt-sound .x,.off .w{display:none}.off .x{display:inline!important}#tt-sound.off{color:var(--muted)}
 .tt:has(.lightbox.is-open) #tt-sound{visibility:hidden} /* the photo viewer has its close button there */
