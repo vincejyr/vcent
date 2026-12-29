@@ -82,7 +82,6 @@ const sound=(()=>{
     purr(){if(!live())return;const t=cx.currentTime+.02,L=3.6,s=cx.createBufferSource(),f=cx.createBiquadFilter(),g=cx.createGain(); // Ozzy, when petted
       s.buffer=noise(L,(d,n)=>{let y=0;for(let i=0;i<n;i++){const u=i/cx.sampleRate,br=u%1.8<.95?1:.72,ph=u*(br===1?25:22.5)%1;y+=.09*((Math.random()*2-1)-y);d[i]=y*Math.exp(-ph*5.5)*br*4}});
       f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.35);g.gain.setValueAtTime(.55,t+L-.8);g.gain.linearRampToValueAtTime(0,t+L);s.connect(f);f.connect(g);g.connect(fx);s.start(t)},
-    knock(v){if(live()&&cx.state==='running'){thump(0,150,62,.34*v,.13);burst(0,{type:'lowpass',from:900,to:240,len:.07,vol:.3*v});if(src&&v>.5){const p=src.playbackRate,t=cx.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(.94,t,.03);p.setTargetAtTime(1,t+.12,.09)}}}, // the turntable is bumped: the music dips with it
     rustle(v){const now=performance.now();if(!live()||cx.state!=='running'||now-rustled<90)return;rustled=now;burst(0,{from:3200+Math.random()*1800,to:2200,q:.7,len:.10+Math.random()*.08,att:.03,vol:.07*v})},
     shutter(){if(live()){burst(0,{from:3400,len:.02,vol:.34,q:1.5});thump(0,320,180,.12,.04);burst(.075,{from:2600,len:.03,vol:.26,q:1.5})}},
     beat(){return src&&live()&&cx.state==='running'&&cx.currentTime>began?(cx.currentTime-began)*R[cued].bpm/60:-1},
@@ -199,22 +198,22 @@ function build(){
   #define PCSS
   float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   vec2 vogel(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.39996323+a;return r*vec2(cos(t),sin(t));}
-  float softShadow(sampler2D m,vec3 c){
+  float softShadow(sampler2D m,vec3 c,bool quick){int A=quick?${small?5:7}:${small?10:16},B=quick?${small?10:15}:${small?16:40};
     float a=ign(gl_FragCoord.xy)*6.2831853,z=0.,n=0.;
-    for(int i=0;i<${small?10:16};i++){float d=unpackRGBAToDepth(texture2D(m,c.xy+vogel(i,${small?10:16}.,a)*.016));if(d<c.z-.0012){z+=d;n++;}}
+    for(int i=0;i<16;i++){if(i>=A)break;float d=unpackRGBAToDepth(texture2D(m,c.xy+vogel(i,float(A),a)*.016));if(d<c.z-.0012){z+=d;n++;}}
     if(n<.5)return 1.;
     float w=clamp((c.z-z/n)*.15,.0007,.015),s=0.;
-    for(int i=0;i<${small?16:40};i++)s+=step(c.z-w*.09,unpackRGBAToDepth(texture2D(m,c.xy+vogel(i,${small?16:40}.,a)*w)));
-    return s/${small?16:40}.;}
+    for(int i=0;i<40;i++){if(i>=B)break;s+=step(c.z-w*.09,unpackRGBAToDepth(texture2D(m,c.xy+vogel(i,float(B),a)*w)));}
+    return s/float(B);}
   float leaf(vec2 p,vec2 o,float a,float l){p-=o;float c=cos(a),s=sin(a);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y)/vec2(l,l*.36);return 1.-smoothstep(.55,1.35,length(p));}
   float window(vec2 u){
     vec2 p=(u-.5)*24.;p=vec2(p.x*.93+p.y*.36,-p.x*.36+p.y*.93);
     float w=1.;for(int i=-2;i<=2;i++)w*=1.-.8*(1.-smoothstep(.12,.62,abs(p.x-float(i)*5.4-1.2)));
     w*=1.-.8*(1.-smoothstep(.12,.62,abs(p.y+4.6)));w*=1.-.8*(1.-smoothstep(.12,.62,abs(p.y-3.4)));
     float l=0.;for(int i=0;i<9;i++){float f=float(i);l=max(l,leaf(p,vec2(5.2+sin(f*2.1)*2.6,6.2-f*.95+cos(f*1.7)*.7),.7+sin(f*3.3)*1.1,1.25+.35*sin(f*5.)));}
-    return w*(1.-.72*l);}`).replace('#if defined( SHADOWMAP_TYPE_PCF )','return mix(1.,window(shadowCoord.xy),shadowRadius)*softShadow(shadowMap,shadowCoord.xyz);\n\t\t#if defined( SHADOWMAP_TYPE_PCF )');
-  const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-  ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.outputEncoding=T.sRGBEncoding; ren.shadowMap.enabled=true; ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;
+    return w*(1.-.72*l);}`).replace('#if defined( SHADOWMAP_TYPE_PCF )','return mix(1.,window(shadowCoord.xy),fract(shadowRadius))*softShadow(shadowMap,shadowCoord.xyz,shadowRadius>1.);\n\t\t#if defined( SHADOWMAP_TYPE_PCF )');
+  const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+  const sharp=()=>Math.min(devicePixelRatio||1,2);ren.setPixelRatio(sharp()); ren.outputEncoding=T.sRGBEncoding; ren.shadowMap.enabled=true; ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;
   ren.toneMapping=T.ACESFilmicToneMapping;
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,100);
   // What shiny things reflect: a room with a tall window on the left
@@ -233,9 +232,9 @@ function build(){
   const put=(g,m,p,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;p.add(o);return o};
   const cyl=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n||64);
   const lathe=(pts,n)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),n||96);
-  const texs=[],tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;const go=()=>{const g=c.getContext('2d');g.clearRect(0,0,w,h);draw(g,w,h);t.needsUpdate=true};go();texs.push(go);return t};
+  const texs=[],tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=16;const go=()=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);draw(g,w,h);t.needsUpdate=true};go();texs.push(go);return t};
   const ready=new T.LoadingManager(()=>{dirty=2;cv.classList.add('ready')});setTimeout(()=>cv.classList.add('ready'),4000);
-  const surf=(f,rx,ry,col)=>{const t=new T.TextureLoader(ready).load('/assets/images/turntable/'+f,()=>{dirty=2});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(col)t.encoding=T.sRGBEncoding;return t};
+  const surf=(f,rx,ry,col)=>{const t=new T.TextureLoader(ready).load('/assets/images/turntable/'+f,()=>{dirty=2});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=16;if(col)t.encoding=T.sRGBEncoding;return t};
   const nrm=k=>new T.Vector2(k,k);
   const rounded=(w,d,h,r,bv)=>{bv=bv||.04;const s=new T.Shape(),a=w/2-bv,b=d/2-bv;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
     const g=new T.ExtrudeGeometry(s,{depth:h-bv*2,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:5,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,bv,0);return g};
@@ -254,9 +253,10 @@ function build(){
   const table=mat('#fff',.62,0,{map:surf('table.jpg',6.2,6.2,1),normalMap:surf('table-n.jpg',6.2,6.2),normalScale:nrm(.4),envMapIntensity:.55});
   const floor=new T.Mesh(new T.PlaneGeometry(80,80),table);floor.rotation.x=-Math.PI/2;floor.position.set(1.3,0,.9);floor.receiveShadow=true;sc.add(floor);
   // Daylight or evening, following the visitor's light or dark setting
+  let shade=.5; // how strongly the window and leaves show; 1 more asks for quick shadows
   const night=matchMedia('(prefers-color-scheme:dark)'),mood=()=>{const n=night.matches;
     table.color=lin(n?'#5f4a38':'#f6e4ca');table.roughness=n?.48:.6;table.envMapIntensity=n?.26:.34;
-    sun.color.set(n?'#ffbd78':'#ffeccf');sun.intensity=n?1.75:2.5;sun.shadow.radius=n?.75:.5;hemi.intensity=n?.05:.16;hemi.color.set(n?'#8fa0c0':'#f4f1ea');ren.toneMappingExposure=n?.74:.92;dirty=2};
+    sun.color.set(n?'#ffbd78':'#ffeccf');sun.intensity=n?1.75:2.5;shade=n?.75:.5;hemi.intensity=n?.05:.16;hemi.color.set(n?'#8fa0c0':'#f4f1ea');ren.toneMappingExposure=n?.74:.92;dirty=2};
 
   const grain=surf('grain-n.jpg',3,3),hide=surf('leather-n.jpg',3,3);
   // Turntable
@@ -332,7 +332,7 @@ function build(){
 
   // Record covers and labels
   const photo=new Image(),me=new Image();
-  const cover=(r,i)=>tex(768,768,(g,w)=>{
+  const cover=(r,i)=>tex(small?768:1152,small?768:1152,(g,w)=>{g.setTransform(w/768,0,0,w/768,0,0);w=768;g.imageSmoothingQuality='high';
     const F=(t,x,y,s,c,al,it)=>{g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.font=`${it?'italic ':''}500 ${s}px Newsreader, Georgia, serif`;g.fillText(t,x,y)};
     if(r.id==='about'){g.fillStyle='#4d6473';g.fillRect(0,0,w,w);if(me.complete&&me.naturalWidth)g.drawImage(me,0,0,w,w);F('About me',38,70,68,'#FBF9F4')}
     if(r.id==='writing'){g.fillStyle='#F1EADB';g.fillRect(0,0,w,w);F('Writing',38,70,68,'#1D1C1A');g.fillStyle='#A2321F';g.beginPath();g.arc(384,470,215,0,7);g.fill();F('“',384,770,620,'#F1EADB','center')}
@@ -372,7 +372,7 @@ function build(){
     for(const x of[-1.68,1.68])for(const z of[-1.83,1.83])slat(.16,1.24,.16,x,.62,z); }
   const pick=[],recs=R.map((r,i)=>{
     const h=new T.Group();h.position.set((i%2?.05:-.05),.12,1.5-i*.66);h.rotation.x=-.2;crate.add(h);
-    const edge=mat('#e9e2d4',.9,0),s=put(new T.BoxGeometry(3.1,3.1,.07),[edge,edge,edge,edge,mat('#fff',.5,0,{map:cover(r,i),envMapIntensity:.45,normalMap:grain,normalScale:nrm(.18)}),edge],h,0,1.55,0);s.userData.i=i;pick.push(s);
+    const edge=mat('#e9e2d4',.9,0),s=put(new T.BoxGeometry(3.1,3.1,.07),[edge,edge,edge,edge,mat('#fff',.5,0,{map:cover(r,i),envMapIntensity:.45,normalMap:grain,normalScale:nrm(.07)}),edge],h,0,1.55,0);s.userData.i=i;pick.push(s);
     const v=new T.Group(),side=mat(r.vinyl,.3,.1),face=vinyl(disc(r));
     put(cyl(1.46,1.46,.035,96).rotateY(Math.PI/2),[side,face,side],v);
     v.visible=false;sc.add(v);return{h,s,v,lift:0,want:0};
@@ -382,7 +382,7 @@ function build(){
   if(document.fonts&&document.fonts.load)Promise.all(['500 60px Newsreader','500 24px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(()=>{texs.forEach(f=>f());dirty=2}).catch(()=>{});
 
   // Camera: fit the scene into the free part of the window
-  let W=1,H=1,narrow=false,openT=0,openTo=0,dirty=2,mx=0,my=0,px=0,py=0;
+  let W=1,H=1,narrow=false,openT=0,openTo=0,dirty=2,mx=0,my=0;
   const V=new T.Vector3(),dirH=new T.Vector3(),tgt=new T.Vector3();
   const frame=(b,ins,az,el)=>{ // b: box corners, ins: px insets
     const c=new T.Vector3((b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2),d=new T.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
@@ -402,50 +402,60 @@ function build(){
     home.copy(crate.position);dirty=2}
   addEventListener('resize',size);size();mood();night.addEventListener?night.addEventListener('change',mood):night.addListener(mood);
 
-  // Ozzy comes by: he strolls along the front of the table, sits down to watch the pointer, and leaves again
-  let oz=null;const cat={mode:'away',t:0,dir:1,x:0,cyc:0,w:0,sit:0,look:0,tilt:0,up:1,yaw:0,wait:3,blink:0,next:3,purr:0,glance:0,gd:0,gt:.3,ear:[0,0],twitch:2,back:'',hold:0,happy:0,wave:0,roll:0,rt:0,bop:0,hop:9};
-  let seat=0; // 0: by the crate, 1: by the player, while a section is open
-  const lane=()=>narrow&&!seat?8.16:2.72,spot=()=>seat?(narrow?.7:.9):narrow?.5:2.95,size1=()=>narrow&&!seat?.42:.68;
+  // Ozzy: filmed once in Blender (scripts/ozzy), played back here on his own small canvas, so the scene behind him never has to be redrawn.
+  // He walks in, sits down, looks about, and leaves again; touch him and he stops to look at you.
+  const oc=document.createElement('canvas'),og=oc.getContext('2d');oc.id='tt-cat';oc.setAttribute('aria-hidden','true');cv.after(oc);
+  let oz=null,seat=0; // seat 0: by the crate, 1: by the player, while a section is open
+  const cat={mode:'away',t:0,wait:2.5,dir:1,x:0,clip:'walk',f:0,shown:'',stay:0,purr:0,ask:'',back:'',hold:0,sharpAt:0};
+  const lane=()=>narrow&&!seat?8.05:2.85,spot=()=>seat?(narrow?.7:.9):narrow?.5:2.75,big=()=>narrow&&!seat?.40:.66;
   const edge=d=>{for(let x=0;x<16;x+=.25){V.set(d*x,.6,lane()).project(cam);if(Math.abs(V.x)>1)return d*x}return d*16};
-  const settle=(a,b,k)=>a+(b-a)*Math.min(1,k);
-  if(!/[?&]nocat/.test(location.search))Promise.all([fetch('/assets/images/turntable/ozzy.bin').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}),window.ozzy||new Promise((ok,no)=>{const x=document.createElement('script');x.src='/assets/js/ozzy.js';x.onload=ok;x.onerror=no;document.head.append(x)})]).then(([b])=>{
-    const o=window.ozzy(T,b,small);o.root=new T.Group();o.root.add(o.cat);o.cat.position.x=-1;o.shade=contact(o.root,3.0,1.15,.5,.1,0,1);o.root.visible=false;sc.add(o.root);
-    o.body=new T.Mesh(new T.BoxGeometry(3.4,2.8,1.2),new T.MeshBasicMaterial({visible:false}));o.body.position.set(.3,1.4,0);o.root.add(o.body);oz=o;
-    if(calm){cat.mode='sit';cat.sit=1;cat.x=spot();cat.yaw=-.75;stroll(16);dirty=2}}).catch(e=>console.error('cat',e));
-  function stroll(dt){
-    const s=dt/1000,c=cat;c.t+=s;
-    if(seat!==openTo){ // the view changed: on a phone he is out of the picture now, elsewhere he gets up and comes back to the better seat
-      if(c.mode==='away'){seat=openTo;c.wait=Math.min(c.wait,c.t+3)}
-      else if(narrow){if(Math.abs(openT-openTo)<.05){c.mode='away';c.t=0;c.wait=3;seat=openTo;oz.root.visible=false;return true}}
-      else if(c.mode==='sit')c.stay=Math.min(c.stay,c.t+2.5);else if(c.mode==='in'&&(openTo?.9-c.x:2.95-c.x)*c.dir>.6)seat=openTo}
-    const k=size1(),end=c.dir>0?0:Math.PI;
-    if(c.mode==='away'){if(c.t<c.wait)return false;c.mode='in';c.t=0;c.x=edge(-c.dir)-c.dir*3*k;c.yaw=end;c.sit=0;c.w=1;c.up=1;oz.root.visible=true}
-    let go=1;
-    if(c.mode==='in'){const left=(spot()-c.x)*c.dir;go=Math.min(1,Math.max(.34,left/.95));if(left<.04){c.mode='sit';c.t=0;c.stay=16+Math.random()*10}}
-    if(c.mode==='sit'){go=0;if(c.t>c.stay&&!calm){c.mode='up';c.t=0}}
-    if(c.mode==='stop'){go=0;if(c.t>c.stay){c.mode=c.back;c.t=c.mode==='out'?0:c.t}} // someone touched him: he stands still and looks at them
-    if(c.mode==='up'){go=0;if(c.t>1.3){c.mode='out';c.t=0}}
-    if(c.mode==='out'){go=Math.min(1,.15+c.t*.8);if((c.x-edge(c.dir))*c.dir>3*k){c.mode='away';c.t=0;c.wait=18+Math.random()*16;c.dir*=-1;oz.root.visible=false;return true}}
-    c.w=settle(c.w,go>.02?Math.min(1,.35+go*1.1):0,s*6);c.sit=c.mode==='sit'&&c.w<.25?Math.min(1,c.sit+s/1.05):Math.max(0,c.sit-s/.85);c.up=settle(c.up,c.mode==='sit'?0:1,s*2.5);
-    const v=2.35*go*(c.mode==='sit'||c.mode==='stop'?0:1);c.x+=v*k*s*c.dir;c.cyc+=v*s/oz.stride;
-    c.yaw=settle(c.yaw,c.mode==='sit'?end-c.dir*(narrow?.95:.7):c.mode==='stop'?end-c.dir*.6:end,s*(c.mode==='sit'?1.6:c.mode==='stop'?5:2.2));
-    // cats don't track smoothly: he picks something to look at (the pointer, you, the record), turns quickly, holds it, then picks again
-    const h=V.set(c.x,2.0*k,lane());dirH.copy(cam.position).sub(h).normalize();const face=(x,z)=>{const q=Math.atan2(-z,x)-c.yaw;return Math.atan2(Math.sin(q),Math.cos(q))};
-    if(c.mode==='stop'||c.purr>0||c.wave>0){c.gd=face(dirH.x,dirH.z);c.gt=c.mode==='stop'?.42:.5;c.glance=.5;c.hold=.5}
-    c.glance-=s;const far=Math.abs(mx-(c.mx||0))+Math.abs(my-(c.my||0))>.16;
-    if(c.glance<0||far&&c.mode==='sit'&&c.glance<c.hold-.35){c.mx=mx;c.my=my;const r=Math.random();
-      if(c.mode==='sit'||c.mode==='up'){if(on>=0&&r<.22){c.gd=face(PX-c.x,-lane());c.gt=.18}else if(!far&&r>.86){c.gd=(Math.random()-.5)*1.6;c.gt=.4}else{c.gd=face(dirH.x+mx*2.4,dirH.z);c.gt=Math.max(.2,Math.min(.85,.60-my*.6))}c.hold=1.4+Math.random()*3.2;c.rt=Math.random()<.5?(Math.random()<.5?-1:1)*(.10+Math.random()*.12):0}
-      else{const at=r<.45;c.gd=at?face(dirH.x,dirH.z)*.72:0;c.gt=at?.30:-.02;c.hold=at?.9+Math.random():1.2+Math.random()*1.6;c.rt=0}c.glance=c.hold}
-    c.look=settle(c.look,Math.max(-1.1,Math.min(1.1,-c.gd/1.07)),s*(c.mode==='sit'?7:4.5));c.tilt=settle(c.tilt,c.gt,s*6);
-    c.twitch-=s;if(c.twitch<0){c.twitch=1.5+Math.random()*4.5;c.which=Math.random()<.5?0:1;c.tw=.28}c.tw=Math.max(0,(c.tw||0)-s);for(const e of[0,1])c.ear[e]=settle(c.ear[e],c.tw>.1&&c.which===e?1:0,s*22);
-    c.next-=s;if(c.next<0){c.blink=.26;c.next=1.8+Math.random()*3.6}c.blink=Math.max(0,c.blink-s);c.purr=Math.max(0,c.purr-s);c.wave=Math.max(0,c.wave-s);
-    c.happy=settle(c.happy,c.purr>0?1:0,s*9);c.roll=settle(c.roll,c.purr>0?.14*Math.sin(now0*3.2):c.rt,s*6);
-    const b=c.mode==='sit'&&c.sit>.9&&!c.wave?sound.beat():-1;c.bop=settle(c.bop,b>=0?1:0,s*2);if(b>=0)c.beat=b;else c.beat=(c.beat||0)+s*1.6; // with music on, he nods along
-    oz.lids(c.blink>0?Math.sin(c.blink/.26*Math.PI):0,c.happy,c.look*.3);
-    c.hop+=s;const jump=c.hop<.42?Math.sin(c.hop/.42*Math.PI):0,land=c.hop>.42&&c.hop<.72?Math.sin((c.hop-.42)/.3*Math.PI):0,q1=1+.07*jump-.09*land;
-    oz.root.position.set(c.x,0,lane());oz.cat.position.y=jump*.42;oz.cat.scale.set(1/Math.sqrt(q1),q1,1/Math.sqrt(q1));oz.root.scale.setScalar(k);oz.side=c.dir;oz.root.rotation.y=c.yaw;oz.shade.scale.set(1-.42*c.sit,1+.15*c.sit,1);
-    oz.pose(now0,c.cyc,c.w,c.sit,c.look,c.tilt,c.up*.55+.12,c.ear,{roll:c.roll,wave:c.wave>0?Math.min(1,c.wave/.35,(1.9-c.wave)/.3):0,bop:c.bop*(1-c.happy),beat:c.beat*.5});return true}
-  let now0=0;
+  if(!/[?&]nocat/.test(location.search))(async()=>{
+    const dir='/assets/images/turntable/ozzy/',set=small?'s':'l',r=await fetch(dir+'ozzy.json');if(!r.ok)throw new Error(r.status);const J=await r.json(),S=J[set],get=async n=>{const c=S.clips[n],b=await(await fetch(dir+set+'-'+n+'.webp?'+J.v)).blob();c.img=await createImageBitmap(b)};
+    const o={S,has:n=>!!(S.clips[n]&&S.clips[n].img),n:c=>S.clips[c].n};
+    if(calm){await get('idle');cat.mode='seat';cat.clip='idle';cat.x=spot();oz=o;dirty=1;return}
+    for(const n of['walk','sit','idle'])await get(n);oz=o;for(const n of Object.keys(S.clips))if(!o.has(n))await get(n)})().catch(e=>console.error('cat',e));
+  const RATE={walk:27,stopA:24,stopB:24,stand:13,standhappy:24,sit:22,idle:14,side:24,up:24,tilt:24,happy:24,wave:20,nod:20};
+  let at=null; // his place on screen: feet, pixels per unit
+  const place=()=>{const k=big();V.set(cat.x,0,lane()).project(cam);const x=(V.x+1)/2*W,y=(1-V.y)/2*H;V.set(cat.x+1,0,lane()).project(cam);const p=Math.hypot((V.x+1)/2*W-x,(1-V.y)/2*H-y)*k;at={x,y,p}};
+  const petting=e=>{if(!oz||cat.mode==='away'||!at)return false;const x=(e.clientX-at.x)/at.p*cat.dir,y=(at.y-e.clientY)/at.p,s=cat.mode==='seat';return s?Math.hypot((x-.15)/.95,(y-1.0)/1.25)<1:Math.hypot((x-.1)/1.75,(y-.95)/1.05)<1};
+  const notice=()=>{const c=cat;if(calm||!oz)return;if((c.mode==='in'||c.mode==='out')&&oz.has('stand')&&oz.has('stopB')){c.ask='stop'}else if(c.mode==='stand')c.stay=Math.min(8,Math.max(c.stay,c.t+1.6));else if(c.mode==='seat'){c.stay=Math.max(c.stay,c.t+4);if(was!=='cat'&&c.clip==='idle')c.ask='tilt'}};
+  const pet=()=>{const c=cat;if(calm||!oz)return;notice();c.purr=3.4;c.stay=Math.max(c.stay,c.t+6);if(c.mode==='seat')c.ask=Math.random()<.35?'wave':'happy'};
+  function ozzy(dt,moved){
+    if(!oz)return;const c=cat,s=dt/1000,k=big();c.t+=s;c.purr=Math.max(0,c.purr-s);
+    if(!calm){
+      if(seat!==openTo){ // the view changed: on a phone he is out of the picture, elsewhere he gets up and comes back to the better seat
+        if(c.mode==='away'||narrow){if(c.mode!=='away'){c.mode='away';c.t=0;c.wait=3}else c.wait=Math.min(c.wait,c.t+2.5);seat=openTo}
+        else if(c.mode==='seat')c.stay=Math.min(c.stay,c.t+1.5);else if(c.mode==='in'&&((openTo?.9:2.75)-c.x)*c.dir>1.6*k)seat=openTo}
+      if(c.mode==='away'){oc.style.display='none';c.shown='';if(c.t<c.wait||moved)return;c.mode='in';c.t=0;c.clip='walk';c.f=0;c.x=edge(-c.dir)-c.dir*2.4*k;c.ask=''}
+      if(c.ask&&c.ask!=='stop'&&!oz.has(c.ask))c.ask='';const n=oz.n(c.clip),p=c.f;let step=s*RATE[c.clip],back=c.back===c.clip;
+      const go=(clip,f)=>{c.clip=clip;c.f=f||0;c.hold=0;c.back=''};
+      if(c.mode==='in'||c.mode==='out'){
+        c.f+=step;c.x+=step/24*1.806*k*c.dir;const cross=q=>p<q&&c.f>=q; // a step is 24 frames; he can only stop with his feet in the right place
+        if(c.ask==='stop'&&(cross(12)||cross(24))){const B=cross(12);c.ask='';c.home=c.mode;c.mode='stand';c.t=0;c.stay=2.8;go(B?'stopB':'stopA');c.half=B}
+        else if(c.mode==='in'&&cross(24)&&(spot()-c.x)*c.dir<.55*k){c.mode='seat';c.t=0;c.stay=18+Math.random()*12;go('sit')}
+        else if(c.f>=24)c.f-=24;
+        if(c.mode==='out'&&(c.x-edge(c.dir))*c.dir>3*k){c.mode='away';c.t=0;c.wait=14+Math.random()*14;c.dir*=-1}
+      }else if(c.mode==='stand'){
+        if(c.clip.startsWith('stop')){c.f+=back?-step:step;if(!back&&c.f>=n)go('stand');else if(back&&c.f<0){c.mode=c.home;c.t=0;go('walk',c.half?12:0)}}
+        else if(c.clip==='stand'){c.f+=step;if(c.purr>.4&&oz.has('standhappy')&&(c.f%n<2||c.f%n>n-2))go('standhappy');else if(c.t>c.stay&&c.f>=n){go(c.half?'stopB':'stopA',7);c.back=c.clip}else if(c.f>=n)c.f-=n;else if(c.purr>.4||c.t>c.stay)c.f+=step*2}
+        else{c.f=back?c.f-step:Math.min(n-1,c.f+step);if(!back&&c.f>=n-1&&c.purr<=0)c.back=c.clip;if(back&&c.f<0)go('stand')}
+      }else if(c.mode==='seat'){
+        if(c.clip==='sit'){c.f+=back?-step:step;if(!back&&c.f>=n)go('idle');else if(back&&c.f<0){c.mode='out';c.t=0;go('walk')}}
+        else if(c.clip==='idle'||c.clip==='nod'){
+          const b=sound.beat(),leave=c.t>c.stay;if(c.clip==='nod'&&b>=0)c.f=b*.5%1*n;else c.f+=step*(c.ask||leave?3:1);const end=c.clip==='nod'&&b>=0?c.f<p:c.f>=n;
+          if(end){if(c.ask&&oz.has(c.ask)){go(c.ask);c.ask=''}else if(leave)go('sit',15),c.back='sit';else if(b>=0&&oz.has('nod')&&(c.clip==='nod'||Math.random()<.7))c.clip='nod',c.f=0;
+            else{const up=my<at.y/H-.5-.25,fwd=(mx-(at.x/W-.5))*c.dir>.06,r=Math.random(),q=r<.38?'':fwd&&r<.8?'side':up&&r<.8?'up':r<.55?'tilt':r<.7?'side':'';if(q&&oz.has(q))go(q);else go('idle')}}
+        }else if(c.clip==='wave'){c.f+=step;if(c.f>=n)go(c.purr>1&&oz.has('happy')?'happy':'idle')}
+        else{ // look somewhere, hold it, look back
+          if(back){c.f-=step;if(c.f<0)go('idle')}else if(c.f<n-1)c.f=Math.min(n-1,c.f+step);else{c.hold+=s;if(c.clip==='happy'?c.purr<=0:c.ask||c.hold>1.1+c.stay%1.6)c.back=c.clip}}
+      }
+      if(c.mode==='away'){oc.style.display='none';c.shown='';return}
+    }else if(!moved&&c.shown)return;
+    // put the frame on screen: redrawn only when the frame changes, otherwise just moved
+    place();const S=oz.S,C=S.clips[c.clip],f=Math.max(0,Math.min(C.n-1,Math.floor(c.f))),z=at.p/S.ppu,q=Math.min(devicePixelRatio||1,2),key=c.clip+f+c.dir+z.toFixed(3);
+    if(key!==c.shown){const w=Math.ceil(C.w*z*q),h=Math.ceil(C.h*z*q);if(oc.width!==w||oc.height!==h){oc.width=w;oc.height=h;oc.style.width=w/q+'px';oc.style.height=h/q+'px'}
+      og.setTransform(c.dir,0,0,1,c.dir<0?w:0,0);og.clearRect(0,0,w,h);og.imageSmoothingQuality='high';og.drawImage(C.img,f%C.cols*C.w,(f/C.cols|0)*C.h,C.w,C.h,0,0,w,h);if(!c.shown)oc.style.display='block';c.shown=key}
+    const ax=(S.origin[0]-C.x)*z,ay=(S.origin[1]-C.y)*z;oc.style.transform=`translate3d(${(at.x-(c.dir>0?ax:C.w*z-ax)).toFixed(2)}px,${(at.y-ay).toFixed(2)}px,0)`}
 
   // Tweens
   let rate=1,plays=0,asleep=false;
@@ -475,61 +485,67 @@ function build(){
   // Pointer
   const ray=new T.Raycaster(),m2=new T.Vector2();let hot=-1;
   const hit=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(m2,cam);const h=ray.intersectObjects(pick)[0];return h?h.object.userData.i:-1};
-  // Things that react to a touch: the turntable rocks on its feet, leaves swing, the camera clicks, and Ozzy stops to look at whoever touched him
-  const proxy=(o,w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);o.add(m);return m},deckB=proxy(deck,5,1.1,4,0,.55,0),slrB=proxy(slr,1.5,1.05,1.1,0,.52,.2);
-  const petting=()=>under()==='cat',under=()=>{const l=[deckB];if(slr.visible)l.push(slrB);if(oz&&oz.root.visible)l.push(oz.body);const h=ray.intersectObjects(l)[0];return!h?'':h.object===deckB?'deck':h.object===slrB?'slr':'cat'}; // after hit()
-  const rock={x:0,z:0,vx:0,vz:0,on:false},click1={v:0,y:0};let swaying=false,was='',lx=0,ly=0,lt=0,bumped=0;
-  const bump=(dx,dy,k)=>{if(calm)return;const l=Math.hypot(dx,dy)||1;rock.vz-=dx/l*k*1.8;rock.vx+=dy/l*k*1.8;rock.on=true};
+  // Things that react to a touch: the platter turns under a finger, leaves swing, the camera clicks, and Ozzy stops to look at whoever touched him
+  const proxy=(o,w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);o.add(m);return m},discB=new T.Mesh(new T.CylinderGeometry(1.7,1.7,.2,32),new T.MeshBasicMaterial({visible:false})),deckB=proxy(deck,5,.8,4,0,.4,0),slrB=proxy(slr,1.5,1.05,1.1,0,.52,.2);discB.position.set(PX,.95,0);deck.add(discB);
+  const under=()=>{const l=[discB,deckB];if(slr.visible)l.push(slrB);const h=ray.intersectObjects(l)[0];return!h?'':h.object===discB?'disc':h.object===slrB?'slr':'deck'}; // after hit()
+  const click1={v:0,y:0};let swaying=false,was='',lx=0,ly=0,lt=0,nudge=0;
+  const turn=(e,k)=>{ // push the platter the way the finger moves
+    if(calm)return;const[x,y]=center(),rx=e.clientX-x,ry=(e.clientY-y)*1.4,l=Math.hypot(rx,ry)||1,t=((e.clientX-lx)*-ry+(e.clientY-ly)*rx)/l;nudge=Math.max(-2.2,Math.min(2.2,nudge-t*k))};
   const brush=(x,y,dx,dy,R1,k)=>{if(calm||!plant.visible)return 0;let n=0;plant.updateWorldMatrix(true,true);const c=Math.cos(plant.rotation.y),s=Math.sin(plant.rotation.y);for(const f of leaves){V.setFromMatrixPosition(f.l.matrixWorld).project(cam);const ex=(V.x+1)/2*W-x,ey=(1-V.y)/2*H-y,d=Math.hypot(ex,ey);if(d>R1)continue;const a=(1-d/R1)*k,wx=(dx===null?ex/R1*40:dx)*a,wz=(dy===null?ey/R1*40:dy)*a,qx=wx*c-wz*s,qz=wx*s+wz*c;f.vz-=qx;f.vx+=qz;n++}if(n)swaying=true;return n};
   const spring=dt=>{ // small steps, so that a slow frame can't make it jump
-    let busy1=false;for(let n=Math.ceil(dt/6),h=dt/1000/n,i=0;i<n;i++){
-      if(rock.on)for(const a of['x','z']){rock['v'+a]+=(-1500*rock[a]-7*rock['v'+a])*h;rock[a]+=rock['v'+a]*h}
+    for(let n=Math.ceil(dt/6),h=dt/1000/n,i=0;i<n;i++){
       if(swaying)for(const f of leaves)for(const a of['x','z']){f['v'+a]+=(-f.k*f[a]-3.2*f['v'+a])*h;f[a]+=f['v'+a]*h;if(Math.abs(f[a])>.42){f[a]=Math.sign(f[a])*.42;f['v'+a]*=-.2}}
       if(click1.y||click1.v){click1.v+=(-900*click1.y-22*click1.v)*h;click1.y+=click1.v*h}}
-    if(rock.on){const e=Math.abs(rock.x)+Math.abs(rock.z);if(e+(Math.abs(rock.vx)+Math.abs(rock.vz))*.03<.0004){rock.x=rock.z=rock.vx=rock.vz=0;rock.on=false}
-      deck.rotation.set(rock.x,0,rock.z);deck.position.set(-rock.z*1.2,Math.abs(rock.z)*2+Math.abs(rock.x)*1.5,rock.x*1.2);arm.position.y=1.27+Math.min(.05,e*1.4);busy1=true}
-    if(swaying){let e=0;for(const f of leaves){f.piv.rotation.set(f.x,0,f.z);f.l.rotation.x=f.tilt+f.vx*.035-f.vz*.02;e+=Math.abs(f.x)+Math.abs(f.z)+(Math.abs(f.vx)+Math.abs(f.vz))*.1}if(e<.02){swaying=false;for(const f of leaves){f.x=f.z=f.vx=f.vz=0;f.piv.rotation.set(0,0,0);f.l.rotation.x=f.tilt}}busy1=true}
-    if(click1.y||click1.v){if(Math.abs(click1.y)+Math.abs(click1.v)*.03<.0005)click1.y=click1.v=0;slr.position.y=Math.max(0,click1.y);busy1=true}
-    return busy1};
-  // Ozzy notices: stop:true also while he is walking
-  const notice=()=>{if(!oz||calm)return;const c=cat;if(c.mode==='in'||c.mode==='out'){c.back=c.mode;c.mode='stop';c.t=0;c.stay=2.6;c.tw=.28;c.which=Math.random()<.5?0:1;c.next=.7;c.rt=(Math.random()<.5?-1:1)*.13}
-    else if(c.mode==='stop')c.stay=Math.min(9,Math.max(c.stay,c.t+1.8));else if(c.mode==='sit'){c.glance=0;c.gd=0;c.stay=Math.max(c.stay,c.t+4);if(was!=='cat'){c.rt=(c.roll>0?-1:1)*.16}}};
-  const touch=e=>{const t=performance.now(),dx=e.clientX-lx,dy=e.clientY-ly,q=Math.max(8,t-lt),far=t-lt>200,v=far?.3:Math.min(1.6,Math.hypot(dx,dy)/q);lx=e.clientX;ly=e.clientY;lt=t;const u=under();
-    if(u==='deck'&&(was!=='deck'||v>.9&&t-bumped>260)){const k=was!=='deck'?.12+.22*Math.min(1,v):.12;bump(dx,dy,k);if(t-bumped>400)sound.knock(k);bumped=t}
-    if(u==='cat')notice();
-    if(!far&&u!=='cat'&&brush(e.clientX,e.clientY,Math.max(-40,Math.min(40,dx)),Math.max(-40,Math.min(40,dy)),70,.05))sound.rustle(Math.min(1,.3+v));
-    was=u;return u};
-  const heat=i=>{if(i===hot)return;hot=i;if(i>=0)sound.flick(i);cv.style.cursor=i>=0?'pointer':'';document.querySelectorAll('#tt-bins a').forEach((b,k)=>b.classList.toggle('hot',k===i));$('hint').textContent=i>=0?`Play ${R[i].title}`:'I’m a product guy at heart. Here’s my life on vinyl. Pick a record to play it.';dirty=2};
-  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/W-.5;my=e.clientY/H-.5;if(cur<0&&!busy){const i=hit(e);heat(i);if(i<0){const u=touch(e);cv.style.cursor=u==='cat'||u==='slr'?'pointer':''}else was=''}else{heat(-1);if(!busy){hit(e);touch(e)}}dirty=dirty||1});
+    if(swaying){let e=0;for(const f of leaves){f.piv.rotation.set(f.x,0,f.z);f.l.rotation.x=f.tilt+f.vx*.035-f.vz*.02;e+=Math.abs(f.x)+Math.abs(f.z)+(Math.abs(f.vx)+Math.abs(f.vz))*.1}if(e<.02){swaying=false;for(const f of leaves){f.x=f.z=f.vx=f.vz=0;f.piv.rotation.set(0,0,0);f.l.rotation.x=f.tilt}}}
+    if(click1.y||click1.v){if(Math.abs(click1.y)+Math.abs(click1.v)*.03<.0005)click1.y=click1.v=0;slr.position.y=Math.max(0,click1.y)}};
+  const touch=e=>{const t=performance.now(),dx=e.clientX-lx,dy=e.clientY-ly,q=Math.max(8,t-lt),far=t-lt>200,v=far?.3:Math.min(1.6,Math.hypot(dx,dy)/q),c=petting(e),u=c?'cat':under();
+    if(u==='disc'&&!far&&on<0)turn(e,.034);
+    if(c)notice();
+    if(!far&&!c&&brush(e.clientX,e.clientY,Math.max(-40,Math.min(40,dx)),Math.max(-40,Math.min(40,dy)),70,.05))sound.rustle(Math.min(1,.3+v));
+    lx=e.clientX;ly=e.clientY;lt=t;was=u;return u};
+  const heat=i=>{if(i===hot)return;hot=i;if(i>=0)sound.flick(i);cv.style.cursor=i>=0?'pointer':'';document.querySelectorAll('#tt-bins a').forEach((b,k)=>b.classList.toggle('hot',k===i));$('hint').textContent=i>=0?`Play ${R[i].title}`:'I’m a product guy at heart. Here’s my life on vinyl.'};
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/W-.5;my=e.clientY/H-.5;const i=hit(e);if(cur<0&&!busy){const c=petting(e);heat(c?-1:i);if(i<0||c){const u=touch(e);cv.style.cursor=u==='cat'||u==='slr'?'pointer':''}else was=''}else{heat(-1);if(!busy)touch(e)}});
   cv.addEventListener('pointerleave',()=>{heat(-1);was=''});
-  cv.addEventListener('click',e=>{const i=hit(e),u=under();
-    if((i<0||cur>=0)&&u==='cat'){const c=cat;notice();c.purr=c.mode==='sit'&&Math.random()<.5&&!calm?(c.wave=1.9,0):3.6;if(c.mode==='stop'){c.hop=0;c.stay=Math.max(c.stay,c.t+4)}else c.stay=Math.max(c.stay,c.t+9);sound.wake();sound.purr();return}
+  cv.addEventListener('click',e=>{const i=hit(e);
+    if(petting(e)){sound.wake();sound.purr();pet();return}
     if(busy)return;if(cur>=0){crate();return}
     if(i>=0){heat(-1);play(i,document.querySelectorAll('#tt-bins a')[i]);return}
     if(brush(e.clientX,e.clientY,null,null,90,.12)){sound.wake();sound.rustle(1.6);return}
-    if(u==='deck'){bump(e.clientX/W-.5||.1,.4,.75);sound.wake();sound.knock(1)}
+    const u=under();if(u==='disc'&&!calm)nudge=-2.2; // a flick: the platter turns, then settles back
     if(u==='slr'){if(!calm)click1.v=1.1;sound.wake();sound.shutter()}});
   document.querySelectorAll('#tt-bins a').forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>{if(cur<0&&!busy)heat(i)};b.onpointerleave=b.onblur=()=>heat(-1)});
 
-  let prev=performance.now(),pace=16,frames=0;
+  // Drawing. The scene is only drawn when something in it changes, and then only that part of it, always at full sharpness.
+  // While the whole view moves it is drawn a little coarser, then once more in full when it comes to rest.
+  let prev=performance.now(),pace=16,ratio=Math.min(sharp(),1.5),coarse=false,skip=0,beat2=0;
+  const area=(x0,y0,z0,x1,y1,z1)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let q=0;q<8;q++){V.set(q&1?x1:x0,q&2?y1:y0,q&4?z1:z0).project(cam);const x=(V.x+1)/2*W,y=(V.y+1)/2*H;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}a=Math.max(0,Math.floor(a)-3);b=Math.max(0,Math.floor(b)-3);return[a,b,Math.min(W,Math.ceil(c)+3)-a,Math.min(H,Math.ceil(d)+3)-b]};
+  const PARTS={disc:()=>area(-2.45,.7,-1.95,2.3,1.45,1.95),plant:()=>area(-5.5,0,-3.1,-1.2,2.7,1.2),slr:()=>area(-.3,0,-4.2,3.3,1.5,-2),crate:()=>{const c=crate.position;return area(c.x-2.1,0,c.z-2.6,c.x+3.6,4.9,c.z+2.4)}};
+  let strip=99;const STRIPS=12; // the finer shadows are filled in strip by strip, so that they never hold up a frame
+  const draw=(parts,shadows,quick)=>{sun.shadow.radius=shade+(quick?1:0);if(shadows)ren.shadowMap.needsUpdate=true;
+    if(!parts){ren.setScissorTest(false);ren.render(sc,cam);return}
+    ren.setScissorTest(true);for(const p of parts){const a=Array.isArray(p)?p:PARTS[p]();if(a[2]>0&&a[3]>0){ren.setScissor(...a);ren.render(sc,cam)}}ren.setScissorTest(false)};
+  const scale=r=>{if(ren.getPixelRatio()!==r)ren.setPixelRatio(r)};
   function tick(now){
-    requestAnimationFrame(tick);const dt=Math.min(50,now-prev);prev=now;if(asleep&&!tw.length)return;let live=dirty>0,moved=dirty>1||tw.length>0;if(dirty>0)dirty--;
-    for(let k=tw.length-1;k>=0;k--){const q=tw[k];q.t+=dt/q.ms;q.f(Math.min(1,q.t));live=true;if(q.t>=1){tw.splice(k,1);q.ok()}}
-    recs.forEach((r,i)=>{const w=Math.max(r.want,i===hot&&cur<0&&!busy?.85:0),d=w-r.lift;if(Math.abs(d)>.002){r.lift+=calm?d:d*Math.min(1,dt/90);r.h.children[0].position.y=1.55+r.lift;live=moved=true}});
-    speed+=(speedTo-speed)*Math.min(1,dt/350);if(speed>.004&&!calm){spin.rotation.y-=speed*dt*.0035;if(on>=0)recs[on].v.rotation.y=(recs[on].v.rotation.y-speed*dt*.0035)%(Math.PI*2);live=true}
+    requestAnimationFrame(tick);const dt=Math.min(50,now-prev);prev=now;if(asleep&&!tw.length)return;
+    const parts=new Set();let shadows=false,moving=tw.length>0,all=dirty>0;if(dirty>1)shadows=true;dirty=0;
+    for(let k=tw.length-1;k>=0;k--){const q=tw[k];q.t+=dt/q.ms;q.f(Math.min(1,q.t));if(q.t>=1){tw.splice(k,1);q.ok()}}
+    recs.forEach((r,i)=>{const w=Math.max(r.want,i===hot&&cur<0&&!busy?.85:0),d=w-r.lift;if(Math.abs(d)>.002){r.lift+=calm?d:d*Math.min(1,dt/90);r.h.children[0].position.y=1.55+r.lift;parts.add('crate');shadows=true}});
+    speed+=(speedTo-speed)*Math.min(1,dt/350);if(speed>.004&&!calm){spin.rotation.y-=speed*dt*.0035;if(on>=0)recs[on].v.rotation.y=(recs[on].v.rotation.y-speed*dt*.0035)%(Math.PI*2);parts.add('disc')}
     if(on>=0&&arm.rotation.x===DOWN&&!busy){playT+=dt;arm.rotation.y=IN+(OUT-IN)*Math.min(1,playT/180000)}
-    if(on<0&&!busy&&speed<.01)spin.rotation.y*=.9;
-    const o=openTo-openT;if(Math.abs(o)>.0005){openT+=calm?o:o*Math.min(1,dt/170);live=moved=true}
-    if(!calm){px+=(mx-px)*.07;py+=(my-py)*.07;if(Math.abs(mx-px)+Math.abs(my-py)>.002)live=true}
-    if(oz&&!calm){now0+=dt/1000;if(stroll(dt))live=moved=true}
-    if((rock.on||swaying||click1.v||click1.y)&&spring(dt))live=moved=true;
-    if(on>=0&&!busy){const v=recs[on].v;if(rock.on){deck.updateMatrix();v.position.set(PX,TOP+.04,0).applyMatrix4(deck.matrix);v.rotation.order='XZY';v.rotation.x=rock.x;v.rotation.z=rock.z}else if(v.rotation.x||v.rotation.z){v.position.set(PX,TOP+.04,0);v.rotation.x=v.rotation.z=0}}
-    if(!live)return;
-    crate.position.set(home.x+(narrow?0:openT*4),0,home.z+(narrow?openT*5:0));const L=(a,b)=>a+(b-a)*openT,az=L(A.az,B.az)+px*.16,el=L(A.el,B.el)+py*.08,m=L(A.m,B.m);
-    tgt.copy(A.c).lerp(B.c,openT);cam.position.set(tgt.x+Math.sin(az)*Math.cos(el)*m,tgt.y+Math.sin(el)*m,tgt.z+Math.cos(az)*Math.cos(el)*m);cam.lookAt(tgt);
-    cam.setViewOffset(W,H,L(A.ox,B.ox),L(A.oy,B.oy),W,H);if(moved)ren.shadowMap.needsUpdate=true;ren.render(sc,cam);
-    // a slow device gets fewer pixels rather than a jerky record
-    if(dt<50){pace+=(dt-pace)*.06;if(++frames>50&&pace>27&&ren.getPixelRatio()>1){ren.setPixelRatio(Math.max(1,ren.getPixelRatio()*.75));frames=0;pace=16;size()}}}
+    if(on<0&&!busy&&speed<.01){let a=Math.atan2(Math.sin(spin.rotation.y),Math.cos(spin.rotation.y));if(Math.abs(nudge)>.004||Math.abs(a)>.0008){const h=dt/1000;nudge+=(-a*9-nudge*2.6)*h;a+=nudge*h;if(Math.abs(nudge)<=.004&&Math.abs(a)<=.0008)a=nudge=0;spin.rotation.y=a;parts.add('disc')}}
+    const o=openTo-openT;if(Math.abs(o)>.0005){openT+=calm?o:o*Math.min(1,dt/170);if(Math.abs(openTo-openT)<=.0005)openT=openTo;moving=true}
+    if(swaying||click1.v||click1.y){if(swaying)parts.add('plant');if(click1.v||click1.y)parts.add('slr');spring(dt);shadows=true}
+    if(moving){all=true;shadows=true}
+    if(all){
+      crate.position.set(home.x+(narrow?0:openT*4),0,home.z+(narrow?openT*5:0));const L=(a,b)=>a+(b-a)*openT,az=L(A.az,B.az),el=L(A.el,B.el),m=L(A.m,B.m);
+      tgt.copy(A.c).lerp(B.c,openT);cam.position.set(tgt.x+Math.sin(az)*Math.cos(el)*m,tgt.y+Math.sin(el)*m,tgt.z+Math.cos(az)*Math.cos(el)*m);cam.lookAt(tgt);cam.setViewOffset(W,H,L(A.ox,B.ox),L(A.oy,B.oy),W,H);cam.updateMatrixWorld()}
+    ozzy(dt,all);
+    if(moving&&!calm){pace+=(Math.min(60,dt)-pace)*.08;if(pace>24&&ratio>1){ratio=Math.max(1,ratio*.8);pace=17}coarse=true;scale(ratio);draw(null,true,true);return}
+    if(all||coarse){coarse=false;scale(sharp());draw(null,true,true);strip=0;return}
+    if(strip<STRIPS&&!shadows){const h=Math.ceil(H/STRIPS);draw([[0,strip++*h,W,h+1]],false,false)}
+    if(parts.size){ // on a slow device a turning record is drawn every other frame
+      beat2+=(Math.min(60,dt)-beat2)*.05;if(beat2>26&&!skip)skip=1;if(skip&&(skip=3-skip)===1&&!shadows)return;draw([...parts],shadows,true);if(shadows)strip=0}
+    else beat2=16}
   requestAnimationFrame(tick);
   return{load,eject,swap,center,resize:size,sleep(o){asleep=o;if(!o)dirty=2},view(o){openTo=o?1:0}};
 }
