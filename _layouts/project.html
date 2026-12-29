@@ -24,7 +24,7 @@ layout: default
 
   <nav class="pager project-pager" aria-label="More projects">
     {% assign order = "vaata,github-wrapped,discogs-lastfm-handshake,metallum-mcp,i-am-in" | split: "," %}
-    {% assign names = "Vaata,GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP,I Am In" | split: "," %}
+    {% assign names = "Vaata IPTV,GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP,I Am In" | split: "," %}
     {% assign here = page.slug_key %}
     {% for key in order %}{% if key == here %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
     {% assign prev_i = i | minus: 1 %}{% assign next_i = i | plus: 1 %}
