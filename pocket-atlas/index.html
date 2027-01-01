@@ -17,7 +17,7 @@ title: Pocket Atlas
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 main{display:grid;grid-template-columns:auto minmax(280px,380px);gap:48px;justify-content:center;align-items:start;padding:24px}
-.stage{width:min(calc((100dvh - 108px)*9/16),100vw - 32px);position:sticky;top:24px}
+.stage{width:min(calc((100dvh - 196px)*9/16),100vw - 32px);position:sticky;top:24px}
 canvas{display:block;width:100%;aspect-ratio:9/16;background:#fff;cursor:pointer}
 .bar{display:flex;gap:12px;align-items:center;margin-top:12px}
 button{font:600 16px var(--sans);color:var(--fg);background:#fff;border:2px solid var(--fg);border-radius:3px;min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
@@ -57,6 +57,9 @@ fieldset{border:0;border-left:4px solid var(--fg);margin:12px 0 4px;padding:0 0 
 legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .leg{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px} #tools{margin:16px 0 10px}
+#result p{margin:8px 0 0;font-size:15px;color:var(--muted);text-align:center} #result .main{flex:1} #result #download{min-height:48px}
+#makeproblem{color:var(--ac);background:var(--card)} #makeproblem:not(:empty){padding-top:8px}
+#makebar{position:sticky;bottom:14px;z-index:1;margin:14px 0 16px}
 #tagline{font-size:18px;font-weight:500;color:var(--fg);margin-bottom:14px}
 #credit{margin-top:24px;font-size:13px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:28px;padding:16px}.stage{position:static;margin:auto}}
@@ -69,7 +72,10 @@ legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidd
     <div class="bar">
       <button id="play">Play</button>
       <input id="seek" type="range" min="0" max="44" step="0.01" value="0" aria-label="Position in video">
-      <button id="save">Save video</button>
+    </div>
+    <div id="result" hidden>
+      <div class="bar"><button id="share" class="main" type="button">Share video</button><button id="download" type="button">Download</button></div>
+      <p id="ready" aria-live="polite"></p>
     </div>
   </section>
   <aside>
@@ -103,6 +109,7 @@ legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidd
       <h2>Trips in the video</h2>
       <ul id="trips"></ul>
       <div id="tools" class="row"><button id="add" type="button">Add a trip</button><button id="reset" type="button" class="quiet">Start again</button></div>
+      <div id="makebar"><button id="make" class="main" type="button">Generate video</button><p id="makeproblem" role="alert"></p></div>
       <p id="kept">Your trips are saved in this browser only. “Start again” deletes them.</p>
       <div id="leftout" hidden><h2>Left out because they were cancelled</h2><ul id="out"></ul></div>
     </section>
@@ -467,12 +474,32 @@ const toggle = () => { if (rec || $('play').disabled) return; if (!playing && t 
 $('play').onclick = cv.onclick = toggle;
 cv.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
 $('seek').oninput = e => { if (rec) return; t = +e.target.value; setPlay(false); paint(); };
-function lock(v) { for (const e of document.querySelectorAll('#play,#seek,#save,aside input,aside select,aside button')) e.disabled = v; }
+function lock(v) { for (const e of document.querySelectorAll('#play,#seek,#share,#download,aside input,aside select,aside button')) e.disabled = v; }
 const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
-$('save').onclick = async () => {            // draws and encodes frame by frame, so it never drops frames
-  const fps = 30, cfg = { codec: 'avc1.640028', width: W, height: H, bitrate: 8e6, framerate: fps };
-  const resume = t; setPlay(false); rec = true; lock(true); $('status').textContent = 'Making the video. This usually takes under a minute.';
-  let enc;
+let made = null;                             // the finished video, until the trips change
+const canShare = f => { try { return !!navigator.canShare && navigator.canShare({ files: [f] }); } catch { return false; } };
+function setMade(file) {
+  if (made) URL.revokeObjectURL(made.url);
+  made = file && { file, url: URL.createObjectURL(file), counted: false };
+  $('makebar').hidden = !!made; $('result').hidden = !made; $('ready').textContent = '';
+  if (!made) return;
+  const sh = canShare(file); $('share').textContent = sh ? 'Share video' : 'Download video'; $('download').hidden = !sh;
+  $('ready').textContent = `Your video is ready: ${Math.round(TOTAL)} seconds, ${Math.max(1, Math.round(file.size / 1e6))} MB.`;
+}
+function sent(how) { if (!made.counted) { made.counted = true; track('travel_video_saved', { seconds: TOTAL, sample: !!D.sample, how }); } }
+function download() { const a = document.createElement('a'); a.href = made.url; a.download = made.file.name; a.click(); $('ready').textContent = 'Saved to your downloads.'; sent('download'); }
+$('download').onclick = download;
+$('share').onclick = async () => {
+  if (!canShare(made.file)) return download();
+  try { await navigator.share({ files: [made.file] }); sent('share'); }
+  catch (e) { if (e.name !== 'AbortError') { console.error(e); $('ready').textContent = 'Sharing didn’t work here. Use Download instead.'; } }
+};
+$('make').onclick = async () => {            // draws and encodes frame by frame, so it never drops frames
+  const fps = 30, cfg = { codec: 'avc1.640028', width: W, height: H, bitrate: 1.8e6, framerate: fps };   // flat colours stay sharp at this rate: about 14 MB a minute
+  setPlay(false); rec = true; lock(true); $('result').hidden = false; $('download').hidden = true; $('ready').textContent = 'This usually takes under a minute. Keep this page open.';
+  const progress = x => { $('share').textContent = `Making your video ${Math.round(x * 100)}%`; }; progress(0);
+  document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  let enc, file = null, problem = '';
   try {
     if (!window.VideoEncoder || !(await VideoEncoder.isConfigSupported(cfg)).supported) throw new Error('unsupported');
     const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.min.mjs');
@@ -481,19 +508,20 @@ $('save').onclick = async () => {            // draws and encodes frame by frame
     for (let i = 0; i < TOTAL * fps; i++) {
       if (fail) throw fail;
       render(i / fps);
-      const f = new VideoFrame(cv, { timestamp: i * 1e6 / fps, duration: 1e6 / fps }); enc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
-      if (i % 9 === 0) { $('save').textContent = `Saving ${Math.round(i / TOTAL / fps * 100)}%`; $('seek').value = i / fps; }
+      const f = new VideoFrame(cv, { timestamp: i * 1e6 / fps, duration: 1e6 / fps }); enc.encode(f, { keyFrame: i % 90 === 0 }); f.close();
+      if (i % 9 === 0) { progress(i / TOTAL / fps); $('seek').value = i / fps; }
       do await breathe(); while (enc.encodeQueueSize > 6);
     }
     await enc.flush(); if (fail) throw fail; mux.finalize();
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mux.target.buffer], { type: 'video/mp4' }));
-    a.download = `pocket-atlas-${period().toLowerCase().replaceAll(' ', '-')}.mp4`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    $('status').textContent = 'Video saved to your downloads.'; track('travel_video_saved', { seconds: TOTAL, sample: !!D.sample });
+    file = new File([mux.target.buffer], `pocket-atlas-${period().toLowerCase().replaceAll(' ', '-')}.mp4`, { type: 'video/mp4' });
   } catch (e) {
-    console.error(e); $('status').textContent = e.message === 'unsupported' ? "This browser can't make the video. Open the page in an up-to-date Chrome or Safari." : "The video couldn't be made. Check your connection and try again.";
+    console.error(e); problem = e.message === 'unsupported' ? 'This browser can’t make the video. Open the page in an up-to-date Chrome or Safari.' : 'The video couldn’t be made. Check your connection and try again.';
   }
   if (enc && enc.state !== 'closed') enc.close();
-  rec = null; lock(false); $('save').textContent = 'Save video'; t = resume; paint();
+  rec = null; lock(false); setMade(file);
+  if (!file) { t = 0; paint(); setPlay(false); $('makebar').scrollIntoView({ block: 'nearest' }); $('makeproblem').textContent = problem; return; }
+  track('travel_video_generated', { seconds: TOTAL, mb: Math.round(file.size / 1e6) });
+  t = 0; paint(); setPlay(!still);
 };
 /* ---------- your trips: import, edit, keep ---------- */
 const KEY = 'pocket-atlas:1', MAXJ = 30;
@@ -536,7 +564,8 @@ function tripDates(tr) {
 function keep() { if (own || D.sample) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* private mode: the page still works */ } }
 function refresh(rewind = true) {            // after any change: rebuild the video and the totals
   const any = D.trips.some(tr => shown(tr).length);
-  setPlay(false); for (const b of ['play', 'seek', 'save']) $(b).disabled = !any;
+  setMade(null); $('makeproblem').textContent = '';
+  setPlay(false); for (const b of ['play', 'seek', 'make']) $(b).disabled = !any;
   if (any) { build(); $('seek').max = TOTAL; t = rewind ? 0 : Math.min(t, TOTAL); paint(); setPlay(false); summary(); } else { blank(); say(D.trips.some(tr => !tr.off && flat(tr).length) ? 'None of your trips are in these dates. Change the dates or add a trip.' : 'Tick or add at least one trip to make the video.'); }
   keep();
 }
@@ -674,7 +703,7 @@ function wire() {
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 (async () => {
-  wire(); for (const b of ['play', 'seek', 'save']) $(b).disabled = true;   // nothing to play until the map is in
+  wire(); for (const b of ['play', 'seek', 'make']) $(b).disabled = true;   // nothing to play until the map is in
   try {
     const [topo] = await Promise.all([
       fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r => { if (!r.ok) throw r.status; return r.json(); }),
