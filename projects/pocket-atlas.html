@@ -1,0 +1,65 @@
+---
+layout: project
+title: Pocket Atlas
+slug_key: pocket-atlas
+permalink: /projects/pocket-atlas/
+kicker: Web app &middot; 2026
+dek: Your trips, drawn on a moving map.
+description: Turn your Google Maps Timeline into a short, shareable video of everywhere you went. No sign-in, and your file never leaves your browser.
+image:
+  path: /assets/images/share/pocket-atlas.jpg
+  width: 1200
+  height: 630
+  alt: "Three frames from a Pocket Atlas video: a globe, a flight to Tokyo and the distance facts"
+live_url: /pocket-atlas/
+repo_url: https://github.com/vincejyr/pocket-atlas
+hero: /assets/images/projects/pocket-atlas.jpg
+hero_video: /assets/images/projects/pocket-atlas-sample.mp4
+hero_alt: "Sample video: a plane crossing a pastel school-atlas map from Berlin to Lisbon, with a card showing the date and distance"
+hero_caption: A made&#8209;up year, so you can see how it looks
+---
+<section class="project-section">
+  <h2>The goal</h2>
+  <div class="project-text">
+    <p>I wanted to see a year of my trips on a map, so I pieced mine together from old booking emails. Pocket Atlas lets you do it without the digging: give it your Google Maps Timeline and it follows your flights, trains, ferries and drives across the globe in a short video.</p>
+    <p>It had to be easy to share, and it had to keep your location history to yourself.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>What you get</h2>
+  <ul class="project-text">
+    <li><strong>A vertical video</strong> of your trips, drawn like an old school atlas. Countries fill with colour as you visit them.</li>
+    <li><strong>A last page that puts the distance in perspective:</strong> how much of a lap around the world you did, and how far you’d have got on the way to the Moon.</li>
+    <li><strong>Any dates you like:</strong> a full year, one long trip, or whatever start and end you pick.</li>
+    <li><strong>The final say:</strong> fix a date, change a city, or leave a trip out before you save it.</li>
+  </ul>
+</section>
+
+<section class="project-section">
+  <h2>Get your Timeline file</h2>
+  <div class="project-text">
+    <ul>
+      <li><strong>Android:</strong> Settings &rsaquo; Location &rsaquo; Location services &rsaquo; Timeline &rsaquo; Export Timeline data.</li>
+      <li><strong>iPhone:</strong> Google Maps &rsaquo; your picture &rsaquo; Settings &rsaquo; Personal content &rsaquo; Export Timeline data.</li>
+    </ul>
+    <p>Menu names can differ a little between phones. If you never switched Timeline on, you can type your trips in instead.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>Your data stays with you</h2>
+  <div class="project-text">
+    <p>A Timeline file shows where you live, where you work and where you sleep. So there’s no sign&#8209;in and no upload: your browser reads the file, finds the trips and makes the video.</p>
+    <p>The trips you edit are saved in that browser until you press “Start again”. Site analytics count things like how many videos get saved, never places or dates.</p>
+  </div>
+</section>
+
+<section class="project-section">
+  <h2>How it’s built</h2>
+  <div class="project-text">
+    <p>It’s a static page with no backend, and no AI running behind it. Making my own map first taught me that the hard part is deciding what counts as a trip: cancelled hotels still sit in your calendar, and a layover isn’t a visit.</p>
+    <p>The public version works that out from your Timeline. It drops short stops, treats the place you spent most time in as home, and matches coordinates to cities. Then it draws the map frame by frame and turns it into an MP4.</p>
+    <div class="tag-pills"><span>HTML, CSS, JavaScript</span><span>D3</span><span>Canvas</span><span>WebCodecs</span><span>Hosted on GitHub Pages</span></div>
+  </div>
+</section>

@@ -16,15 +16,16 @@ layout: default
   </header>
 
   <figure class="project-hero">
-    {% if page.hero_include == "metallum-chat.html" %}{% include metallum-chat.html size="large" %}{% elsif page.hero_include == "iamin-phones.html" %}{% include iamin-phones.html size="large" %}{% else %}<img src="{{ page.hero | relative_url }}" alt="{{ page.hero_alt | escape }}">{% endif %}
+    {% if page.hero_include == "metallum-chat.html" %}{% include metallum-chat.html size="large" %}{% elsif page.hero_include == "iamin-phones.html" %}{% include iamin-phones.html size="large" %}{% elsif page.hero_video %}<div class="project-video"><video src="{{ page.hero_video | relative_url }}" aria-label="{{ page.hero_alt | escape }}" autoplay muted loop playsinline controls preload="metadata"></video></div>
+    <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".project-video video").forEach(function (v) { v.removeAttribute("autoplay"); v.pause(); });</script>{% else %}<img src="{{ page.hero | relative_url }}" alt="{{ page.hero_alt | escape }}">{% endif %}
     {% if page.hero_caption %}<figcaption>{{ page.hero_caption }}</figcaption>{% endif %}
   </figure>
 
   {{ content }}
 
   <nav class="pager project-pager" aria-label="More projects">
-    {% assign order = "vaata,github-wrapped,discogs-lastfm-handshake,metallum-mcp,i-am-in" | split: "," %}
-    {% assign names = "Vaata IPTV,GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP,I Am In" | split: "," %}
+    {% assign order = "pocket-atlas,vaata,github-wrapped,discogs-lastfm-handshake,metallum-mcp,i-am-in" | split: "," %}
+    {% assign names = "Pocket Atlas,Vaata IPTV,GitHub Wrapped,Discogs → Last.fm handshake,Metallum MCP,I Am In" | split: "," %}
     {% assign here = page.slug_key %}
     {% for key in order %}{% if key == here %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
     {% assign prev_i = i | minus: 1 %}{% assign next_i = i | plus: 1 %}

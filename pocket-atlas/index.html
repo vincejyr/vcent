@@ -1,0 +1,694 @@
+---
+layout: null
+title: Pocket Atlas
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Atlas</title>
+<meta name="description" content="Your trips, drawn on a moving map. Turn your Google Maps Timeline into a short video of everywhere you went. Your file never leaves your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfeff7;--card:#fff;--fg:#27304a;--muted:#55607c;--line:#c9d3e2;--ac:#d3132c;--sans:Cabin,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+main{display:grid;grid-template-columns:auto minmax(280px,380px);gap:48px;justify-content:center;align-items:start;padding:24px}
+.stage{width:min(calc((100dvh - 108px)*9/16),100vw - 32px);position:sticky;top:24px}
+canvas{display:block;width:100%;aspect-ratio:9/16;background:#fff;cursor:pointer}
+.bar{display:flex;gap:12px;align-items:center;margin-top:12px}
+button{font:600 16px var(--sans);color:var(--fg);background:#fff;border:2px solid var(--fg);border-radius:3px;min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--fg);color:#fff} button:disabled{opacity:.5;cursor:default;background:#fff;color:var(--fg)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
+aside{background:var(--card);border:3px solid var(--fg);outline:1px solid var(--fg);outline-offset:-9px;padding:24px 28px 30px}
+aside h1{font-size:30px;line-height:1.1;margin:8px 0 10px;text-wrap:balance}
+aside h2{font-size:16px;margin:28px 0 6px}
+aside p{color:var(--muted);line-height:1.5;margin:0;font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+[hidden]{display:none!important}
+aside section p{margin-bottom:10px}
+aside p b{color:var(--fg)}
+a{color:inherit}
+.main{background:var(--ac);border-color:var(--ac);color:#fff;width:100%;min-height:48px}
+.main:hover{background:#a90e22;border-color:#a90e22}
+.main:disabled{background:var(--ac);color:#fff;opacity:.7}
+.quiet{border:0;background:none;padding:0 2px;min-height:36px;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.quiet:hover{background:none;color:var(--ac)}
+#problem:not(:empty){margin:10px 0;color:var(--ac);font-weight:600}
+details{margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600} details p{margin-top:8px}
+form,.fields{display:grid;gap:10px} .fields{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px} .wide{grid-column:1/-1}
+form label,.fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
+aside input[type=text],aside input[type=date],select{width:100%;min-width:0;font:500 16px var(--sans);color:var(--fg);background:#fff;border:2px solid #8a94ac;border-radius:3px;height:42px;padding:0 10px}
+select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+#trips li{border-bottom:1px solid var(--line);padding:10px 0}
+.trip{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.trip label{display:grid;grid-template-columns:22px 1fr;gap:10px;cursor:pointer;flex:1;min-width:0}
+.trip b{font-weight:600;display:block;overflow-wrap:anywhere}
+.trip input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac)}
+.trip .quiet{min-height:28px}
+#trips small,#out small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:2px}
+#out li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+fieldset{border:0;border-left:4px solid var(--fg);margin:12px 0 4px;padding:0 0 0 12px;display:grid;gap:8px;min-width:0}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.leg{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px} #tools{margin:16px 0 10px}
+#tagline{font-size:18px;font-weight:500;color:var(--fg);margin-bottom:14px}
+#credit{margin-top:24px;font-size:13px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:28px;padding:16px}.stage{position:static;margin:auto}}
+</style>
+</head>
+<body>
+<main class="ph-no-capture">
+  <section class="stage" aria-label="Travel video">
+    <canvas id="c" width="1080" height="1920" tabindex="0" role="img" aria-label="Animated globe showing your journeys"></canvas>
+    <div class="bar">
+      <button id="play">Play</button>
+      <input id="seek" type="range" min="0" max="44" step="0.01" value="0" aria-label="Position in video">
+      <button id="save">Save video</button>
+    </div>
+  </section>
+  <aside>
+    <h1>Pocket Atlas</h1>
+    <p id="tagline">Your trips, drawn on a moving map</p>
+    <p id="status" aria-live="polite">Loading the map…</p>
+    <section id="start" hidden>
+      <h2>Use your Google Maps Timeline</h2>
+      <p>Your file is read in this browser and never uploaded.</p>
+      <button id="pick" class="main" type="button">Choose Timeline file</button>
+      <input id="file" type="file" accept=".json,application/json" multiple hidden>
+      <p id="problem" role="alert"></p>
+      <details><summary>How to get the file</summary>
+        <p><b>Android:</b> open Settings, then Location, Location services, Timeline, Export Timeline data.</p>
+        <p><b>iPhone:</b> open Google Maps, tap your picture, then Settings, Personal content, Export Timeline data.</p>
+        <p>Names can differ a little between phones. Timeline must have been switched on while you travelled.</p>
+      </details>
+      <h2>Or add trips by hand</h2>
+      <form id="byhand"><label>Where do you live?<input id="firsthome" type="text" list="firstlist" placeholder="City" autocomplete="off" required></label><datalist id="firstlist"></datalist><button type="submit">Add your trips</button></form>
+    </section>
+    <section id="edit" hidden>
+      <div id="mine">
+        <div class="fields">
+          <label class="wide">Name on the video<input id="name" type="text" maxlength="24" placeholder="Optional" autocomplete="off"></label>
+          <label class="wide">Dates<select id="year"></select></label>
+          <label class="custom" hidden>From<input id="from" type="date" min="1950-01-01" max="2100-12-31"></label>
+          <label class="custom" hidden>To<input id="to" type="date" min="1950-01-01" max="2100-12-31"></label>
+          <label class="wide">Home<input id="homecity" type="text" list="homelist" autocomplete="off"></label><datalist id="homelist"></datalist>
+        </div>
+      </div>
+      <h2>Trips in the video</h2>
+      <ul id="trips"></ul>
+      <div id="tools" class="row"><button id="add" type="button">Add a trip</button><button id="reset" type="button" class="quiet">Start again</button></div>
+      <p id="kept">Your trips are saved in this browser only. “Start again” deletes them.</p>
+      <div id="leftout" hidden><h2>Left out because they were cancelled</h2><ul id="out"></ul></div>
+    </section>
+    <p id="credit">Map: Natural Earth. Cities: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. Distances are approximate.</p>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+<script src="sample.js"></script>
+<script src="timeline.js"></script>
+<script>
+'use strict';
+let D = window.TRAVEL || structuredClone(window.SAMPLE), P = D.places, TOTAL = 44;
+const W = 1080, H = 1920, INTRO = 2.8, OUTRO = 9.4, GAP = .52, LAST = 1.9, EARTH = 6371;
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const inOut = x => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
+const out3 = x => 1 - (1 - x) ** 3;
+const lerp = (a, b, x) => a + (b - a) * x;
+const fmt = n => Math.round(n).toLocaleString('en-GB');
+const day = s => Date.parse(s + 'T12:00:00Z');
+let Y0, Y1;                                  // first and last day shown, set in use()
+
+/* ---------- geometry: every leg becomes a list of [lon, lat] ---------- */
+const rad = Math.PI / 180;
+const vec = ([lo, la]) => [Math.cos(la * rad) * Math.cos(lo * rad), Math.cos(la * rad) * Math.sin(lo * rad), Math.sin(la * rad)];
+const unvec = v => { const n = Math.hypot(...v); return [Math.atan2(v[1], v[0]) / rad, Math.asin(v[2] / n) / rad]; };
+function bowed(a, b, k, n = 72) {           // great circle, bowed sideways so out and back don't overlap
+  const A = vec(a), B = vec(b), th = d3.geoDistance(a, b), s = Math.sin(th);
+  let N = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]];
+  const m = Math.hypot(...N); N = N.map(x => x / m);
+  return d3.range(n + 1).map(i => {
+    const t = i / n, p = Math.sin((1 - t) * th) / s, q = Math.sin(t * th) / s, h = k * th * Math.sin(Math.PI * t);
+    return unvec(A.map((_, j) => A[j] * p + B[j] * q + N[j] * h));
+  });
+}
+function along(points, n = 72) {            // evenly spaced points along a land route
+  const c = [0]; for (let i = 1; i < points.length; i++) c.push(c[i - 1] + d3.geoDistance(points[i - 1], points[i]));
+  return d3.range(n + 1).map(i => {
+    const d = c.at(-1) * i / n; let j = 1; while (j < c.length - 1 && c[j] < d) j++;
+    return d3.geoInterpolate(points[j - 1], points[j])((d - c[j - 1]) / (c[j] - c[j - 1]));
+  });
+}
+const at = (leg, x) => { const f = clamp(x) * (leg.pts.length - 1), i = Math.min(Math.floor(f), leg.pts.length - 2); return d3.geoInterpolate(leg.pts[i], leg.pts[i + 1])(f - i); };
+
+/* ---------- timeline ---------- */
+let T;                                       // the built timeline
+function build() {
+  const js = [];
+  D.trips.forEach(tr => shown(tr).forEach(j => js.push({
+    date: day(j.date),
+    legs: j.legs.map(([mode, a, b, via]) => {
+      const pa = P[a].at, pb = P[b].at;
+      const pts = via ? along([pa, ...via, pb]) : bowed(pa, pb, mode === 'plane' ? .13 : .06);
+      const km = via ? d3.sum(d3.pairs([pa, ...via, pb]), ([x, y]) => d3.geoDistance(x, y)) * EARTH : d3.geoDistance(pa, pb) * EARTH;
+      return { mode, a, b, pts, km, span: d3.geoDistance(pa, pb), w: mode === 'car' ? 1.1 : .42 + 1.25 * Math.sqrt(km / 6000) };
+    }) })));
+  js.sort((a, b) => a.date - b.date);
+  TOTAL = D.length || Math.round(clamp(INTRO + OUTRO + 1.6 * js.length + 1.5, 18, 62));
+  const legs = js.flatMap(j => j.legs);
+  const unit = (TOTAL - INTRO - OUTRO - GAP * (js.length - 1) - LAST) / d3.sum(legs, l => l.w);
+  let t = INTRO, km = 0;
+  const lit = new Map([[P[D.home].country, 0]]);
+  for (const j of js) {
+    j.t0 = t;
+    for (const l of j.legs) { l.t0 = t; l.t1 = t += l.w * unit; l.km0 = km; km += l.km; }
+    const gap = j === js.at(-1) ? LAST : GAP;   // stay a moment on each arrival
+    j.legs.forEach((l, i) => { l.first = !i; l.last = i === j.legs.length - 1; l.hold = l.last ? gap - .1 : .2; l.park = l.last ? gap - .17 : 0; l.stay = l.last ? gap * .5 : 0; });
+    j.t1 = t; t += gap;
+    j.from = P[j.legs[0].a].name; j.to = P[j.legs.at(-1).b].name; j.dest = j.legs.at(-1).b;
+    j.via = j.legs.slice(0, -1).map(l => P[l.b].name);
+    j.modes = [...new Set(j.legs.map(l => l.mode))];
+    const c = P[j.dest].country; if (!lit.has(c)) lit.set(c, j.t1 - .15);
+  }
+  T = { js, legs, km, lit, end: TOTAL - OUTRO };
+  T.stats = {
+    flights: legs.filter(l => l.mode === 'plane').length, trains: legs.filter(l => l.mode === 'train').length, ferries: legs.filter(l => l.mode === 'ferry').length, airports: new Set(legs.filter(l => l.mode === 'plane').flatMap(l => [l.a, l.b])).size,
+    drives: legs.filter(l => l.mode === 'car').length, places: new Set(js.map(j => j.dest).filter(d => d !== D.home)).size,
+    countries: [...lit.keys()].filter(c => c !== P[D.home].country).length,
+    far: js.map(j => j.dest).sort((x, y) => d3.geoDistance(P[y].at, P[D.home].at) - d3.geoDistance(P[x].at, P[D.home].at))[0],
+  };
+  T.final = js.at(-1).dest === D.home ? T.stats.far : js.at(-1).dest;
+  camera();
+  for (const l of legs) { l.posA = place(l.a, l.b, camAt(l.t0), false); l.posB = place(l.b, l.a, camAt(l.t1), true); }
+  const near = d3.geoDistance(P[D.home].at, P[T.final].at) < .5, fin = camAt(T.end + 1.6);   // close together: names go on opposite sides
+  T.posHome = place(D.home, near ? T.final : null, fin, true); T.posFinal = place(T.final, near ? D.home : null, fin, true);
+}
+const FPS = 60;
+function camera() {                          // ideal framing per moment, then smoothed into one continuous shot
+  const n = TOTAL * FPS + 1, raw = [[], [], [], [], []], home = P[D.home].at, half = d3.geoInterpolate(home, P[T.final].at)(.5);
+  const open = [home[0] + 9, home[1] * .7], close = D.view || [half[0], half[1] * .75];
+  for (let i = 0; i < n; i++) {
+    const t = i / FPS; let c, r, x = W / 2, y = 840;
+    if (t < INTRO - .75) { c = open; r = 484; y = 1160; }
+    else if (t > T.end + .1) { c = t > T.end + .7 ? close : P[T.js.at(-1).dest].at; r = 470; y = 960; if (t > T.end + 2.3) { r = 150; x = 270; y = 570; } }
+    else {
+      const l = T.legs.find(l => t < l.t1 + l.stay) || T.legs.at(-1);
+      const v = at(l, inOut(ramp(t, l.t0, l.t1))), m = d3.geoInterpolate(P[l.a].at, P[l.b].at)(.5);
+      c = d3.geoInterpolate(m, v)(.45);
+      r = clamp(600 / (2 * Math.sin(l.span / 2)), 560, l.mode === 'car' ? 26000 : 13000);
+    }
+    const was = raw[0].at(-1); if (was != null) c = [was + ((c[0] - was + 540) % 360 + 360) % 360 - 180, c[1]];   // take the short way across the date line
+    raw[0].push(c[0]); raw[1].push(c[1]); raw[2].push(Math.log(r)); raw[3].push(y); raw[4].push(x);
+  }
+  const sig = .4 * FPS, K = Math.ceil(sig * 3), ker = d3.range(-K, K + 1).map(k => Math.exp(-k * k / (2 * sig * sig))), ks = d3.sum(ker);
+  T.cam = raw.map(a => a.map((_, i) => { let s = 0; for (let k = -K; k <= K; k++) s += a[clamp(i + k, 0, n - 1)] * ker[k + K]; return s / ks; }));
+}
+function camAt(t) {
+  const f = clamp(t, 0, TOTAL) * FPS, i = Math.min(Math.floor(f), TOTAL * FPS - 1);
+  const [lo, la, r, y, x] = T.cam.map(a => lerp(a[i], a[i + 1], f - i)); return { c: [lo, la], r: Math.exp(r), x, y };
+}
+function dateAt(t) {
+  let pt = .9, pd = Y0;
+  for (const j of T.js) { if (t < j.t0) return lerp(pd, j.date, inOut(ramp(t, pt, j.t0))); if (t <= j.t1) return j.date; pt = j.t1; pd = j.date; }
+  return lerp(pd, Y1, inOut(ramp(t, pt, T.end + .8)));
+}
+
+/* ---------- map ---------- */
+const LOD = [];                              // coarse, medium and full-detail copies of the same map
+const proj = d3.geoOrthographic().translate([W / 2, H / 2 + 10]).clipExtent([[-20, -20], [W + 20, H + 20]]).precision(.6);
+const path = d3.geoPath(proj, g), grat = d3.geoGraticule10();
+function prepMap(topo) {
+  const { scale: k, translate: o } = topo.transform;
+  const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(p => [(x += p[0]) * k[0] + o[0], (y += p[1]) * k[1] + o[1]]); });
+  for (const [maxR, tol] of [[800, .3], [2200, .12], [Infinity, 0]]) {
+    const thin = a => { let q = a[0]; return a.filter((p, i) => { if (!i || i === a.length - 1 || Math.hypot((p[0] - q[0]) * Math.cos(p[1] * rad), p[1] - q[1]) >= tol) { q = p; return true; } return false; }); };
+    const coarse = { type: 'Topology', objects: topo.objects, arcs: tol ? arcs.map(thin) : arcs }, polys = [];
+    for (const f of topojson.feature(coarse, topo.objects.countries).features) {
+      const parts = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      for (const rings of parts) {
+        const distinct = new Set(rings[0].map(String)).size; if (distinct < 3) continue;
+        const geo = { type: 'Polygon', coordinates: rings.filter(q => new Set(q.map(String)).size > 2) };
+        const c = d3.geoCentroid(geo), size = d3.max(rings[0], p => d3.geoDistance(c, p));
+        if (size < 1.6) polys.push({ id: String(f.id), geo, c, rad: size });
+      }
+    }
+    LOD.push({ maxR, polys });
+  }
+}
+function line(coords) { g.beginPath(); path({ type: 'LineString', coordinates: coords }); g.stroke(); }
+const INK = '#27304a', RED = '#d3132c', SEA = '#b9def0', BLUE = '#1c5fa8', ROAD = '#7a3f9d';
+const PALE = ['#f7d9a8', '#f4ec9f', '#cfe5a9', '#efc3cf', '#d3c9ea'], FULL = ['#f2a83b', '#ecd21f', '#86bf45', '#e47893', '#9880cc'];
+const HUE = { '356': 3, '276': 1, '528': 0, '056': 2, '826': 3, '208': 2, '246': 4, '233': 0, '616': 4, '428': 2, '440': 3, '250': 4, '752': 1, '578': 2, '643': 2, '586': 2, '156': 1, '364': 0, '682': 4, '818': 0, '380': 2, '724': 0, '050': 2, '064': 4, '104': 4, '524': 0, '203': 3, '620': 2 };
+const hue = id => HUE[id] ?? ((+id || 0) * 7) % 5;   // neighbours around the routes get different colours
+function drawMap(t, cam) {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  proj.translate([cam.x, cam.y]).rotate([-cam.c[0], -cam.c[1]]).scale(cam.r);
+  const { x, y, r: R } = cam;
+  if (R < 1400) { g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.arc(x, y, R + 2, 0, 7); g.stroke(); }
+  g.fillStyle = SEA; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(40,110,165,.28)'; g.lineWidth = 2; g.beginPath(); path(grat); g.stroke();
+  const view = Math.asin(Math.min(1, Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) / R));
+  const vis = LOD.find(l => R < l.maxR).polys.filter(p => p.rad * R > 1.2 && d3.geoDistance(p.c, cam.c) < view + p.rad + .01);
+  g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#6d6a86'; g.lineWidth = 2;
+  const land = PALE.map(() => new Path2D()), lit = new Map();  // project each shape once, grouped by colour
+  for (const p of vis) {
+    let to = land[hue(p.id)];
+    if (T.lit.has(p.id) && t > T.lit.get(p.id)) { if (!lit.has(p.id)) lit.set(p.id, new Path2D()); to = lit.get(p.id); }
+    path.context(to)(p.geo);
+  }
+  path.context(g);
+  land.forEach((s, i) => { g.fillStyle = PALE[i]; g.fill(s); g.stroke(s); });
+  for (const [id, s] of lit) {
+    g.fillStyle = PALE[hue(id)]; g.fill(s);
+    g.globalAlpha = ramp(t, T.lit.get(id), T.lit.get(id) + .5); g.fillStyle = FULL[hue(id)]; g.fill(s); g.globalAlpha = 1; g.stroke(s);
+  }
+}
+const seen = (pt, cam) => d3.geoDistance(pt, cam.c) < 1.5;
+function route(mode, w, draw) {              // one line style per way of travelling, shared by the map and the totals
+  g.setLineDash([]);
+  if (mode === 'train') {
+    g.strokeStyle = INK; g.lineWidth = w * 1.5; draw(); g.lineCap = 'butt'; g.setLineDash([18, 18]); g.strokeStyle = '#fff'; g.lineWidth = w * .8; draw(); g.lineCap = 'round';
+  } else {
+    if (mode === 'ferry') g.setLineDash([w * 1.6, w * 1.9]);
+    g.strokeStyle = { plane: RED, ferry: BLUE, car: ROAD }[mode]; g.lineWidth = w; draw();
+  }
+  g.setLineDash([]);
+}
+function drawTrails(t) {
+  for (const l of T.legs) {
+    if (t <= l.t0) break;
+    const x = inOut(ramp(t, l.t0, l.t1)), live = t < l.t1 + .1;
+    const pts = x >= 1 ? l.pts : [...l.pts.slice(0, Math.floor(x * 72) + 1), at(l, x)];
+    if (live && l.mode !== 'train') { g.strokeStyle = '#fff'; g.lineWidth = 17; line(pts); }
+    route(l.mode, l.mode === 'train' ? 8 : live ? 10 : 5, () => line(pts));
+  }
+}
+const nameFont = strong => `700 ${strong ? 46 : 39}px Cabin`;
+function place(id, other, cam, strong) {     // pick the label's side once per leg, so it never jumps mid-flight
+  proj.translate([cam.x, cam.y]).rotate([-cam.c[0], -cam.c[1]]).scale(cam.r);
+  const [x, y] = proj(P[id].at), o = other && proj(P[other].at), want = !!o && o[0] > x;
+  g.font = nameFont(strong); const w = g.measureText(P[id].name).width, off = o ? 80 : 28; let left = want;
+  if (x + off + w > W - 60) left = true; else if (x - off - w < 60) left = false;
+  return { left, dy: o && left !== want ? (o[1] < y ? 1 : -1) : 0 };   // no room on the clear side: sit above or below the route
+}
+function label(id, cam, a, strong, pos, veh) {
+  const p = P[id]; if (a <= 0 || !seen(p.at, cam)) return;
+  const [x, y] = proj(p.at), v = veh && proj(veh), near = v ? 1 - ramp(Math.hypot(v[0] - x, v[1] - y), 60, 150) : 0;  // step aside for the vehicle
+  g.globalAlpha = a; g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(x, y, strong ? 12 : 9, 0, 7); g.fill(); g.stroke();
+  g.font = nameFont(strong); g.textBaseline = 'middle';
+  const w = g.measureText(p.name).width, dir = pos.left ? -1 : 1, tx = x + dir * (pos.dy ? -24 : 28 + 52 * near), ty = y + 2 + pos.dy * (60 + 46 * near);
+  const over = Math.max(0, 52 - Math.min(tx, tx + dir * w), Math.max(tx, tx + dir * w) - (W - 52));
+  g.globalAlpha = a * (1 - ramp(over, 0, 30)); g.textAlign = pos.left ? 'right' : 'left'; g.lineWidth = 11; g.strokeStyle = 'rgba(255,255,255,.92)';
+  g.strokeText(p.name, tx, ty); g.fillStyle = INK; g.fillText(p.name, tx, ty);
+  g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+const SHAPE = {
+  plane: new Path2D('M0-46C5-46 7-36 7-28V-12L44 12V21L7 10V30L19 39V46L0 40L-19 46V39L-7 30V10L-44 21V12L-7-12V-28C-7-36-5-46 0-46Z'),
+  train: new Path2D('M-15 40V-22Q-15-42 0-42Q15-42 15-22V40ZM-9-20H9V-10H-9ZM-9 0H9V5H-9ZM-9 14H9V19H-9Z'),
+  ferry: new Path2D('M0-44Q17-22 17 6V36H-17V6Q-17-22 0-44ZM-9-6H9V24H-9Z'),
+  car: new Path2D('M-17 28V-24Q-17-37 0-37Q17-37 17-24V28Q17 36 9 36H-9Q-17 36-17 28ZM-12-8L-9-18H9L12-8ZM-11 17H11L9 25H-9Z'),
+};
+function drawVehicle(t, cam) {
+  const l = T.legs.find(l => t <= l.t1 + l.park); if (!l || t < l.t0 - .15) return;
+  const x = inOut(ramp(t, l.t0, l.t1)), here = at(l, x); if (!seen(here, cam)) return;
+  const a = proj(at(l, Math.max(0, x - .012))), b = proj(at(l, Math.min(1, x + .012))), [px, py] = proj(here);
+  const s = 1.6 * (l.first ? ramp(t, l.t0 - .15, l.t0 + .05) : 1) * (l.last ? 1 - ramp(t, l.t1 + l.park - .12, l.t1 + l.park) : 1); if (!s) return;
+  g.save(); g.translate(px, py); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2); g.scale(s, s);
+  g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke(SHAPE[l.mode]); g.fillStyle = { plane: RED, train: INK, ferry: BLUE, car: ROAD }[l.mode]; g.fill(SHAPE[l.mode], 'evenodd'); g.restore();
+}
+
+/* ---------- words, boxes and the map frame ---------- */
+function text(s, x, y, size, { w = 700, col = INK, al = 'left', max } = {}) {
+  const f = n => `${w} ${n}px Cabin`;
+  g.font = f(size); if (max) { const m = g.measureText(s).width; if (m > max) g.font = f(size * max / m); }
+  g.fillStyle = col; g.textAlign = al; g.fillText(s, x, y); g.textAlign = 'left';
+}
+function rise(x, size, y, fn) {              // line slides up from behind a mask
+  if (x <= 0) return; g.save(); g.beginPath(); g.rect(0, y - size, W, size * 1.28); g.clip(); g.translate(0, (1 - out3(x)) * size * 1.2); fn(); g.restore();
+}
+function box(x, y, w, h) {
+  g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.strokeStyle = INK; g.lineJoin = 'miter';
+  g.lineWidth = 5; g.strokeRect(x, y, w, h); g.lineWidth = 2; g.strokeRect(x + 10, y + 10, w - 20, h - 20);
+}
+function frame() {                           // the checked border of a printed map
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 42); g.fillRect(0, H - 42, W, 42); g.fillRect(0, 0, 42, H); g.fillRect(W - 42, 0, 42, H);
+  g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = 'miter'; g.strokeRect(14, 14, W - 28, H - 28); g.strokeRect(42, 42, W - 84, H - 84);
+  g.fillStyle = INK; const w = (W - 84) / 12, h = (H - 84) / 20;
+  for (let i = 0; i < 12; i += 2) { g.fillRect(42 + i * w, 14, w, 28); g.fillRect(42 + (i + 1) * w, H - 42, w, 28); }
+  for (let i = 0; i < 20; i += 2) { g.fillRect(14, 42 + i * h, 28, h); g.fillRect(W - 42, 42 + (i + 1) * h, 28, h); }
+}
+function scaleBar(cam, x, y) {
+  const px = cam.r / EARTH, k = [10, 20, 50, 100, 200, 500, 1000, 2000].findLast(v => v * px < 330) || 10, w = k * px / 4;
+  g.strokeStyle = INK; g.lineWidth = 2;
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fff' : INK; g.fillRect(x + i * w, y, w, 15); g.strokeRect(x + i * w, y, w, 15); }
+  text('0', x, y + 52, 30, { w: 500, al: 'center' }); text(fmt(k) + ' km', x + 4 * w, y + 52, 30, { w: 500, al: 'center' });
+}
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function hud(t, cam) {
+  const a = ramp(t, INTRO - .8, INTRO - .3), gone = ramp(t, T.end + .3, T.end + .6); if (!a) return;
+  if (gone < 1) {                            // running month
+    g.globalAlpha = a * (1 - gone); box(330, 84, 420, 104);
+    text(`${MON[new Date(dateAt(t)).getUTCMonth()]} ${new Date(dateAt(t)).getUTCFullYear()}`, W / 2, 153, 50, { al: 'center', max: 370 });
+  }
+  const j = T.js.findLast(j => t >= j.t0 - .12) || (t > INTRO - .5 ? T.js[0] : null);
+  if (gone < 1) {
+    g.globalAlpha = a * (1 - gone); box(80, 1400, 920, 400);
+    if (j) {
+      const lead = j === T.js[0] ? .5 : .12, x = ramp(t, j.t0 - lead, j.t0 - lead + .37), d = new Date(j.date), last = T.legs.findLast(l => t >= l.t0);
+      const how = `by ${j.modes.join(' and ')}${j.via.length ? ' via ' + j.via.join(', ') : ''}`;
+      rise(x, 124, 1545, () => text(j.to, 125, 1545, 124, { max: 830 }));
+      rise(x, 50, 1612, () => text(`from ${j.from}, ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`, 128, 1612, 50, { w: 500, max: 830 }));
+      rise(x, 44, 1672, () => text(how, 128, 1672, 44, { w: 600, col: RED, max: 830 }));
+      text(fmt(last ? last.km0 + last.km * inOut(ramp(t, last.t0, last.t1)) : 0) + ' km so far', 952, 1740, 42, { w: 600, al: 'right' });
+    }
+    scaleBar(cam, 128, 1712);
+  }
+  g.globalAlpha = 1;
+}
+function period() {                          // "2026", "October 2026", "Mar to Jun 2026" or "Oct 2025 to Mar 2026"
+  const [y, m, d] = D.from.split('-').map(Number), [Y, M, E] = D.to.split('-').map(Number), s = m => MON[m - 1].slice(0, 3);
+  if (m === 1 && d === 1 && M === 12 && E === 31) return y === Y ? `${y}` : `${y} to ${Y}`;
+  return y !== Y ? `${s(m)} ${y} to ${s(M)} ${Y}` : m === M ? `${MON[m - 1]} ${y}` : `${s(m)} to ${s(M)} ${y}`;
+}
+function intro(t) {
+  const a = 1 - ramp(t, INTRO - .85, INTRO - .4); if (!a) return;
+  g.globalAlpha = a; box(150, 120, 780, 330);
+  rise(lerp(.4, 1, ramp(t, 0, .5)), 140, 285, () => text('The World', W / 2, 285, 140, { al: 'center' }));
+  rise(ramp(t, .2, .75), 60, 385, () => text(`as ${D.name || 'I'} saw it, ${period()}`, W / 2, 385, 60, { w: 600, al: 'center', col: RED, max: 700 }));
+  g.globalAlpha = 1;
+}
+function ring(x, y, r, w, s, k) {            // the year's distance as a flight path around the globe
+  const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * Math.min(1, T.km / 40075) * k, b = a1 - 46 * s / r; g.lineCap = 'butt'; g.lineWidth = w;
+  g.strokeStyle = '#d9dde6'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  g.strokeStyle = RED; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.lineCap = 'round';
+  badge('plane', x + r * Math.cos(b), y + r * Math.sin(b), s, b + Math.PI, RED);
+}
+function badge(m, x, y, s, rot, c) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.stroke(SHAPE[m]); g.fillStyle = c; g.fill(SHAPE[m], 'evenodd'); g.restore(); }
+function tally(y) {                          // flights, trains and ferries, centred on one line
+  const S = T.stats, items = [['plane', S.flights, 'flight', 'flights'], ['train', S.trains, 'train', 'trains'], ['ferry', S.ferries, 'ferry', 'ferries'], ['car', D.drives ? S.drives : 0, 'drive', 'drives']].filter(i => i[1]).map(([m, n, a, b]) => [m, `${n} ${n === 1 ? a : b}`]);
+  const z = items.length > 3 ? 36 : 42, k = z / 42; g.font = `600 ${z}px Cabin`; const ws = items.map(i => 76 * k + g.measureText(i[1]).width), gap = items.length > 3 ? 26 : 44; let x = W / 2 - (d3.sum(ws) + gap * (items.length - 1)) / 2;
+  items.forEach(([m, s], i) => { const q = x; route(m, m === 'train' ? 8 : 12, () => { g.beginPath(); g.moveTo(q, y - 14); g.lineTo(q + 58 * k, y - 14); g.stroke(); }); text(s, q + 76 * k, y, z, { w: 600 }); x += ws[i] + gap; });
+}
+const pct = x => (x < .01 ? +(x * 100).toPrecision(1) : Math.round(x * 100)) + '%';
+function outro(t) {                          // how far the year was, in pictures; the globe itself becomes the first one
+  const b = T.end + 2.9; if (t <= b) return;
+  const S = T.stats, at = (d, len) => ramp(t, b + d, b + d + len);
+  const rule = (y, d) => { const w = 900 * out3(at(d, .5)); g.fillStyle = INK; g.fillRect(W / 2 - w / 2, y, w, 3); };
+  rise(at(0, .4), 64, 160, () => text('How far is', W / 2, 160, 64, { al: 'center', w: 600 }));
+  rise(at(.1, .5), 136, 290, () => text(fmt(T.km) + ' km?', W / 2, 290, 136, { al: 'center', col: RED, max: 880 }));
+  rule(345, .2);
+  const lap = T.km / 40075, r1 = at(.5, 1.2);
+  if (r1) {
+    const e = at(1.7, .3); if (e) { const z = 110 * out3(e); g.drawImage(cv, 105, 405, 330, 330, 150 - z / 2, 905 - z / 2, z, z); }   // a small copy of the globe for the Moon row
+    ring(270, 570, 187, 14, 1, inOut(r1));
+    const big = lap < 1 ? (r1 < 1 && lap >= .01 ? Math.round(lap * 100 * inOut(r1)) + '%' : pct(lap)) : (lap * inOut(r1)).toFixed(1);
+    rise(at(.5, .4), 130, 560, () => text(big, 520, 560, 130));
+    rise(at(.7, .4), 50, 625, () => text(lap < 1 ? 'of a lap around' : 'laps around', 522, 625, 50, { w: 500 })); rise(at(.8, .4), 50, 685, () => text('the world', 522, 685, 50, { w: 500 }));
+  }
+  rule(805, 1.5);
+  const moon = T.km / 384400, m = at(1.8, .4);
+  if (m) {
+    const y = 905, x0 = 212, x1 = 843, fly = inOut(at(2.1, .8)), p = lerp(x0, x1, Math.min(1, moon)), q = lerp(x0, p, fly);
+    g.globalAlpha = m; g.setLineDash([4, 18]); g.strokeStyle = '#9aa3b8'; g.lineWidth = 6; g.beginPath(); g.moveTo(q + 62, y); g.lineTo(x1 - 13, y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#e3e5ea'; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.arc(905, y, 52, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#c3c8d3'; for (const [a, c, r] of [[-16, -14, 12], [18, 6, 9], [-6, 22, 8], [20, -22, 6]]) { g.beginPath(); g.arc(905 + a, y + c, r, 0, 7); g.fill(); }
+    g.strokeStyle = RED; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y); g.lineTo(q, y); g.stroke(); badge('plane', q + 12, y, .95, Math.PI / 2, RED); g.globalAlpha = 1;
+    const word = [[2, 'Half'], [3, 'A third'], [4, 'A quarter'], [5, 'A fifth'], [10, 'A tenth']].find(([n]) => Math.abs(moon * n - 1) < .03);
+    rise(at(2.3, .4), 62, 1050, () => text(`${word ? word[1] : pct(moon)} of the way to the Moon`, W / 2, 1050, 62, { al: 'center', max: 860 }));
+  }
+  rule(1100, 3);
+  const c = D.compare && LOD[2].polys.some(q => q.id === P[D.home].country) ? D.compare : null, h = at(3.2, .4);
+  if (c && h) {                              // a distance from home, on an outline of the home country
+    const own = LOD[2].polys.filter(q => q.id === P[D.home].country), dist = q => d3.geoDistance(q.c, c.from) - q.rad, main = own.filter(q => d3.geoContains(q.geo, c.from))[0] || own.sort((a, b) => dist(a) - dist(b))[0];
+    const shape = { type: 'GeometryCollection', geometries: own.filter(q => q === main || d3.geoDistance(q.c, main.c) < main.rad * 1.4).map(q => q.geo) };   // leaves far-off islands out of the picture
+    const mp = d3.geoMercator().rotate([-main.c[0], 0]).fitExtent([[95, 1150], [465, 1420]], shape);
+    g.globalAlpha = h; g.fillStyle = FULL[hue(P[D.home].country)]; g.strokeStyle = '#6d6a86'; g.lineWidth = 2; g.beginPath(); d3.geoPath(mp, g)(shape); g.fill(); g.stroke(); g.globalAlpha = 1;
+    const a = mp(c.from), z = mp(c.to), k = inOut(at(3.5, .9)), dot = q => { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(...q, 10, 0, 7); g.fill(); g.stroke(); };
+    g.strokeStyle = RED; g.lineWidth = 7; g.beginPath(); g.moveTo(...a); g.lineTo(lerp(a[0], z[0], k), lerp(a[1], z[1], k)); g.stroke(); dot(a); if (k > .97) dot(z);
+    const n = T.km / (d3.geoDistance(c.from, c.to) * EARTH), big = n >= 1 ? `${fmt(Math.floor(n * k))} ${Math.floor(n * k) === 1 ? 'time' : 'times'}` : pct(n);
+    rise(at(3.4, .4), 100, 1275, () => text(big, 520, 1275, 100, { max: 440 })); rise(at(3.6, .4), 50, 1340, () => text((n < 1 ? 'of the way ' : '') + c.label, 522, 1340, 50, { w: 500, max: 440 }));
+  } else if (h) {                            // nothing to compare with at home: say how far away the year went
+    rise(h, 110, 1275, () => text(fmt(d3.geoDistance(P[S.far].at, P[D.home].at) * EARTH) + ' km', W / 2, 1275, 110, { al: 'center' }));
+    rise(at(3.4, .4), 54, 1360, () => text(`from home at the furthest, in ${P[S.far].name}`, W / 2, 1360, 54, { al: 'center', w: 500, max: 860 }));
+  }
+  rule(1470, 4.4);
+  rise(at(4.5, .4), 58, 1560, () => text('The journeys', W / 2, 1560, 58, { al: 'center' }));
+  const v = at(4.7, .4); if (v) { g.globalAlpha = v; tally(1650); g.globalAlpha = 1; }
+  rise(at(4.9, .4), 52, 1750, () => text(`${S.countries ? S.countries + (S.countries === 1 ? ' country, ' : ' countries, ') : ''}${D.home.length === 3 && !D.sample ? S.airports + ' airports' : S.places + (S.places === 1 ? ' place' : ' places')}`, W / 2, 1750, 52, { al: 'center', w: 600 }));
+}
+function render(t) {
+  const cam = camAt(t); drawMap(t, cam); drawTrails(t);
+  const fin = ramp(t, T.end + .9, T.end + 1.3) * (1 - ramp(t, T.end + 2, T.end + 2.3));
+  const l = T.legs.find(l => t <= l.t1 + l.hold);
+  if (l && t > INTRO - .7 && t < T.end + .2) { const veh = at(l, inOut(ramp(t, l.t0, l.t1))); label(l.a, cam, ramp(t, l.t0 - .5, l.t0 - .2) * (1 - ramp(t, lerp(l.t0, l.t1, .55), lerp(l.t0, l.t1, .8))), false, l.posA, veh); label(l.b, cam, ramp(t, l.t0 + .05, l.t0 + .25) * (1 - ramp(t, T.end, T.end + .2)), true, l.posB, veh); }
+  if (fin) { label(D.home, cam, fin, true, T.posHome); label(T.final, cam, fin, true, T.posFinal); }
+  drawVehicle(t, cam); hud(t, cam); intro(t); outro(t); frame();
+}
+
+/* ---------- player ---------- */
+let t = 0, playing = false, last = 0, rec = null;
+function paint() { render(t); $('seek').value = t; }
+function setPlay(v) { playing = v; last = performance.now(); $('play').textContent = v ? 'Pause' : t >= TOTAL ? 'Replay' : 'Play'; if (v) requestAnimationFrame(tick); }
+function tick(now) {
+  if (!playing) return;
+  t = Math.min(TOTAL, t + Math.min(.1, (now - last) / 1000)); last = now; paint();
+  if (t >= TOTAL) setPlay(false); else requestAnimationFrame(tick);
+}
+const toggle = () => { if (rec || $('play').disabled) return; if (!playing && t >= TOTAL) t = 0; setPlay(!playing); };
+$('play').onclick = cv.onclick = toggle;
+cv.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
+$('seek').oninput = e => { if (rec) return; t = +e.target.value; setPlay(false); paint(); };
+function lock(v) { for (const e of document.querySelectorAll('#play,#seek,#save,aside input,aside select,aside button')) e.disabled = v; }
+const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+$('save').onclick = async () => {            // draws and encodes frame by frame, so it never drops frames
+  const fps = 30, cfg = { codec: 'avc1.640028', width: W, height: H, bitrate: 8e6, framerate: fps };
+  const resume = t; setPlay(false); rec = true; lock(true); $('status').textContent = 'Making the video. This usually takes under a minute.';
+  let enc;
+  try {
+    if (!window.VideoEncoder || !(await VideoEncoder.isConfigSupported(cfg)).supported) throw new Error('unsupported');
+    const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.min.mjs');
+    const mux = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
+    let fail; enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => fail = e }); enc.configure(cfg);
+    for (let i = 0; i < TOTAL * fps; i++) {
+      if (fail) throw fail;
+      render(i / fps);
+      const f = new VideoFrame(cv, { timestamp: i * 1e6 / fps, duration: 1e6 / fps }); enc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
+      if (i % 9 === 0) { $('save').textContent = `Saving ${Math.round(i / TOTAL / fps * 100)}%`; $('seek').value = i / fps; }
+      do await breathe(); while (enc.encodeQueueSize > 6);
+    }
+    await enc.flush(); if (fail) throw fail; mux.finalize();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mux.target.buffer], { type: 'video/mp4' }));
+    a.download = `pocket-atlas-${period().toLowerCase().replaceAll(' ', '-')}.mp4`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $('status').textContent = 'Video saved to your downloads.'; track('travel_video_saved', { seconds: TOTAL, sample: !!D.sample });
+  } catch (e) {
+    console.error(e); $('status').textContent = e.message === 'unsupported' ? "This browser can't make the video. Open the page in an up-to-date Chrome or Safari." : "The video couldn't be made. Check your connection and try again.";
+  }
+  if (enc && enc.state !== 'closed') enc.close();
+  rec = null; lock(false); $('save').textContent = 'Save video'; t = resume; paint();
+};
+/* ---------- your trips: import, edit, keep ---------- */
+const KEY = 'pocket-atlas:1', MAXJ = 30;
+const own = !!window.TRAVEL;                 // a trips.js next to the page: show that year, skip the start screen
+const track = (name, props) => { try { window.posthog && window.posthog.capture(name, props); } catch { /* analytics never breaks the page */ } };   // counts only, never places or dates
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k.startsWith('aria') || k === 'role' ? e.setAttribute(k, v) : e[k] = v; e.append(...kids.filter(k => k != null)); return e; };
+const say = s => { $('status').textContent = s; };
+const regions = new Intl.DisplayNames(['en'], { type: 'region' });
+const cityName = c => ({ 'Frankfurt am Main': 'Frankfurt', 'New York City': 'New York' })[c.name] || c.name;
+const cityLabel = c => `${cityName(c)}, ${c.region ? c.region + ', ' : ''}${regions.of(c.cc)}`;
+let imported = null, openTrip = null, newest = null;
+
+const ccMap = new Map();
+function countryOf(city) {                   // map shapes have no two-letter codes, so let a country's biggest cities vote
+  if (ccMap.has(city.cc)) return ccMap.get(city.cc);
+  const votes = new Map();
+  for (const c of Timeline.cities.filter(c => c.cc === city.cc).slice(0, 7)) { const p = LOD[2].polys.find(p => d3.geoDistance(p.c, c.at) <= p.rad + .01 && d3.geoContains(p.geo, c.at)); if (p) votes.set(p.id, (votes.get(p.id) || 0) + 1); }
+  const id = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] || 'x' + city.cc; ccMap.set(city.cc, id); return id;
+}
+function addPlace(city) { P[city.id] ||= { name: cityName(city), at: city.at, country: countryOf(city), label: cityLabel(city) }; return city.id; }
+function compareFor(homeId) {                // a familiar distance from home: to the biggest other city in the same country
+  const h = Timeline.cities?.find(c => c.id === homeId); if (!h) return null;
+  const o = Timeline.cities.find(c => c.cc === h.cc && c !== h && Timeline.dist(c.at, h.at) > 50 && Timeline.dist(c.at, h.at) < 2500);
+  return o && { from: h.at, to: o.at, label: `from ${cityName(h)} to ${cityName(o)}` };
+}
+const ready = j => j.date && j.legs.length && j.legs.every(l => l[1] && l[2] && l[1] !== l[2]);
+const flat = tr => tr.journeys.filter(ready);
+const shown = tr => tr.off ? [] : flat(tr).filter(j => j.date >= D.from && j.date <= D.to);   // what the video uses
+function tripTitle(tr) {
+  if (tr.title) return tr.title;
+  const js = flat(tr), names = [...new Set(js.map(j => j.legs.at(-1)[2]).filter(d => d !== D.home).map(d => P[d].name))];
+  if (!names.length) return js.length ? 'Back to ' + P[D.home].name : 'New trip';
+  return names.length > 3 ? names.slice(0, 2).join(', ') + ` and ${names.length - 2} more` : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
+}
+function tripDates(tr) {
+  if (tr.dates) return tr.dates + (tr.note ? '. ' + tr.note : '');
+  const ds = flat(tr).map(j => j.date).sort(), f = s => `${+s.slice(8)} ${MON[+s.slice(5, 7) - 1].slice(0, 3)}` + (D.from.slice(0, 4) !== D.to.slice(0, 4) || s.slice(0, 4) !== D.from.slice(0, 4) ? ' ' + s.slice(0, 4) : '');
+  return !ds.length ? 'Add where you went' : (ds[0] === ds.at(-1) ? f(ds[0]) : `${f(ds[0])} to ${f(ds.at(-1))}`) + (tr.journeys.some(j => j.guess) ? '. Check how you travelled: the file didn’t say' : '') + (flat(tr).some(j => j.date >= D.from && j.date <= D.to) ? '' : '. Outside your dates, so not in the video');
+}
+function keep() { if (own || D.sample) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* private mode: the page still works */ } }
+function refresh(rewind = true) {            // after any change: rebuild the video and the totals
+  const any = D.trips.some(tr => shown(tr).length);
+  setPlay(false); for (const b of ['play', 'seek', 'save']) $(b).disabled = !any;
+  if (any) { build(); $('seek').max = TOTAL; t = rewind ? 0 : Math.min(t, TOTAL); paint(); setPlay(false); summary(); } else { blank(); say(D.trips.some(tr => !tr.off && flat(tr).length) ? 'None of your trips are in these dates. Change the dates or add a trip.' : 'Tick or add at least one trip to make the video.'); }
+  keep();
+}
+function blank() { g.globalAlpha = 1; g.fillStyle = SEA; g.fillRect(0, 0, W, H); box(150, 795, 780, 330); text('Your video', W / 2, 960, 110, { al: 'center' }); text('shows up here once you add a trip', W / 2, 1050, 46, { al: 'center', w: 600, col: RED, max: 680 }); frame(); }
+function summary() {
+  const s = T.stats; if (D.sample) return say('This is a made-up year, so you can see how it looks.');
+  const n = d3.sum(D.trips, tr => shown(tr).length);
+  say(`${fmt(T.km)} km, ${s.countries ? s.countries + (s.countries === 1 ? ' country, ' : ' countries, ') : ''}${n} ${n === 1 ? 'journey' : 'journeys'}. The video is ${Math.round(TOTAL)} seconds.` + (n > MAXJ + 10 ? ' That’s a lot for one video. Untick some trips to slow it down.' : ''));
+}
+function use(data) {                         // switch the page to another set of trips
+  D = data; P = D.places; openTrip = null; span(D.from || D.year + '-01-01', D.to || D.year + '-12-31');
+  $('start').hidden = !D.sample; $('edit').hidden = !!D.sample; for (const id of ['mine', 'tools', 'kept']) $(id).hidden = own;
+  if (!D.sample) { $('name').value = D.name || ''; $('homecity').value = P[D.home].label || P[D.home].name; years(); list(); }
+  refresh();
+}
+function span(from, to) { D.from = from; D.to = to; Y0 = day(from); Y1 = day(to); }
+function years() {
+  const now = new Date(), last = now.getFullYear(), opts = imported ? Timeline.years(imported) : [...new Set([+D.from.slice(0, 4), ...d3.range(last, last - 10, -1)])].sort((a, b) => b - a);
+  $('year').replaceChildren(...opts.map(y => el('option', { value: y, textContent: y, selected: !D.custom && y === +D.from.slice(0, 4) })), el('option', { value: 'custom', textContent: 'Choose dates…', selected: !!D.custom }));
+  for (const e of document.querySelectorAll('.custom')) e.hidden = !D.custom; $('from').value = D.from; $('to').value = D.to;
+}
+function fromTimeline(from, to) {
+  const plan = Timeline.plan(imported, from, to), by = new Map(Timeline.cities.map(c => [c.id, c])); P = {};
+  for (const id of Object.keys(plan.places)) addPlace(by.get(id));
+  plan.places = P; plan.compare = compareFor(plan.home); plan.drives = true;
+  let n = 0; const size = tr => d3.sum(tr.journeys, j => d3.sum(j.legs, l => d3.geoDistance(P[l[1]].at, P[l[2]].at)));
+  for (const tr of [...plan.trips].sort((a, b) => size(b) - size(a))) { n += tr.journeys.length; if (n > MAXJ) tr.off = true; }   // keep the longest trips when there are too many for one video
+  return plan;
+}
+const PROBLEM = {
+  raw: 'This is the older Records file, which has no trips in it. Export Timeline from your phone instead.',
+  unknown: 'This isn’t a Timeline export. Look for a file called Timeline.json or location-history.json.',
+  empty: 'This file has no places in it. Check that Timeline was switched on, then export again.',
+  json: 'This file couldn’t be read. Choose the .json file itself, not a zip.',
+  cities: 'The city list didn’t load. Check your connection and try again.',
+  none: 'No trips between cities were found in this file. You can add them by hand instead.',
+};
+async function importFiles(files) {
+  if (!files.length) return; $('problem').textContent = ''; const btn = $('pick'); btn.disabled = true; btn.textContent = 'Reading your file…';
+  try {
+    await Timeline.loadCities();
+    const parts = []; for (const f of files) { let json; try { json = JSON.parse(await f.text()); } catch { throw new Error('json'); } parts.push(Timeline.read(json)); }
+    imported = Timeline.merge(parts); const ys = Timeline.years(imported); if (!ys.length) throw new Error('empty');
+    let data = null; for (const y of ys) { try { const p = fromTimeline(y + '-01-01', y + '-12-31'); if (p.trips.length) { data = p; break; } } catch (e) { if (e.message !== 'empty') throw e; } }   // newest year that has trips
+    if (!data) throw new Error('none');
+    use(data); track('travel_import_completed', { format: imported.format, trips: data.trips.length });
+    const off = data.trips.filter(tr => tr.off).length; if (off) say($('status').textContent + ` We found ${data.trips.length} trips and ticked the longest ones.`);
+    $('edit').scrollIntoView({ block: 'nearest' }); $('name').focus({ preventScroll: true });
+  } catch (e) {
+    imported = null; P = D.places; const why = PROBLEM[e.message] ? e.message : 'unknown'; if (why === 'unknown') console.error(e); $('problem').textContent = PROBLEM[why]; track('travel_import_failed', { reason: why });
+  }
+  btn.disabled = false; btn.textContent = 'Choose Timeline file'; $('file').value = '';
+}
+function cityInput(value, label, onpick) {   // type a few letters, pick from the browser's own suggestion list
+  const id = 'l' + Math.random().toString(36).slice(2), options = el('datalist', { id }), input = el('input', { type: 'text', value: value ? P[value].label || P[value].name : '', placeholder: 'City', autocomplete: 'off', 'aria-label': label });
+  input.setAttribute('list', id); wireCity(input, options, onpick); return [input, options];
+}
+function wireCity(input, options, onpick) {
+  input.onfocus = () => Timeline.loadCities().catch(() => say(PROBLEM.cities));
+  input.oninput = () => { input.setCustomValidity(''); options.replaceChildren(...Timeline.search(input.value).map(c => el('option', { value: cityLabel(c) }))); };
+  input.onchange = async () => {
+    try { await Timeline.loadCities(); } catch { return say(PROBLEM.cities); }
+    const found = Timeline.search(input.value, 60), c = found.find(c => cityLabel(c) === input.value) || found[0];
+    if (!c) { input.setCustomValidity(`No city called “${input.value}”. Try the nearest larger one.`); input.reportValidity(); return; }
+    input.value = cityLabel(c); onpick(addPlace(c));
+  };
+}
+const MODE = { plane: 'Plane', train: 'Train', car: 'Car', ferry: 'Ferry' };
+function journeyForm(tr, j) {
+  const box = el('fieldset', {}, el('legend', { textContent: 'Journey' })), changed = () => { D.edited = true; delete j.guess; titles(); refresh(); };
+  const date = el('input', { type: 'date', value: j.date, min: '1950-01-01', max: '2100-12-31', 'aria-label': 'Date' });
+  date.onchange = () => { if (!date.value || !date.checkValidity()) { date.reportValidity(); return; } j.date = date.value; changed(); };
+  box.append(date, ...cityInput(j.legs[0][1], 'From', id => { j.legs[0] = [j.legs[0][0], id, j.legs[0][2]]; changed(); }));
+  j.legs.forEach((l, i) => {
+    const mode = el('select', { 'aria-label': 'How you travelled' }, ...Object.entries(MODE).map(([v, n]) => el('option', { value: v, textContent: 'by ' + n.toLowerCase(), selected: v === l[0] })));
+    mode.onchange = () => { const q = j.legs[i]; j.legs[i] = [mode.value, q[1], q[2], ...(q[3] && /car|train/.test(mode.value) ? [q[3]] : [])]; changed(); };
+    box.append(el('div', { className: 'leg' }, mode, ...cityInput(l[2], i < j.legs.length - 1 ? 'Stop' : 'To', id => { j.legs[i] = [j.legs[i][0], j.legs[i][1], id]; if (j.legs[i + 1]) j.legs[i + 1] = [j.legs[i + 1][0], id, j.legs[i + 1][2]]; changed(); })));
+  });
+  box.append(el('div', { className: 'row' },
+    el('button', { type: 'button', className: 'quiet', textContent: 'Add a stop', onclick: () => { j.legs.push([j.legs.at(-1)[0], j.legs.at(-1)[2], null]); list(); refresh(); } }),
+    j.legs.length > 1 ? el('button', { type: 'button', className: 'quiet', textContent: 'Remove last stop', onclick: () => { j.legs.pop(); list(); refresh(); } }) : null,
+    el('button', { type: 'button', className: 'quiet', textContent: 'Remove journey', onclick: () => { tr.journeys.splice(tr.journeys.indexOf(j), 1); if (!tr.journeys.length) D.trips.splice(D.trips.indexOf(tr), 1); list(); refresh(); } })));
+  return box;
+}
+const canReturn = tr => { const j = tr.journeys.at(-1); return !!j && ready(j) && j.legs.at(-1)[2] !== D.home; };
+const byDate = (a, b) => (flat(a)[0]?.date || '9').localeCompare(flat(b)[0]?.date || '9');
+function titles() { D.trips.forEach(tr => { if (tr.row) { tr.row[0].textContent = tripTitle(tr); tr.row[1].textContent = tripDates(tr); if (tr.row[2]) tr.row[2].hidden = !canReturn(tr); } }); }
+function list() {
+  D.trips.sort(byDate);
+  $('trips').replaceChildren(...D.trips.map(tr => {
+    const name = el('b', { textContent: tripTitle(tr) }), small = el('small', { textContent: tripDates(tr) }), cb = el('input', { type: 'checkbox', checked: !tr.off });
+    Object.defineProperty(tr, 'row', { value: [name, small], enumerable: false, configurable: true });
+    cb.onchange = () => { tr.off = !cb.checked; refresh(); };
+    const open = openTrip === tr, li = el('li', {}, el('div', { className: 'trip' }, el('label', {}, cb, el('span', {}, name, small)),
+      own ? null : el('button', { type: 'button', className: 'quiet', textContent: open ? 'Done' : 'Edit', 'aria-expanded': open, onclick: () => { openTrip = open ? null : tr; list(); } })));
+    if (open && !own) {
+      const more = (text, make, hidden = false) => el('button', { type: 'button', className: 'quiet', textContent: text, hidden, onclick: () => { tr.journeys.push(make(tr.journeys.at(-1))); list(); refresh(); } });
+      const homeward = more('Add the way home', p => ({ date: p.date, legs: [[p.legs.at(-1)[0], p.legs.at(-1)[2], D.home]] }), !canReturn(tr)); tr.row.push(homeward);
+      li.append(...tr.journeys.map(j => journeyForm(tr, j)), el('div', { className: 'row' },
+        more('Add next journey', p => ({ date: p.date, legs: [['plane', p.legs.at(-1)[2], null]] })),
+        homeward));
+    }
+    return li;
+  }));
+}
+function addTrip() { D.edited = true; const tr = { journeys: [{ date: new Date((Y0 + Y1) / 2).toISOString().slice(0, 10), legs: [['plane', D.home, null]] }] }; D.trips.push(tr); openTrip = tr; list(); $('trips').lastElementChild.querySelectorAll('input[type=text]')[1]?.focus(); }
+function wire() {
+  $('pick').onclick = () => $('file').click(); $('file').onchange = e => importFiles([...e.target.files]);
+  addEventListener('dragover', e => { if (!own) e.preventDefault(); }); addEventListener('drop', e => { if (own) return; e.preventDefault(); if (!rec) importFiles([...e.dataTransfer.files]); });
+  wireCity($('firsthome'), $('firstlist'), id => { newest = id; });
+  $('byhand').onsubmit = async e => {
+    e.preventDefault(); const f = $('firsthome'); if (!newest || !f.value) { await f.onchange(); } if (!newest || !f.value) return;
+    imported = null; const now = new Date(), y = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();   // in January and February people look back at last year
+    use({ year: y, home: newest, places: { [newest]: P[newest] }, trips: [], compare: compareFor(newest), drives: true }); addTrip(); track('travel_manual_started');
+  };
+  wireCity($('homecity'), $('homelist'), id => { D.home = id; D.compare = compareFor(id); list(); refresh(); });
+  $('name').onchange = e => { D.name = e.target.value.trim(); refresh(); };
+  const redate = (from, to, custom) => {     // an imported file is read again for the new dates; typed trips are only shown or hidden
+    if (from === D.from && to === D.to) { D.custom = custom; years(); keep(); return; }
+    if (!imported) { D.custom = custom; span(from, to); years(); list(); refresh(); return; }
+    if (D.edited && !confirm('New dates mean reading your file again, which undoes the changes you made to your trips. Continue?')) { years(); return; }
+    try { const d = fromTimeline(from, to); if (!d.trips.length) throw new Error('none'); d.name = D.name; d.custom = custom; use(d); }
+    catch { P = D.places; years(); say('There are no trips between cities in those dates, so nothing has changed.'); }
+  };
+  $('year').onchange = e => { const y = e.target.value; if (y === 'custom') redate(D.from, D.to, true); else redate(y + '-01-01', y + '-12-31', false); };
+  $('from').onchange = $('to').onchange = () => {
+    const a = $('from'), b = $('to'); b.setCustomValidity(''); if (!a.value || !b.value || !a.checkValidity() || !b.checkValidity()) return;
+    if (a.value > b.value) { b.setCustomValidity('The end date is before the start date.'); b.reportValidity(); return; }
+    redate(a.value, b.value, true);
+  };
+  $('add').onclick = addTrip;
+  $('reset').onclick = () => { if (!confirm('Delete these trips from this browser and start again?')) return; try { localStorage.removeItem(KEY); } catch { /* nothing kept */ } imported = null; newest = null; $('firsthome').value = ''; use(structuredClone(window.SAMPLE)); setPlay(!still); };
+  for (const [a, b] of D.leftOut || []) $('out').append(el('li', { textContent: a }, el('small', { textContent: b })));
+  $('leftout').hidden = !(D.leftOut || []).length;
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(async () => {
+  wire(); for (const b of ['play', 'seek', 'save']) $(b).disabled = true;   // nothing to play until the map is in
+  try {
+    const [topo] = await Promise.all([
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r => { if (!r.ok) throw r.status; return r.json(); }),
+      ...[500, 600, 700].map(w => document.fonts.load(w + ' 40px Cabin').catch(() => {})),
+    ]);
+    prepMap(topo);
+  } catch { say("The map didn't load. Check your connection and reload."); lock(true); return; }
+  let kept = null; if (!own) try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* none */ }
+  try { use(window.TRAVEL || kept || D); } catch (e) { console.error(e); use(structuredClone(window.SAMPLE)); }
+  if (!own && !kept) Timeline.loadCities().catch(() => {});
+  window.__yt = { seek: x => { setPlay(false); t = x; paint(); }, get T() { return T; }, get D() { return D; }, render, camAt };
+  if (!still) setPlay(true); else { t = TOTAL; paint(); setPlay(false); }
+})();
+</script>
+{% include analytics.html %}
+</body>
+</html>

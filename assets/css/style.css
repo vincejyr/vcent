@@ -1009,6 +1009,10 @@ figcaption,
 .project-hero { margin: 0 0 88px; display: flex; flex-direction: column; gap: 12px; }
 .project-hero > img { width: 100%; display: block; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
 
+/* Portrait sample video in a project hero */
+.project-video { background: #dfeff7; border-radius: 6px; padding: clamp(16px, 4vw, 48px); display: flex; justify-content: center; }
+.project-video video { display: block; width: auto; max-width: 100%; height: min(76vh, 720px); aspect-ratio: 9 / 16; }
+
 .project-section {
   border-top: 1px solid var(--ink);
   padding: 40px 0 72px;
