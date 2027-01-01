@@ -450,7 +450,15 @@ function outro(t) {                          // how far the year was, in picture
     const own = LOD[2].polys.filter(q => q.id === P[D.home].country), dist = q => d3.geoDistance(q.c, c.from) - q.rad, main = own.filter(q => d3.geoContains(q.geo, c.from))[0] || own.sort((a, b) => dist(a) - dist(b))[0];
     const shape = { type: 'GeometryCollection', geometries: own.filter(q => q === main || d3.geoDistance(q.c, main.c) < main.rad * 1.4).map(q => q.geo) };   // leaves far-off islands out of the picture
     const mp = d3.geoMercator().rotate([-main.c[0], 0]).fitExtent([[95, 1150], [465, 1420]], shape);
-    g.globalAlpha = h; g.fillStyle = FULL[hue(P[D.home].country)]; g.strokeStyle = '#6d6a86'; g.lineWidth = 2; g.beginPath(); d3.geoPath(mp, g)(shape); g.fill(); g.stroke(); g.globalAlpha = 1;
+    const gap = Math.hypot(mp(c.to)[0] - mp(c.from)[0], mp(c.to)[1] - mp(c.from)[1]), out = [c.from, c.to].some(q => { const [x, y] = mp(q); return x < 90 || x > 470 || y < 1145 || y > 1425; }), near = gap < 60 || out, draw = (geo, col) => { g.fillStyle = col; g.beginPath(); d3.geoPath(mp, g)(geo); g.fill(); g.stroke(); };
+    g.save(); g.globalAlpha = h; g.strokeStyle = '#6d6a86'; g.lineWidth = 2;
+    if (near) {                              // too close together on the country's outline, or on another island: frame the two cities, like an inset in an atlas
+      const mid = d3.geoInterpolate(c.from, c.to)(.5), view = 185 / (mp.scale() * 150 / gap) / Math.cos(mid[1] * Math.PI / 180) * 2;
+      mp.scale(mp.scale() * 150 / gap).rotate([-mid[0], 0]).center([0, mid[1]]).translate([280, 1285]).clipExtent([[85, 1140], [475, 1430]]);
+      g.fillStyle = SEA; g.fillRect(95, 1150, 370, 270); g.beginPath(); g.rect(95, 1150, 370, 270); g.clip();
+      for (const q of LOD[2].polys) if (d3.geoDistance(q.c, mid) < q.rad + view) draw(q.geo, q.id === P[D.home].country ? FULL[hue(q.id)] : PALE[hue(q.id)]);
+    } else draw(shape, FULL[hue(P[D.home].country)]);
+    g.restore(); if (near) { g.globalAlpha = h; g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(95, 1150, 370, 270); g.globalAlpha = 1; }
     const a = mp(c.from), z = mp(c.to), k = inOut(at(3.5, .9)), dot = q => { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(...q, 10, 0, 7); g.fill(); g.stroke(); };
     g.strokeStyle = RED; g.lineWidth = 7; g.beginPath(); g.moveTo(...a); g.lineTo(lerp(a[0], z[0], k), lerp(a[1], z[1], k)); g.stroke(); dot(a); if (k > .97) dot(z);
     const n = T.km / (d3.geoDistance(c.from, c.to) * EARTH), big = n >= 1 ? `${fmt(Math.floor(n * k))} ${Math.floor(n * k) === 1 ? 'time' : 'times'}` : pct(n);
@@ -554,9 +562,14 @@ function countryOf(city) {                   // map shapes have no two-letter co
   const id = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] || 'x' + city.cc; ccMap.set(city.cc, id); return id;
 }
 function addPlace(city) { P[city.id] ||= { name: cityName(city), at: city.at, country: countryOf(city), label: cityLabel(city) }; return city.id; }
-function compareFor(homeId) {                // a familiar distance from home: to the biggest other city in the same country
+function compareFor(homeId) {                // a familiar distance from home: to a big city in the same country, within a day's drive if there is one
   const h = Timeline.cities?.find(c => c.id === homeId); if (!h) return null;
-  const o = Timeline.cities.find(c => c.cc === h.cc && c !== h && Timeline.dist(c.at, h.at) > 50 && Timeline.dist(c.at, h.at) < 2500);
+  const best = (min, max) => {
+    let o = null, top = 0;
+    for (const c of Timeline.cities) { if (c.cc !== h.cc || c === h) continue; const d = Timeline.dist(c.at, h.at), s = d < min || d > max ? 0 : c.pop ** .75 / (d + 250); if (s > top) { top = s; o = c; } }
+    return o;
+  };
+  const o = best(100, 750) || best(50, 2500);
   return o && { from: h.at, to: o.at, label: `from ${cityName(h)} to ${cityName(o)}` };
 }
 const ready = j => j.date && j.legs.length && j.legs.every(l => l[1] && l[2] && l[1] !== l[2]);
