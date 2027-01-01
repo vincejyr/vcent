@@ -145,6 +145,8 @@ const inOut = x => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
 const out3 = x => 1 - (1 - x) ** 3;
 const lerp = (a, b, x) => a + (b - a) * x;
 const fmt = n => Math.round(n).toLocaleString('en-GB');
+const unit = () => P[D.home]?.country === '840' ? { k: 1.609344, long: 'miles', short: 'mi' } : { k: 1, long: 'km', short: 'km' };   // miles when home is in the US
+const far = km => `${fmt(km / unit().k)} ${unit().long}`;
 const day = s => Date.parse(s + 'T12:00:00Z');
 let Y0, Y1;                                  // first and last day shown, set in use()
 
@@ -367,10 +369,10 @@ function frame() {                           // the checked border of a printed 
   for (let i = 0; i < 20; i += 2) { g.fillRect(14, 42 + i * h, 28, h); g.fillRect(W - 42, 42 + (i + 1) * h, 28, h); }
 }
 function scaleBar(cam, x, y) {
-  const px = cam.r / EARTH, k = [10, 20, 50, 100, 200, 500, 1000, 2000].findLast(v => v * px < 330) || 10, w = k * px / 4;
+  const u = unit(), px = cam.r / EARTH * u.k, k = [10, 20, 50, 100, 200, 500, 1000, 2000].findLast(v => v * px < 330) || 10, w = k * px / 4;
   g.strokeStyle = INK; g.lineWidth = 2;
   for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fff' : INK; g.fillRect(x + i * w, y, w, 15); g.strokeRect(x + i * w, y, w, 15); }
-  text('0', x, y + 52, 30, { w: 500, al: 'center' }); text(fmt(k) + ' km', x + 4 * w, y + 52, 30, { w: 500, al: 'center' });
+  text('0', x, y + 52, 30, { w: 500, al: 'center' }); text(fmt(k) + ' ' + u.short, x + 4 * w, y + 52, 30, { w: 500, al: 'center' });
 }
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function hud(t, cam) {
@@ -388,7 +390,7 @@ function hud(t, cam) {
       rise(x, 124, 1545, () => text(j.to, 125, 1545, 124, { max: 830 }));
       rise(x, 50, 1612, () => text(`from ${j.from}, ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`, 128, 1612, 50, { w: 500, max: 830 }));
       rise(x, 44, 1672, () => text(how, 128, 1672, 44, { w: 600, col: RED, max: 830 }));
-      text(fmt(last ? last.km0 + last.km * inOut(ramp(t, last.t0, last.t1)) : 0) + ' km so far', 952, 1740, 42, { w: 600, al: 'right' });
+      text(far(last ? last.km0 + last.km * inOut(ramp(t, last.t0, last.t1)) : 0) + ' so far', 952, 1740, 42, { w: 600, al: 'right' });
     }
     scaleBar(cam, 128, 1712);
   }
@@ -424,7 +426,7 @@ function outro(t) {                          // how far the year was, in picture
   const S = T.stats, at = (d, len) => ramp(t, b + d, b + d + len);
   const rule = (y, d) => { const w = 900 * out3(at(d, .5)); g.fillStyle = INK; g.fillRect(W / 2 - w / 2, y, w, 3); };
   rise(at(0, .4), 64, 160, () => text('How far is', W / 2, 160, 64, { al: 'center', w: 600 }));
-  rise(at(.1, .5), 136, 290, () => text(fmt(T.km) + ' km?', W / 2, 290, 136, { al: 'center', col: RED, max: 880 }));
+  rise(at(.1, .5), 136, 290, () => text(far(T.km) + '?', W / 2, 290, 136, { al: 'center', col: RED, max: 880 }));
   rule(345, .2);
   const lap = T.km / 40075, r1 = at(.5, 1.2);
   if (r1) {
@@ -464,7 +466,7 @@ function outro(t) {                          // how far the year was, in picture
     const n = T.km / (d3.geoDistance(c.from, c.to) * EARTH), big = n >= 1 ? `${fmt(Math.floor(n * k))} ${Math.floor(n * k) === 1 ? 'time' : 'times'}` : pct(n);
     rise(at(3.4, .4), 100, 1275, () => text(big, 520, 1275, 100, { max: 440 })); rise(at(3.6, .4), 50, 1340, () => text((n < 1 ? 'of the way ' : '') + c.label, 522, 1340, 50, { w: 500, max: 440 }));
   } else if (h) {                            // nothing to compare with at home: say how far away the year went
-    rise(h, 110, 1275, () => text(fmt(d3.geoDistance(P[S.far].at, P[D.home].at) * EARTH) + ' km', W / 2, 1275, 110, { al: 'center' }));
+    rise(h, 110, 1275, () => text(far(d3.geoDistance(P[S.far].at, P[D.home].at) * EARTH), W / 2, 1275, 110, { al: 'center' }));
     rise(at(3.4, .4), 54, 1360, () => text(`from home at the furthest, in ${P[S.far].name}`, W / 2, 1360, 54, { al: 'center', w: 500, max: 860 }));
   }
   rule(1470, 4.4);
@@ -598,7 +600,7 @@ function blank() { g.globalAlpha = 1; g.fillStyle = SEA; g.fillRect(0, 0, W, H);
 function summary() {
   const s = T.stats; if (D.sample) return say('This is a made-up year, so you can see how it looks.');
   const n = d3.sum(D.trips, tr => shown(tr).length);
-  say(`${fmt(T.km)} km, ${s.countries ? s.countries + (s.countries === 1 ? ' country, ' : ' countries, ') : ''}${n} ${n === 1 ? 'journey' : 'journeys'}. The video is ${Math.round(TOTAL)} seconds.` + (n > MAXJ + 10 ? ' That’s a lot for one video. Untick some trips to slow it down.' : ''));
+  say(`${far(T.km)}, ${s.countries ? s.countries + (s.countries === 1 ? ' country, ' : ' countries, ') : ''}${n} ${n === 1 ? 'journey' : 'journeys'}. The video is ${Math.round(TOTAL)} seconds.` + (n > MAXJ + 10 ? ' That’s a lot for one video. Untick some trips to slow it down.' : ''));
 }
 function use(data) {                         // switch the page to another set of trips
   D = data; P = D.places; openTrip = null; span(D.from || D.year + '-01-01', D.to || D.year + '-12-31');
