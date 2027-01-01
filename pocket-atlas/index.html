@@ -614,10 +614,15 @@ function years() {
   $('year').replaceChildren(...opts.map(y => el('option', { value: y, textContent: y, selected: !D.custom && y === +D.from.slice(0, 4) })), el('option', { value: 'custom', textContent: 'Choose dates…', selected: !!D.custom }));
   for (const e of document.querySelectorAll('.custom')) e.hidden = !D.custom; $('from').value = D.from; $('to').value = D.to;
 }
+function recheck(data) {                     // trips saved before the app checked distances: a drive across continents was a flight
+  if (!data || data.checked) return data;
+  for (const tr of data.trips) for (const j of tr.journeys) j.legs = j.legs.map(l => { const a = data.places[l[1]], b = data.places[l[2]]; return a && b && !Timeline.possible(l[0], Timeline.dist(a.at, b.at), 1e6) ? ['plane', l[1], l[2]] : l; });
+  data.checked = true; return data;
+}
 function fromTimeline(from, to) {
   const plan = Timeline.plan(imported, from, to), by = new Map(Timeline.cities.map(c => [c.id, c])); P = {};
   for (const id of Object.keys(plan.places)) addPlace(by.get(id));
-  plan.places = P; plan.compare = compareFor(plan.home); plan.drives = true;
+  plan.places = P; plan.compare = compareFor(plan.home); plan.drives = plan.checked = true;
   let n = 0; const size = tr => d3.sum(tr.journeys, j => d3.sum(j.legs, l => d3.geoDistance(P[l[1]].at, P[l[2]].at)));
   for (const tr of [...plan.trips].sort((a, b) => size(b) - size(a))) { n += tr.journeys.length; if (n > MAXJ) tr.off = true; }   // keep the longest trips when there are too many for one video
   return plan;
@@ -706,7 +711,7 @@ function wire() {
   $('byhand').onsubmit = async e => {
     e.preventDefault(); const f = $('firsthome'); if (!newest || !f.value) { await f.onchange(); } if (!newest || !f.value) return;
     imported = null; const now = new Date(), y = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();   // in January and February people look back at last year
-    use({ year: y, home: newest, places: { [newest]: P[newest] }, trips: [], compare: compareFor(newest), drives: true }); addTrip(); track('travel_manual_started');
+    use({ year: y, home: newest, places: { [newest]: P[newest] }, trips: [], compare: compareFor(newest), drives: true, checked: true }); addTrip(); track('travel_manual_started');
   };
   wireCity($('homecity'), $('homelist'), id => { D.home = id; D.compare = compareFor(id); list(); refresh(); });
   $('name').onchange = e => { D.name = e.target.value.trim(); refresh(); };
@@ -738,7 +743,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     ]);
     prepMap(topo);
   } catch { say("The map didn't load. Check your connection and reload."); lock(true); return; }
-  let kept = null; if (!own) try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* none */ }
+  let kept = null; if (!own) try { kept = recheck(JSON.parse(localStorage.getItem(KEY))); } catch { /* none */ }
   try { use(window.TRAVEL || kept || D); } catch (e) { console.error(e); use(structuredClone(window.SAMPLE)); }
   if (!own && !kept) Timeline.loadCities().catch(() => {});
   window.__yt = { seek: x => { setPlay(false); t = x; paint(); }, get T() { return T; }, get D() { return D; }, render, camAt };

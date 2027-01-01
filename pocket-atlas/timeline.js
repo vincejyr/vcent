@@ -50,6 +50,9 @@ const Timeline = (() => {
     const m = String(v).match(/(-?\d+(?:\.\d+)?)[^\d-]+(-?\d+(?:\.\d+)?)/); return m ? [+m[2], +m[1]] : null;
   };
   const MODES = [[/fly/i, 'plane'], [/ferry|boat|sail/i, 'ferry'], [/train|rail|tram|subway/i, 'train'], [/vehicle|bus|motorcycl|taxi|driv/i, 'car'], [/walk|run|cycl|hik|ski|foot|still/i, 'self']];
+  const LIMIT = { car: [140, 1500], train: [330, 3500], ferry: [80, 2500] };   // the fastest average km/h, and the furthest in one go, in a straight line
+  const LONG = 300;                           // km: only long journeys are checked, short ones keep what the file says
+  function possible(mode, km, hours) { const l = km >= LONG && LIMIT[mode]; return !l || (km <= l[1] && km / Math.max(hours, .1) <= l[0]); }
   function modeOf(type, km, hours) {
     const m = MODES.find(([re]) => re.test(type || '')); if (m) return m[1];
     return km > 250 && km / Math.max(hours, .1) > 220 ? 'plane' : null;
@@ -57,7 +60,7 @@ const Timeline = (() => {
   function read(json) {                       // -> { visits, moves, path, format }
     const out = { visits: [], moves: [], path: [], format: '' };
     const visit = (a, b, p) => { const t0 = Date.parse(a), t1 = Date.parse(b); if (p && t1 >= t0) out.visits.push({ t0, t1, p, day: a.slice(0, 10) }); };
-    const move = (a, b, s, e, type, m) => { const t0 = Date.parse(a), t1 = Date.parse(b); if (s && e && t1 >= t0) { const km = dist(s, e); out.moves.push({ t0, t1, s, e, km, mode: modeOf(type, Math.max(km, (+m || 0) / 1000), (t1 - t0) / HOUR), day: a.slice(0, 10) }); } };
+    const move = (a, b, s, e, type, m) => { const t0 = Date.parse(a), t1 = Date.parse(b); if (s && e && t1 >= t0) { const km = dist(s, e), h = (t1 - t0) / HOUR, mode = modeOf(type, Math.max(km, (+m || 0) / 1000), h); out.moves.push({ t0, t1, s, e, km, mode: possible(mode, km, h) ? mode : 'plane', day: a.slice(0, 10) }); } };
     if (json && Array.isArray(json.timelineObjects)) {
       out.format = 'takeout';
       for (const o of json.timelineObjects) {
@@ -122,17 +125,18 @@ const Timeline = (() => {
       const A = list[i - 1], B = list[i]; if (!A.city || !B.city || A.city === B.city || dist(A.p, B.p) < FAR) continue;
       const legs = []; let cur = A.city, curP = A.p, guess = false;
       const hops = big(A.t1 - HOUR, B.t0 + HOUR).reduce((o, m) => {   // stretches of the same train or car ride count once
-        const q = o.at(-1); if (q && q.mode === m.mode && (m.mode === 'car' || m.mode === 'train')) { q.e = m.e; q.t1 = m.t1; } else o.push({ ...m }); return o; }, []);
+        const q = o.at(-1); const gap = q && dist(q.e, m.s);
+        if (q && q.mode === m.mode && (m.mode === 'car' || m.mode === 'train') && gap < 250 && possible(m.mode, gap, (m.t0 - q.t1) / HOUR)) { q.e = m.e; q.t1 = m.t1; } else o.push({ ...m }); return o; }, []);
       const ground = (t0, t1, a, b) => { const r = ev.path.filter(q => q[0] >= t0 && q[0] <= t1).map(q => q[1]).filter(p => dist(p, a) > 8 && dist(p, b) > 8); return r.length > 1 ? thin(r).map(p => p.map(x => +x.toFixed(3))) : null; };
       const add = (mode, c, p, t0, t1) => {
         if (!c || c === cur || dist(curP, p) < 15) { curP = p; return; }
-        const km = dist(cur.at, c.at); let m = mode; if (!m || m === 'self') { m = km > 900 ? 'plane' : 'car'; guess ||= mode !== 'self'; }
+        const km = dist(cur.at, c.at); let m = mode; if (!m || m === 'self') { m = km > 900 || !possible('car', km, (t1 - t0) / HOUR) ? 'plane' : 'car'; guess ||= mode !== 'self' || m === 'plane'; }
         const via = m === 'car' || m === 'train' ? ground(t0, t1, cur.at, c.at) : null; legs.push([m, put(cur), put(c), ...(via ? [via] : [])]); cur = c; curP = p;
       };
       const snap = p => dist(p, B.p) < 60 ? B.city : dist(p, A.p) < 60 ? A.city : cityAt(p);
       let t = A.t1;
       for (const h of hops) { const s = snap(h.s); if (s && s !== cur && dist(curP, h.s) > 60) add(null, s, h.s, t, h.t0); add(h.mode, snap(h.e), h.e, h.t0, h.t1); t = h.t1; }
-      if (cur !== B.city) add(legs.length || hops.length ? 'car' : null, B.city, B.p, t, B.t0);
+      if (cur !== B.city) add(legs.length || hops.length ? 'self' : null, B.city, B.p, t, B.t0);
       const day = hops[0]?.day || new Date(A.t1).toISOString().slice(0, 10);
       if (legs.length && inside(day)) journeys.push({ date: day, legs, ...(guess ? { guess } : {}) });
     }
@@ -143,6 +147,6 @@ const Timeline = (() => {
     for (const j of journeys) { const a = j.legs[0][1], b = j.legs.at(-1)[2]; if (!open || a === home) { open = { journeys: [] }; trips.push(open); } open.journeys.push(j); if (b === home) open = null; }
     return trips;
   }
-  return { dist, loadCities, useCities, cityAt, search, read, merge, years, plan, group, get cities() { return CITIES; } };
+  return { dist, possible, loadCities, useCities, cityAt, search, read, merge, years, plan, group, get cities() { return CITIES; } };
 })();
 if (typeof module !== 'undefined') module.exports = Timeline;
